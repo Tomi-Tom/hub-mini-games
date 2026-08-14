@@ -30,7 +30,7 @@ export interface Game {
    */
   palette: { ink: string; base: string; glow: string; accent: string; shell?: string }
   /** Motif de l'étiquette (dessin SVG procédural) */
-  art: 'belote' | 'gear' | 'grid' | 'orb' | 'bolt' | 'none'
+  art: 'belote' | 'gear' | 'dice' | 'grid' | 'orb' | 'bolt' | 'none'
 }
 
 export const GAMES: Game[] = [
@@ -80,23 +80,25 @@ export const GAMES: Game[] = [
   },
   {
     id: 'TBP-003',
-    title: 'SLOT LIBRE',
-    subtitle: 'Emplacement disponible',
-    genre: '???',
-    players: '???',
-    year: '20XX',
-    url: null,
-    repo: null,
-    status: 'locked',
+    title: 'LUTOM',
+    subtitle: 'Petits chevaux · 2 à 4 joueurs',
+    genre: 'PLATEAU / DÉS',
+    players: '2 À 4 JOUEURS',
+    year: '2026',
+    url: 'https://ludotom.tombp.fr',
+    repo: 'Tomi-Tom/Lutom',
+    status: 'live',
     blurb:
-      'Aucun disque inséré. Le prochain mini-jeu construit dans ce dossier atterrira ici automatiquement.',
+      'Sortez vos chevaux sur un 6, faites le tour du plateau, rentrez-les au centre. Huit variantes à cocher avant de commencer, parce que chaque famille joue avec ses propres règles et que la dispute commence toujours là.',
     stats: [
-      { label: 'VITESSE', value: 0 },
-      { label: 'TACTIQUE', value: 0 },
-      { label: 'CHAOS', value: 0 },
-      { label: 'AMITIÉ', value: 0 },
+      { label: 'VITESSE', value: 54 },
+      { label: 'TACTIQUE', value: 47 },
+      { label: 'CHAOS', value: 88 },
+      { label: 'AMITIÉ', value: 11 },
     ],
-    palette: { ink: '#0b1c2c', base: '#2e4d68', glow: '#9fd8ff', accent: '#cfe8ff' },
-    art: 'none',
+    // Bois verni pour la coque, parchemin et laiton pour l'étiquette : un vrai
+    // plateau posé sur une table, à distance du vert et du cuivre des voisines.
+    palette: { ink: '#2a1608', base: '#c98b3a', glow: '#ffe0ae', accent: '#e6b93f', shell: '#7d4a24' },
+    art: 'dice',
   },
 ]

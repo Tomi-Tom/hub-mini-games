@@ -107,6 +107,46 @@ export function CoverArt({ game }: { game: Game }) {
         </g>
       )}
 
+      {art === 'dice' && (
+        <g transform="translate(107 84)">
+          {/* Un dé en trois-quarts, entouré des quatre camps du plateau. */}
+          {[
+            [-62, -34, '#e23b3b'],
+            [62, -34, '#3b7fe2'],
+            [-62, 40, '#2fbf62'],
+            [62, 40, '#f0c132'],
+          ].map(([cx, cy, fill], i) => (
+            <g key={i} transform={`translate(${cx} ${cy})`}>
+              <ellipse cx="0" cy="15" rx="12" ry="4" fill={p.ink} opacity="0.45" />
+              <circle r="13" fill={fill as string} stroke={p.ink} strokeWidth="2" />
+              <circle cx="-4" cy="-5" r="4" fill="#ffffff" opacity="0.55" />
+            </g>
+          ))}
+
+          {/* Face du dessus, en losange, puis les deux faces vues de côté. */}
+          <path d="M0 -46 L42 -22 L0 2 L-42 -22 Z" fill="#fbf6ea" stroke={p.ink} strokeWidth="2.5" />
+          <path d="M-42 -22 L0 2 L0 46 L-42 22 Z" fill="#ddd0b6" stroke={p.ink} strokeWidth="2.5" />
+          <path d="M42 -22 L0 2 L0 46 L42 22 Z" fill="#c2b393" stroke={p.ink} strokeWidth="2.5" />
+
+          {/* Cinq points sur la face du dessus, projetés dans le losange. */}
+          {[
+            [0, -22],
+            [-20, -22],
+            [20, -22],
+            [-10, -33],
+            [10, -11],
+          ].map(([cx, cy], i) => (
+            <ellipse key={i} cx={cx} cy={cy} rx="4.6" ry="2.7" fill={p.ink} />
+          ))}
+          {[
+            [-21, 6],
+            [-21, 24],
+          ].map(([cx, cy], i) => (
+            <ellipse key={`l${i}`} cx={cx} cy={cy} rx="3.4" ry="4.4" fill={p.ink} opacity="0.6" />
+          ))}
+        </g>
+      )}
+
       {art === 'grid' && (
         <g transform="translate(107 78)" opacity="0.9">
           <rect x="-40" y="-40" width="80" height="80" fill="none" stroke={p.accent} strokeWidth="3" />
