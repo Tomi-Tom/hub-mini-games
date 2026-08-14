@@ -76,6 +76,37 @@ export function CoverArt({ game }: { game: Game }) {
         </g>
       )}
 
+      {art === 'gear' && (
+        <g transform="translate(107 82)">
+          {/* Un engrenage vu de face, avec un réticule dans le moyeu. */}
+          {Array.from({ length: 12 }, (_, i) => (
+            <rect
+              key={i}
+              x={-7}
+              y={-57}
+              width={14}
+              height={17}
+              rx="2"
+              fill={p.accent}
+              stroke={p.ink}
+              strokeWidth="1.5"
+              transform={`rotate(${i * 30})`}
+            />
+          ))}
+          <circle r="42" fill="none" stroke={p.accent} strokeWidth="11" />
+          <circle r="42" fill="none" stroke={p.ink} strokeWidth="1.5" opacity="0.5" />
+          <circle r="29" fill="none" stroke="#ffffff" strokeWidth="2" opacity="0.5" />
+          <circle r="13" fill={p.ink} stroke={p.accent} strokeWidth="4" />
+          <path
+            d="M0 -24 V-10 M0 10 V24 M-24 0 H-10 M10 0 H24"
+            stroke="#ffffff"
+            strokeWidth="2.5"
+            strokeLinecap="round"
+            opacity="0.85"
+          />
+        </g>
+      )}
+
       {art === 'grid' && (
         <g transform="translate(107 78)" opacity="0.9">
           <rect x="-40" y="-40" width="80" height="80" fill="none" stroke={p.accent} strokeWidth="3" />

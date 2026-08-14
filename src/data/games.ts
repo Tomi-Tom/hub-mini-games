@@ -24,8 +24,8 @@ export interface Game {
   stats: { label: string; value: number }[]
   /** Palette de la jaquette */
   palette: { ink: string; base: string; glow: string; accent: string }
-  /** Motif de la jaquette (dessin SVG procédural) */
-  art: 'belote' | 'grid' | 'orb' | 'bolt' | 'none'
+  /** Motif de l'étiquette (dessin SVG procédural) */
+  art: 'belote' | 'gear' | 'grid' | 'orb' | 'bolt' | 'none'
 }
 
 export const GAMES: Game[] = [
@@ -52,24 +52,24 @@ export const GAMES: Game[] = [
   },
   {
     id: 'TBP-002',
-    title: 'SLOT LIBRE',
-    subtitle: 'Emplacement disponible',
-    genre: '???',
-    players: '???',
-    year: '20XX',
-    url: null,
-    repo: null,
-    status: 'locked',
+    title: 'WOLFENSTOM 3D',
+    subtitle: 'FPS steampunk · 30 niveaux',
+    genre: 'FPS / ROGUELITE',
+    players: '1 JOUEUR',
+    year: '2026',
+    url: 'https://wolfenstom.tombp.fr',
+    repo: 'Tomi-Tom/Wolfenstom',
+    status: 'live',
     blurb:
-      'Aucun disque inséré. Le prochain mini-jeu construit dans ce dossier atterrira ici automatiquement.',
+      'Trente étages de forteresse mécanique à descendre, trois armes, des automates qui ne voient que devant eux mais que le bruit des tirs réveille. Tout est cuivre, vapeur et engrenages, et rien de tout ça n’est un fichier image.',
     stats: [
-      { label: 'VITESSE', value: 0 },
-      { label: 'TACTIQUE', value: 0 },
-      { label: 'CHAOS', value: 0 },
-      { label: 'AMITIÉ', value: 0 },
+      { label: 'VITESSE', value: 88 },
+      { label: 'TACTIQUE', value: 66 },
+      { label: 'CHAOS', value: 97 },
+      { label: 'AMITIÉ', value: 4 },
     ],
-    palette: { ink: '#0b1c2c', base: '#2e4d68', glow: '#9fd8ff', accent: '#cfe8ff' },
-    art: 'none',
+    palette: { ink: '#1a1109', base: '#9b5e2a', glow: '#e8b84b', accent: '#c8922a' },
+    art: 'gear',
   },
   {
     id: 'TBP-003',
