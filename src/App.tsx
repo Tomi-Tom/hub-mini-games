@@ -1,10 +1,21 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { GAMES } from './data/games'
+import { AttractScreen } from './components/AttractScreen'
 import { Background } from './components/Background'
 import { BootSequence } from './components/BootSequence'
 import { Cartridge } from './components/Cartridge'
 import { InfoPanel } from './components/InfoPanel'
-import { isMuted, setMuted, sfxBoot, sfxConfirm, sfxDeny, sfxLaunch, sfxMove } from './lib/audio'
+import {
+  isMuted,
+  setMuted,
+  sfxBoot,
+  sfxCartridge,
+  sfxConfirm,
+  sfxDeny,
+  sfxLaunch,
+  sfxMove,
+  sfxPowerDown,
+} from './lib/audio'
 
 const N = GAMES.length
 
@@ -15,51 +26,64 @@ function ringOffset(i: number, index: number) {
   return d
 }
 
+type Phase = 'attract' | 'boot' | 'hub'
+
 export function App() {
-  const [booting, setBooting] = useState(true)
+  const [phase, setPhase] = useState<Phase>('attract')
   const [index, setIndex] = useState(0)
   const [muted, setMutedState] = useState(false)
   const [launching, setLaunching] = useState(false)
   const [clock, setClock] = useState('--:--')
   const stageRef = useRef<HTMLDivElement>(null)
+  const rackRef = useRef<HTMLDivElement>(null)
+  const slotRef = useRef<HTMLDivElement>(null)
   const wheelLock = useRef(0)
 
   const game = GAMES[index]
+  const live = phase === 'hub' && !launching
 
-  const move = useCallback((dir: 1 | -1) => {
-    setIndex((i) => (((i + dir) % N) + N) % N)
-    sfxMove()
-  }, [])
+  const move = useCallback(
+    (dir: 1 | -1) => {
+      if (launching) return
+      setIndex((i) => (((i + dir) % N) + N) % N)
+      sfxMove()
+    },
+    [launching],
+  )
 
+  /**
+   * Le lancement : on mesure la distance qui sépare la cartouche de la fente,
+   * on la donne au CSS, et l'animation fait descendre la cartouche dedans avant
+   * de basculer sur le jeu.
+   */
   const launch = useCallback(() => {
+    if (launching) return
     const target = GAMES[index]
     if (target.status !== 'live' || !target.url) {
       sfxDeny()
       return
     }
-    sfxLaunch()
+
+    const rack = rackRef.current?.getBoundingClientRect()
+    const slot = slotRef.current?.getBoundingClientRect()
+    if (rack && slot) {
+      // 0.56 laisse la cartouche dépasser à peu près de moitié une fois en
+      // place, ce qui se lit mieux qu'une cartouche complètement avalée.
+      const travel = slot.top - rack.bottom + rack.height * 0.56
+      document.documentElement.style.setProperty('--plug-dist', `${Math.max(160, travel)}px`)
+    }
+
     setLaunching(true)
+    // Le son est calé sur l'animation : le frottement pendant la descente, le
+    // claquement du connecteur quand la cartouche touche le fond, puis le
+    // souffle du tube qui s'éteint.
+    window.setTimeout(sfxCartridge, 560)
+    window.setTimeout(sfxLaunch, 1230)
+    window.setTimeout(sfxPowerDown, 1360)
     window.setTimeout(() => {
       window.location.href = target.url as string
-    }, 620)
-  }, [index])
-
-  // Le contexte audio ne peut démarrer qu'après un geste de l'utilisateur :
-  // on profite du tout premier pour lâcher le son de boot.
-  useEffect(() => {
-    let armed = false
-    const wake = () => {
-      if (armed) return
-      armed = true
-      sfxBoot()
-    }
-    window.addEventListener('pointerdown', wake, { once: true })
-    window.addEventListener('keydown', wake, { once: true })
-    return () => {
-      window.removeEventListener('pointerdown', wake)
-      window.removeEventListener('keydown', wake)
-    }
-  }, [])
+    }, 2060)
+  }, [index, launching])
 
   useEffect(() => {
     const tick = () => {
@@ -72,7 +96,7 @@ export function App() {
   }, [])
 
   useEffect(() => {
-    if (booting) return
+    if (!live) return
     const onKey = (e: KeyboardEvent) => {
       switch (e.key) {
         case 'ArrowRight':
@@ -101,13 +125,13 @@ export function App() {
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [booting, move, launch])
+  }, [live, move, launch])
 
-  // Molette / trackpad : on verrouille 320 ms après chaque cran pour éviter
-  // que le rack ne parte en toupie.
+  // Molette et trackpad, avec un verrou de 320 ms pour que le rack ne parte pas
+  // en toupie au moindre coup de doigt.
   useEffect(() => {
     const el = stageRef.current
-    if (!el || booting) return
+    if (!el || !live) return
     const onWheel = (e: WheelEvent) => {
       const delta = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY
       if (Math.abs(delta) < 12) return
@@ -118,12 +142,12 @@ export function App() {
     }
     el.addEventListener('wheel', onWheel, { passive: true })
     return () => el.removeEventListener('wheel', onWheel)
-  }, [booting, move])
+  }, [live, move])
 
-  // Glisser au doigt / à la souris.
+  // Glisser au doigt ou à la souris.
   useEffect(() => {
     const el = stageRef.current
-    if (!el || booting) return
+    if (!el || !live) return
     let startX: number | null = null
     let fired = false
 
@@ -153,9 +177,10 @@ export function App() {
       window.removeEventListener('pointerup', up)
       window.removeEventListener('pointercancel', up)
     }
-  }, [booting, move])
+  }, [live, move])
 
   const selectAt = (i: number) => {
+    if (launching) return
     if (i === index) {
       sfxConfirm()
       launch()
@@ -166,9 +191,22 @@ export function App() {
   }
 
   return (
-    <div className={`app ${booting ? 'is-booting' : ''} ${launching ? 'is-launching' : ''}`}>
+    <div
+      className={`app phase-${phase} ${launching ? 'is-launching' : ''}`}
+      data-status={game.status}
+    >
       <Background />
-      {booting && <BootSequence onDone={() => setBooting(false)} />}
+
+      {phase === 'attract' && (
+        <AttractScreen
+          onStart={() => {
+            setPhase('boot')
+            sfxBoot()
+          }}
+        />
+      )}
+
+      {phase === 'boot' && <BootSequence onDone={() => setPhase('hub')} />}
 
       <div className="frame">
         <header className="topbar">
@@ -189,7 +227,7 @@ export function App() {
         </header>
 
         <main className="stage" ref={stageRef}>
-          {/* Un projecteur derrière le disque sélectionné, à sa couleur. */}
+          {/* Un projecteur derrière la cartouche sélectionnée, à sa couleur. */}
           <span
             className="spotlight"
             key={game.id}
@@ -200,16 +238,11 @@ export function App() {
             }}
           />
 
-          <button
-            type="button"
-            className="nav nav-prev"
-            onClick={() => move(-1)}
-            aria-label="Disque précédent"
-          >
+          <button type="button" className="nav nav-prev" onClick={() => move(-1)} aria-label="Cartouche précédente">
             ◀
           </button>
 
-          <div className="rack" role="listbox" aria-label="Mini-jeux disponibles">
+          <div className="rack" ref={rackRef} role="listbox" aria-label="Mini-jeux disponibles">
             {GAMES.map((g, i) => {
               const offset = ringOffset(i, index)
               return (
@@ -224,7 +257,7 @@ export function App() {
             })}
           </div>
 
-          <button type="button" className="nav nav-next" onClick={() => move(1)} aria-label="Disque suivant">
+          <button type="button" className="nav nav-next" onClick={() => move(1)} aria-label="Cartouche suivante">
             ▶
           </button>
 
@@ -235,10 +268,11 @@ export function App() {
                 type="button"
                 className={`pip ${i === index ? 'on' : ''}`}
                 onClick={() => {
+                  if (launching) return
                   setIndex(i)
                   sfxMove()
                 }}
-                aria-label={`Aller au disque ${i + 1} : ${g.title}`}
+                aria-label={`Aller à la cartouche ${i + 1}, ${g.title}`}
               />
             ))}
             <span className="pager-count">
@@ -270,6 +304,19 @@ export function App() {
             <kbd>M</kbd> son {isMuted() ? 'OFF' : 'ON'}
           </button>
         </footer>
+      </div>
+
+      {/* Le lecteur, en bas de l'écran. Il ne sort de sa cachette qu'au moment
+          où la cartouche doit s'y enfoncer. */}
+      <div className="deck" ref={slotRef} aria-hidden="true">
+        <div className="deck-slot">
+          <span className="deck-slot-mouth" />
+        </div>
+        <div className="deck-body">
+          <span className="deck-led" />
+          <span className="deck-label">TOMBP INTERACTIVE</span>
+          <span className="deck-ridges" />
+        </div>
       </div>
 
       <div className="launch-wipe" aria-hidden="true" />

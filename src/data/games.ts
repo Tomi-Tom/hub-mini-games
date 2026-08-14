@@ -13,7 +13,7 @@ export interface Game {
   players: string
   /** Année de sortie (ou prévue) */
   year: string
-  /** Où ça vit. `null` = pas encore jouable */
+  /** Où ça vit. null tant que le jeu n'est pas jouable */
   url: string | null
   /** Repo GitHub, affiché en petit dans le HUD */
   repo: string | null
@@ -40,7 +40,7 @@ export const GAMES: Game[] = [
     repo: 'Tomi-Tom/Belotom',
     status: 'live',
     blurb:
-      'Quatre joueurs, deux équipes, un tapis vert. Annonces, atouts, belote et rebelote — la vraie, celle qui finit en engueulade de fin de repas.',
+      'Quatre joueurs, deux équipes, un tapis vert. Annonces, atouts, belote et rebelote. La vraie, celle qui finit en engueulade de fin de repas.',
     stats: [
       { label: 'VITESSE', value: 62 },
       { label: 'TACTIQUE', value: 94 },

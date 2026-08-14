@@ -1,7 +1,7 @@
 /* =========================================================================
-   TOMBP INTERACTIVE — DISC SELECT
-   Un menu de sélection de disque quelque part entre Ridge Racer Type 4,
-   Gran Turismo 2 et un fond d'écran Windows Vista.
+   TOMBP INTERACTIVE
+   Un sélecteur de mini-jeux qui se prend pour une console de 1999 branchée
+   sur un écran cathodique, avec le fond d'écran d'un ordinateur de 2007.
    ========================================================================= */
 
 :root {
@@ -9,10 +9,10 @@
   --sky-top: #04233f;
   --sky-mid: #0a72b0;
   --sky-low: #3fc9e8;
-  --horizon: #c6ffe9;
+  --horizon: #d6fff0;
 
   /* Sol */
-  --floor: #032032;
+  --floor: #021a2a;
   --grid: #5fe6ff;
 
   /* Encres */
@@ -20,22 +20,28 @@
   --ink-dim: #9dc4d8;
   --cyan: #7ff2ff;
   --amber: #ffd24a;
-  --magenta: #ff5ea8;
   --lime: #a8ff7a;
 
   /* Verre */
   --glass: rgba(8, 42, 68, 0.42);
   --glass-line: rgba(180, 240, 255, 0.34);
-  --glass-hi: rgba(255, 255, 255, 0.5);
+  --glass-hi: rgba(255, 255, 255, 0.55);
 
   --font-display: 'Michroma', 'Trebuchet MS', sans-serif;
   --font-body: 'Barlow Condensed', 'Helvetica Neue', sans-serif;
   --font-mono: 'Share Tech Mono', ui-monospace, monospace;
 
-  --case-w: 260px;
-  --case-h: 292px;
-  --case-d: 26px;
+  /* La cartouche. --cut est la taille du coin tranché, --bevel la longueur du
+     plan incliné qui en résulte, soit --cut multiplié par racine de deux. */
+  --case-w: 292px;
+  --case-h: 370px;
+  --case-d: 34px;
+  --cut: 54px;
+  --bevel: 76px;
 
+  --shell: polygon(0 0, calc(100% - var(--cut)) 0, 100% var(--cut), 100% 100%, 0 100%);
+
+  --plug-dist: 320px;
   --ease-rack: cubic-bezier(0.19, 0.92, 0.24, 1);
 }
 
@@ -51,13 +57,12 @@ body,
 
 body {
   margin: 0;
-  background: #02121f;
+  background: #000000;
   color: var(--ink);
   font-family: var(--font-body);
   font-size: 16px;
   overflow: hidden;
   -webkit-font-smoothing: antialiased;
-  text-rendering: optimizeLegibility;
 }
 
 button {
@@ -74,7 +79,7 @@ kbd {
   padding: 0.16em 0.44em;
   border-radius: 3px;
   border: 1px solid var(--glass-line);
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0.04));
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.24), rgba(255, 255, 255, 0.04));
   box-shadow: 0 1px 0 rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.3);
   letter-spacing: 0.04em;
 }
@@ -100,30 +105,29 @@ kbd {
   background: linear-gradient(
     180deg,
     var(--sky-top) 0%,
-    #05375c 16%,
-    var(--sky-mid) 34%,
-    var(--sky-low) 48%,
+    #05375c 15%,
+    var(--sky-mid) 33%,
+    var(--sky-low) 47%,
     var(--horizon) 55.4%,
     #06485c 56.2%,
-    #042c40 62%,
+    #032c42 62%,
     var(--floor) 100%
   );
 }
 
-/* Le soleil bas, décalé à droite comme dans tous les circuits de fin de journée. */
 .bg-sun {
   position: absolute;
   left: 66%;
-  top: 46%;
-  width: 46vmax;
-  height: 46vmax;
+  top: 45%;
+  width: 50vmax;
+  height: 50vmax;
   transform: translate(-50%, -50%);
   background: radial-gradient(
     circle,
-    rgba(255, 255, 255, 0.85) 0%,
-    rgba(255, 236, 170, 0.42) 16%,
-    rgba(120, 235, 255, 0.2) 38%,
-    rgba(120, 235, 255, 0) 66%
+    rgba(255, 255, 255, 0.92) 0%,
+    rgba(255, 244, 190, 0.5) 14%,
+    rgba(140, 245, 255, 0.24) 36%,
+    rgba(120, 235, 255, 0) 64%
   );
   animation: sunPulse 11s ease-in-out infinite;
 }
@@ -140,15 +144,47 @@ kbd {
   }
 }
 
-/* Nuages : deux couches de radiaux blancs qui dérivent lentement. */
+/* Rayons de lumière depuis le soleil. Le grand classique du fond d'écran. */
+.bg-rays {
+  position: absolute;
+  left: 66%;
+  top: 45%;
+  width: 0;
+  height: 0;
+}
+
+.ray {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 120vmax;
+  height: clamp(28px, 4vmax, 90px);
+  transform-origin: 0 50%;
+  transform: rotate(var(--deg)) translateY(-50%);
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0.22), rgba(190, 255, 255, 0.04) 42%, transparent 68%);
+  filter: blur(11px);
+  mix-blend-mode: screen;
+  animation: rayBreathe 9s ease-in-out infinite;
+}
+
+@keyframes rayBreathe {
+  0%,
+  100% {
+    opacity: 0.18;
+  }
+  50% {
+    opacity: 0.46;
+  }
+}
+
 .bg-clouds {
   position: absolute;
   inset: 0 -50% 46% -50%;
   background-image:
-    radial-gradient(ellipse 20% 9% at 22% 34%, rgba(255, 255, 255, 0.5), transparent 70%),
-    radial-gradient(ellipse 15% 7% at 48% 26%, rgba(255, 255, 255, 0.4), transparent 70%),
-    radial-gradient(ellipse 26% 8% at 74% 38%, rgba(255, 255, 255, 0.42), transparent 70%),
-    radial-gradient(ellipse 12% 6% at 88% 22%, rgba(255, 255, 255, 0.35), transparent 70%);
+    radial-gradient(ellipse 20% 9% at 22% 34%, rgba(255, 255, 255, 0.55), transparent 70%),
+    radial-gradient(ellipse 15% 7% at 48% 26%, rgba(255, 255, 255, 0.42), transparent 70%),
+    radial-gradient(ellipse 26% 8% at 74% 38%, rgba(255, 255, 255, 0.45), transparent 70%),
+    radial-gradient(ellipse 12% 6% at 88% 22%, rgba(255, 255, 255, 0.38), transparent 70%);
   filter: blur(2px);
   animation: drift 96s linear infinite;
 }
@@ -162,19 +198,18 @@ kbd {
   }
 }
 
-/* Collines vertes juste sous l'horizon : la touche « fond d'écran de 2007 ». */
 .bg-hills {
   position: absolute;
   left: -10%;
   right: -10%;
-  top: 50.4%;
-  height: 6%;
+  top: 50.2%;
+  height: 6.2%;
   background:
-    radial-gradient(ellipse 30% 130% at 18% 100%, #6fe0a0 0%, transparent 62%),
-    radial-gradient(ellipse 26% 120% at 44% 100%, #4fd39a 0%, transparent 62%),
-    radial-gradient(ellipse 34% 145% at 76% 100%, #7cebae 0%, transparent 62%);
+    radial-gradient(ellipse 30% 130% at 18% 100%, #7ef0ae 0%, transparent 62%),
+    radial-gradient(ellipse 26% 120% at 44% 100%, #52dda2 0%, transparent 62%),
+    radial-gradient(ellipse 34% 145% at 76% 100%, #8bf7bb 0%, transparent 62%);
   filter: blur(1px);
-  opacity: 0.85;
+  opacity: 0.9;
 }
 
 .bg-horizon {
@@ -184,10 +219,9 @@ kbd {
   top: 55.6%;
   height: 2px;
   background: linear-gradient(90deg, transparent, #ffffff, var(--cyan), #ffffff, transparent);
-  box-shadow: 0 0 30px 8px rgba(150, 250, 255, 0.7);
+  box-shadow: 0 0 34px 10px rgba(170, 252, 255, 0.75);
 }
 
-/* Le damier en fuite. Un simple plan incliné + un fond répété qui défile. */
 .bg-floor {
   position: absolute;
   left: 0;
@@ -209,8 +243,8 @@ kbd {
   transform-origin: 50% 0%;
   transform: rotateX(82deg);
   background-image:
-    repeating-linear-gradient(90deg, rgba(130, 245, 255, 0.9) 0 2px, transparent 2px 62px),
-    repeating-linear-gradient(0deg, rgba(130, 245, 255, 0.8) 0 2px, transparent 2px 62px);
+    repeating-linear-gradient(90deg, rgba(140, 248, 255, 0.9) 0 2px, transparent 2px 62px),
+    repeating-linear-gradient(0deg, rgba(140, 248, 255, 0.8) 0 2px, transparent 2px 62px);
   animation: floorRun 1.9s linear infinite;
 }
 
@@ -227,18 +261,16 @@ kbd {
   }
 }
 
-/* Deux bandes lumineuses en fuite, comme les rails d'un circuit. */
 .bg-floor::after {
   content: '';
   position: absolute;
   inset: 0;
   background:
-    linear-gradient(180deg, rgba(150, 250, 255, 0.3) 0%, transparent 42%),
-    radial-gradient(ellipse 60% 90% at 50% 0%, rgba(140, 245, 255, 0.22), transparent 70%);
-  pointer-events: none;
+    linear-gradient(180deg, rgba(170, 252, 255, 0.34) 0%, transparent 42%),
+    radial-gradient(ellipse 60% 90% at 50% 0%, rgba(150, 248, 255, 0.24), transparent 70%);
 }
 
-/* Bulles de savon — l'ADN frutiger aero. */
+/* Bulles de savon. L'ingrédient obligatoire. */
 .bg-bubbles {
   position: absolute;
   inset: 0;
@@ -247,20 +279,33 @@ kbd {
 
 .bubble {
   position: absolute;
-  bottom: -12vh;
+  bottom: -14vh;
   border-radius: 50%;
   background:
-    radial-gradient(circle at 32% 28%, rgba(255, 255, 255, 0.95) 0 8%, rgba(255, 255, 255, 0.18) 22%, transparent 46%),
-    radial-gradient(circle at 70% 74%, rgba(180, 255, 240, 0.35), transparent 58%),
-    radial-gradient(circle at 50% 50%, rgba(120, 220, 255, 0.14), rgba(255, 255, 255, 0.06));
-  border: 1px solid rgba(255, 255, 255, 0.45);
+    radial-gradient(circle at 30% 26%, rgba(255, 255, 255, 0.98) 0 7%, rgba(255, 255, 255, 0.2) 20%, transparent 44%),
+    radial-gradient(circle at 72% 76%, rgba(190, 255, 245, 0.42), transparent 56%),
+    radial-gradient(circle at 50% 50%, rgba(130, 225, 255, 0.16), rgba(255, 255, 255, 0.07));
+  border: 1px solid rgba(255, 255, 255, 0.42);
   box-shadow:
-    inset 0 0 14px rgba(255, 255, 255, 0.35),
-    0 0 14px rgba(160, 235, 255, 0.25);
+    inset 0 0 14px rgba(255, 255, 255, 0.3),
+    0 0 14px rgba(170, 240, 255, 0.22);
   animation-name: rise;
   animation-timing-function: linear;
   animation-iteration-count: infinite;
   opacity: 0;
+}
+
+/* Trois teintes d'irisation, pour que la nuée ne soit pas monotone. */
+.bubble.tint-1 {
+  box-shadow:
+    inset 0 0 16px rgba(255, 225, 255, 0.42),
+    0 0 18px rgba(255, 190, 240, 0.28);
+}
+
+.bubble.tint-2 {
+  box-shadow:
+    inset 0 0 16px rgba(220, 255, 220, 0.42),
+    0 0 18px rgba(180, 255, 200, 0.28);
 }
 
 @keyframes rise {
@@ -269,49 +314,76 @@ kbd {
     opacity: 0;
   }
   8% {
-    opacity: 0.75;
+    opacity: 0.6;
   }
   88% {
-    opacity: 0.55;
+    opacity: 0.38;
   }
   100% {
-    transform: translate3d(var(--drift), -118vh, 0) scale(1.12);
+    transform: translate3d(var(--drift), -122vh, 0) scale(1.14);
     opacity: 0;
   }
 }
 
-/* Lens flare diagonal, comme sur toutes les jaquettes de l'époque. */
 .bg-flare {
   position: absolute;
   inset: 0;
   background:
-    radial-gradient(circle 90px at 62% 30%, rgba(255, 255, 255, 0.16), transparent 70%),
-    radial-gradient(circle 40px at 50% 42%, rgba(255, 190, 120, 0.16), transparent 70%),
-    radial-gradient(circle 26px at 40% 52%, rgba(120, 255, 220, 0.14), transparent 70%),
-    radial-gradient(circle 60px at 28% 64%, rgba(255, 255, 255, 0.1), transparent 70%);
+    radial-gradient(circle 90px at 62% 30%, rgba(255, 255, 255, 0.18), transparent 70%),
+    radial-gradient(circle 40px at 50% 42%, rgba(255, 190, 120, 0.18), transparent 70%),
+    radial-gradient(circle 26px at 40% 52%, rgba(120, 255, 220, 0.16), transparent 70%),
+    radial-gradient(circle 60px at 28% 64%, rgba(255, 255, 255, 0.12), transparent 70%);
   mix-blend-mode: screen;
 }
+
+/* -- La couche cathodique ------------------------------------------------ */
 
 .bg-scanlines {
   position: absolute;
   inset: 0;
-  background: repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.22) 0 1px, transparent 1px 3px);
+  background: repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.32) 0 1px, transparent 1px 3px);
   mix-blend-mode: multiply;
-  opacity: 0.55;
+  opacity: 0.7;
+}
+
+/* La bande claire qui descend lentement, comme un écran filmé à la caméra. */
+.bg-roll {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 22vh;
+  background: linear-gradient(
+    180deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.045) 40%,
+    rgba(255, 255, 255, 0.07) 50%,
+    rgba(255, 255, 255, 0.045) 60%,
+    transparent 100%
+  );
+  mix-blend-mode: screen;
+  animation: roll 7s linear infinite;
+}
+
+@keyframes roll {
+  from {
+    top: -24vh;
+  }
+  to {
+    top: 100vh;
+  }
 }
 
 .bg-vignette {
   position: absolute;
   inset: 0;
-  background: radial-gradient(ellipse 78% 72% at 50% 46%, transparent 40%, rgba(1, 12, 22, 0.72) 100%);
+  background: radial-gradient(ellipse 76% 70% at 50% 46%, transparent 38%, rgba(1, 10, 20, 0.8) 100%);
 }
 
-/* Grain : un bruit SVG en data-URI, moins cher qu'un PNG et jamais flou. */
 .bg-grain {
   position: absolute;
   inset: -50%;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='0.5'/%3E%3C/svg%3E");
-  opacity: 0.12;
+  opacity: 0.15;
   animation: grainShift 0.7s steps(4) infinite;
 }
 
@@ -333,6 +405,213 @@ kbd {
   }
 }
 
+/* Le bombé du tube : coins arrondis, bords sombres, reflet de vitre. */
+.bg-tube {
+  position: absolute;
+  inset: 0;
+  border-radius: 34px;
+  box-shadow:
+    inset 0 0 120px rgba(0, 8, 16, 0.8),
+    inset 0 0 0 3px rgba(0, 0, 0, 0.92),
+    inset 0 0 0 6px rgba(120, 190, 220, 0.12),
+    inset 0 0 26px 10px rgba(0, 6, 14, 0.55);
+  background: linear-gradient(122deg, rgba(255, 255, 255, 0.08) 0%, transparent 20%, transparent 74%, rgba(255, 255, 255, 0.06) 100%);
+}
+
+/* Les quatre coins noirs qui débordent du tube, comme sur un vrai moniteur. */
+.bg-tube::after {
+  content: '';
+  position: absolute;
+  inset: -2px;
+  border-radius: 36px;
+  box-shadow: 0 0 0 100vmax #010a12;
+  clip-path: inset(-100vmax);
+  pointer-events: none;
+}
+
+/* ============================ ÉCRAN D'ACCUEIL ========================== */
+
+.attract {
+  position: fixed;
+  inset: 0;
+  z-index: 110;
+  background:
+    radial-gradient(ellipse 70% 55% at 50% 42%, rgba(10, 70, 110, 0.5), transparent 70%),
+    rgba(1, 10, 19, 0.88);
+  backdrop-filter: blur(3px);
+  transition:
+    opacity 0.55s ease,
+    filter 0.55s ease;
+}
+
+.attract.is-leaving {
+  opacity: 0;
+  filter: brightness(2.6) blur(6px);
+  pointer-events: none;
+}
+
+.attract-hit {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  cursor: pointer;
+}
+
+.attract-inner {
+  display: grid;
+  justify-items: center;
+  gap: 0.55rem;
+  text-align: center;
+  padding: 0 1.5rem;
+}
+
+.attract-over {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: clamp(0.58rem, 1.4vw, 0.74rem);
+  letter-spacing: 0.42em;
+  color: var(--cyan);
+  opacity: 0.75;
+  animation: attractIn 0.7s 0.1s ease both;
+}
+
+/* Le titre en chrome, avec sa frange rouge et cyan de mauvaise réception. */
+.attract-title {
+  position: relative;
+  margin: 0.2rem 0 0;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(2.2rem, 9vw, 6rem);
+  letter-spacing: 0.06em;
+  line-height: 1;
+  background: linear-gradient(
+    180deg,
+    #ffffff 0%,
+    #d8f6ff 28%,
+    #63c6ea 46%,
+    #0b6ea8 47%,
+    #6fd6f5 62%,
+    #ffffff 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 3px 0 rgba(0, 30, 60, 0.9)) drop-shadow(0 0 34px rgba(127, 242, 255, 0.55));
+  animation: attractIn 0.8s 0.2s ease both;
+}
+
+.attract-title::before,
+.attract-title::after {
+  content: attr(data-text);
+  position: absolute;
+  inset: 0;
+  background: none;
+  -webkit-text-fill-color: currentColor;
+  mix-blend-mode: screen;
+  pointer-events: none;
+}
+
+.attract-title::before {
+  color: rgba(255, 40, 90, 0.55);
+  transform: translate(-2.5px, 1px);
+}
+
+.attract-title::after {
+  color: rgba(0, 220, 255, 0.5);
+  transform: translate(2.5px, -1px);
+}
+
+.attract-sub {
+  margin: 0.1rem 0 0;
+  font-family: var(--font-mono);
+  font-size: clamp(0.6rem, 1.4vw, 0.76rem);
+  letter-spacing: 0.3em;
+  color: var(--ink-dim);
+  animation: attractIn 0.7s 0.34s ease both;
+}
+
+.attract-cta {
+  margin: 2.1rem 0 0;
+  font-family: var(--font-display);
+  font-size: clamp(0.82rem, 2.2vw, 1.24rem);
+  letter-spacing: 0.24em;
+  color: var(--amber);
+  text-shadow: 0 0 22px rgba(255, 210, 74, 0.75), 0 2px 0 rgba(90, 50, 0, 0.6);
+  animation:
+    attractIn 0.7s 0.5s ease both,
+    pressBlink 1.15s 1.2s steps(2) infinite;
+}
+
+@keyframes pressBlink {
+  50% {
+    opacity: 0.12;
+  }
+}
+
+.attract-note {
+  margin: 0.7rem 0 0;
+  font-size: clamp(0.8rem, 1.6vw, 0.95rem);
+  letter-spacing: 0.06em;
+  color: rgba(157, 196, 216, 0.75);
+  animation: attractIn 0.7s 0.7s ease both;
+}
+
+@keyframes attractIn {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.attract-credit,
+.attract-copy {
+  position: absolute;
+  bottom: clamp(1rem, 4vh, 2.2rem);
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  letter-spacing: 0.24em;
+  color: var(--ink-dim);
+}
+
+.attract-credit {
+  left: clamp(1rem, 4vw, 2.6rem);
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--lime);
+}
+
+/* La pièce insérée, qui tourne sur la tranche. */
+.attract-coin {
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  background: linear-gradient(150deg, #fff6c9, var(--amber) 45%, #a97a08);
+  box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.55), 0 0 12px rgba(255, 210, 74, 0.7);
+  animation: coinSpin 2.4s linear infinite;
+}
+
+@keyframes coinSpin {
+  0%,
+  100% {
+    transform: rotateY(0deg);
+  }
+  50% {
+    transform: rotateY(180deg) scaleX(0.15);
+  }
+}
+
+.attract-copy {
+  right: clamp(1rem, 4vw, 2.6rem);
+  opacity: 0.6;
+}
+
 /* ============================ CADRE HUD ================================ */
 
 .frame {
@@ -343,12 +622,76 @@ kbd {
   grid-template-rows: auto 1fr auto auto;
   padding: clamp(0.8rem, 2.2vh, 1.6rem) clamp(1rem, 3.5vw, 3rem);
   gap: clamp(0.5rem, 1.4vh, 1.1rem);
-  opacity: 1;
   transition: opacity 0.5s ease;
 }
 
-.is-booting .frame {
+.phase-attract .frame,
+.phase-boot .frame {
   opacity: 0;
+}
+
+/* L'arrivée sur le hub, élément par élément, comme un menu qui se déplie. */
+.phase-hub .topbar {
+  animation: dropIn 0.5s var(--ease-rack) both;
+}
+
+.phase-hub .rack {
+  animation: rackIn 0.7s 0.12s var(--ease-rack) both;
+}
+
+.phase-hub .nav {
+  animation: navIn 0.5s 0.42s var(--ease-rack) both;
+}
+
+.phase-hub .pager {
+  animation: riseIn 0.5s 0.5s var(--ease-rack) both;
+}
+
+.phase-hub .hints {
+  animation: riseIn 0.5s 0.58s var(--ease-rack) both;
+}
+
+@keyframes dropIn {
+  from {
+    opacity: 0;
+    transform: translateY(-18px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes riseIn {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes navIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* Le rack arrive du fond, comme si la caméra se posait dessus. */
+@keyframes rackIn {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 40px, 0) scale(0.82);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
 }
 
 .topbar {
@@ -358,6 +701,9 @@ kbd {
   gap: 1rem;
   padding-bottom: 0.55rem;
   border-bottom: 1px solid var(--glass-line);
+  transition:
+    opacity 0.4s ease,
+    transform 0.4s ease;
 }
 
 .brand {
@@ -371,7 +717,7 @@ kbd {
   height: 15px;
   transform: rotate(45deg);
   background: linear-gradient(135deg, #ffffff, var(--cyan) 45%, #0a5b9c);
-  box-shadow: 0 0 12px rgba(127, 242, 255, 0.9);
+  box-shadow: 0 0 14px rgba(127, 242, 255, 0.9);
   animation: markSpin 6s linear infinite;
 }
 
@@ -403,7 +749,6 @@ kbd {
   font-size: clamp(0.62rem, 1.1vw, 0.78rem);
   letter-spacing: 0.42em;
   color: var(--ink-dim);
-  text-transform: uppercase;
   white-space: nowrap;
 }
 
@@ -434,6 +779,21 @@ kbd {
   place-items: center;
   min-height: 0;
   touch-action: pan-y;
+  /* Le tremblement de sommets des consoles 32 bits, en tout petit. Il vit ici
+     plutôt que sur le rack, qui a besoin de son transform pour l'entrée. */
+  animation: psxJitter 0.14s steps(2) infinite;
+}
+
+@keyframes psxJitter {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0.4px, -0.3px, 0);
+  }
+  100% {
+    transform: translate3d(-0.3px, 0.3px, 0);
+  }
 }
 
 .spotlight {
@@ -445,8 +805,8 @@ kbd {
   transform: translate(-50%, -52%);
   pointer-events: none;
   background:
-    radial-gradient(ellipse 34% 46% at 50% 46%, color-mix(in srgb, var(--halo) 42%, transparent), transparent 70%),
-    radial-gradient(ellipse 60% 26% at 50% 82%, color-mix(in srgb, var(--halo-2) 26%, transparent), transparent 72%);
+    radial-gradient(ellipse 32% 44% at 50% 46%, color-mix(in srgb, var(--halo) 46%, transparent), transparent 70%),
+    radial-gradient(ellipse 58% 24% at 50% 82%, color-mix(in srgb, var(--halo-2) 28%, transparent), transparent 72%);
   filter: blur(22px);
   mix-blend-mode: screen;
   animation: haloIn 0.75s ease both;
@@ -463,7 +823,6 @@ kbd {
   }
 }
 
-/* Deux traits de vitesse qui encadrent le rack, comme les rails d'un stand. */
 .stage::before,
 .stage::after {
   content: '';
@@ -492,20 +851,6 @@ kbd {
   transform-style: preserve-3d;
   perspective: 1500px;
   perspective-origin: 50% 46%;
-  /* Micro-tremblement : le fameux jitter de vertex des consoles 32 bits. */
-  animation: psxJitter 0.14s steps(2) infinite;
-}
-
-@keyframes psxJitter {
-  0% {
-    transform: translate3d(0, 0, 0);
-  }
-  50% {
-    transform: translate3d(0.4px, -0.3px, 0);
-  }
-  100% {
-    transform: translate3d(-0.3px, 0.3px, 0);
-  }
 }
 
 .case {
@@ -525,7 +870,7 @@ kbd {
   transform-style: preserve-3d;
 }
 
-/* Le disque sélectionné respire : on voit alternativement ses deux tranches. */
+/* La cartouche sélectionnée respire, ce qui laisse voir ses deux tranches. */
 .case.is-active .case-3d {
   animation: caseFloat 8s ease-in-out infinite;
 }
@@ -533,24 +878,57 @@ kbd {
 @keyframes caseFloat {
   0%,
   100% {
-    transform: rotateY(-11deg) rotateX(1.5deg) translateY(0);
+    transform: rotateY(-12deg) rotateX(1.5deg) translateY(0);
   }
   50% {
-    transform: rotateY(11deg) rotateX(-1.5deg) translateY(-9px);
+    transform: rotateY(12deg) rotateX(-1.5deg) translateY(-10px);
   }
 }
 
-/* -- Face avant : la jaquette ------------------------------------------- */
+/* -- La coque plastique -------------------------------------------------- */
 .case-face {
   position: absolute;
   inset: 0;
   transform: translateZ(calc(var(--case-d) / 2));
+  clip-path: var(--shell);
+  background:
+    linear-gradient(158deg, rgba(255, 255, 255, 0.42) 0%, rgba(255, 255, 255, 0.08) 26%, transparent 46%),
+    linear-gradient(20deg, rgba(0, 0, 0, 0.4) 0%, transparent 34%),
+    color-mix(in srgb, var(--base, #2e4d68) 58%, #072a40 42%);
+  /* Le plastique laisse passer un peu du décor, comme les coques translucides
+     de l'époque. */
+  opacity: 0.97;
+  box-shadow: inset 0 0 30px rgba(0, 0, 0, 0.4);
+}
+
+/* Rainures d'aération, à gauche pour équilibrer le coin tranché de droite. */
+.cart-vents {
+  position: absolute;
+  top: 4.4%;
+  left: 10.5%;
+  width: 22%;
+  height: 1.5%;
+  background: repeating-linear-gradient(
+    90deg,
+    rgba(0, 0, 0, 0.45) 0 2px,
+    rgba(255, 255, 255, 0.14) 2px 5px
+  );
+  border-radius: 2px;
+}
+
+/* -- L'étiquette collée -------------------------------------------------- */
+.cart-label {
+  position: absolute;
+  left: 10.5%;
+  top: 9.5%;
+  width: 79%;
+  height: 60%;
   overflow: hidden;
-  border-radius: 2px 7px 7px 2px;
+  clip-path: polygon(0 0, calc(100% - var(--cut) * 0.62) 0, 100% calc(var(--cut) * 0.62), 100% 100%, 0 100%);
   background: var(--ink, #0b1c2c);
   box-shadow:
-    inset 0 0 0 1px rgba(255, 255, 255, 0.32),
-    inset 0 0 34px rgba(0, 0, 0, 0.45);
+    0 2px 10px rgba(0, 0, 0, 0.55),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.4);
 }
 
 .cover-art {
@@ -561,66 +939,122 @@ kbd {
   display: block;
 }
 
-.case-band {
+.cart-label-band {
   position: absolute;
   left: 0;
   right: 0;
   bottom: 0;
-  padding: 0.5rem 0.7rem 0.62rem 0.85rem;
+  padding: 0.42rem 0.6rem 0.5rem;
   display: grid;
-  gap: 0.08rem;
-  background: linear-gradient(180deg, rgba(3, 18, 30, 0) 0%, rgba(3, 18, 30, 0.86) 42%, rgba(3, 18, 30, 0.96) 100%);
-  border-top: 1px solid rgba(255, 255, 255, 0.16);
+  gap: 0.06rem;
+  background: linear-gradient(180deg, rgba(3, 16, 27, 0) 0%, rgba(3, 16, 27, 0.88) 44%, rgba(3, 16, 27, 0.97) 100%);
+  border-top: 1px solid rgba(255, 255, 255, 0.18);
 }
 
-.case-band-title {
+.cart-title {
   font-family: var(--font-display);
-  font-size: 0.94rem;
-  letter-spacing: 0.1em;
+  font-size: 0.9rem;
+  letter-spacing: 0.08em;
   line-height: 1.15;
-  text-shadow: 0 0 12px rgba(0, 0, 0, 0.8);
+  text-shadow: 0 0 12px rgba(0, 0, 0, 0.85);
 }
 
-.case-band-sub {
+.cart-sub {
   font-family: var(--font-mono);
-  font-size: 0.58rem;
-  letter-spacing: 0.12em;
+  font-size: 0.55rem;
+  letter-spacing: 0.1em;
   color: var(--glow, #9fd8ff);
   text-transform: uppercase;
-  opacity: 0.9;
+  opacity: 0.92;
 }
 
-/* Le petit pastille de classification, en haut à gauche du boîtier. */
-.case-rating {
+/* Le vernis de l'étiquette, qui accroche la lumière en diagonale. */
+.cart-label-gloss {
   position: absolute;
-  top: 9px;
-  left: 9px;
-  width: 22px;
-  height: 26px;
-  display: grid;
-  place-items: center;
-  font-family: var(--font-display);
-  font-size: 0.62rem;
-  color: #06202e;
-  background: linear-gradient(180deg, #ffffff, #b9d9e8);
-  clip-path: polygon(0 0, 100% 0, 100% 76%, 50% 100%, 0 76%);
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.5);
+  inset: 0;
+  background: linear-gradient(126deg, rgba(255, 255, 255, 0.3) 0%, rgba(255, 255, 255, 0.05) 24%, transparent 46%);
+  mix-blend-mode: screen;
+  pointer-events: none;
 }
 
-/* Le reflet du plastique : une bande diagonale qui balaie la jaquette. */
+/* -- Le pied de la cartouche --------------------------------------------- */
+.cart-brand {
+  position: absolute;
+  left: 10.5%;
+  right: 10.5%;
+  top: 72%;
+  display: flex;
+  align-items: center;
+  gap: 0.36rem;
+  font-family: var(--font-display);
+  font-size: 0.46rem;
+  letter-spacing: 0.2em;
+  color: rgba(235, 250, 255, 0.72);
+}
+
+.cart-brand em {
+  margin-left: auto;
+  font-style: normal;
+  font-family: var(--font-mono);
+  font-size: 0.52rem;
+  letter-spacing: 0.1em;
+  color: rgba(180, 225, 245, 0.6);
+}
+
+.cart-brand-mark {
+  width: 7px;
+  height: 7px;
+  transform: rotate(45deg);
+  background: linear-gradient(135deg, #ffffff, var(--glow, #9fd8ff));
+  box-shadow: 0 0 6px rgba(255, 255, 255, 0.6);
+}
+
+/* Les stries de préhension, celles où le pouce se cale. */
+.cart-grip {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 78%;
+  height: 15%;
+  background: repeating-linear-gradient(
+    180deg,
+    rgba(0, 0, 0, 0.38) 0 2px,
+    rgba(255, 255, 255, 0.13) 2px 4px,
+    rgba(0, 0, 0, 0.1) 4px 7px
+  );
+  box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.45), inset 0 -2px 5px rgba(0, 0, 0, 0.45);
+}
+
+/* Le connecteur doré, celui sur lequel on soufflait. */
+.cart-pins {
+  position: absolute;
+  left: 8%;
+  right: 8%;
+  bottom: 0;
+  height: 4.6%;
+  background: repeating-linear-gradient(
+    90deg,
+    #f5d98a 0 4px,
+    #a8791f 4px 6px,
+    #ffeeb8 6px 8px,
+    #6b4a10 8px 11px
+  );
+  box-shadow: inset 0 3px 6px rgba(0, 0, 0, 0.6);
+}
+
+/* Le reflet du plastique, qui balaie la coque. */
 .case-gloss {
   position: absolute;
   inset: -30% -60%;
   background: linear-gradient(
     104deg,
     transparent 32%,
-    rgba(255, 255, 255, 0.1) 42%,
-    rgba(255, 255, 255, 0.42) 49%,
-    rgba(255, 255, 255, 0.08) 56%,
+    rgba(255, 255, 255, 0.12) 42%,
+    rgba(255, 255, 255, 0.48) 49%,
+    rgba(255, 255, 255, 0.1) 56%,
     transparent 66%
   );
   transform: translateX(-30%);
-  transition: transform 0.9s ease;
   mix-blend-mode: screen;
   pointer-events: none;
 }
@@ -647,13 +1081,13 @@ kbd {
   width: 74%;
   height: 52%;
   border-radius: 50%;
-  background: radial-gradient(ellipse at 50% 60%, rgba(255, 255, 255, 0.38), transparent 66%);
+  background: radial-gradient(ellipse at 50% 60%, rgba(255, 255, 255, 0.34), transparent 66%);
   transform: rotate(-16deg);
   mix-blend-mode: screen;
   pointer-events: none;
 }
 
-/* -- Tranche gauche : le dos du boîtier dans l'étagère ------------------- */
+/* -- Les faces latérales ------------------------------------------------- */
 .case-spine {
   position: absolute;
   top: 0;
@@ -663,19 +1097,19 @@ kbd {
   transform-origin: 0 50%;
   transform: rotateY(-90deg) translateX(calc(var(--case-d) / -2));
   background: linear-gradient(90deg, #04121d 0%, var(--base, #2e4d68) 42%, #0a2233 100%);
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16);
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: space-between;
-  padding: 0.7rem 0;
+  padding: 0.8rem 0;
   overflow: hidden;
 }
 
 .case-spine-text {
   writing-mode: vertical-rl;
   font-family: var(--font-display);
-  font-size: 0.62rem;
+  font-size: 0.6rem;
   letter-spacing: 0.24em;
   color: #f0fbff;
   text-shadow: 0 0 8px rgba(0, 0, 0, 0.7);
@@ -690,65 +1124,100 @@ kbd {
   opacity: 0.75;
 }
 
-/* -- Tranche droite (l'ouverture) et dos --------------------------------- */
+/* La tranche droite s'arrête sous le coin tranché. */
 .case-edge {
   position: absolute;
-  top: 0;
+  top: var(--cut);
   right: 0;
   width: var(--case-d);
-  height: 100%;
+  height: calc(100% - var(--cut));
   transform-origin: 100% 50%;
   transform: rotateY(90deg) translateX(calc(var(--case-d) / 2));
-  background: repeating-linear-gradient(
-    90deg,
-    rgba(228, 246, 255, 0.9) 0 1px,
-    rgba(150, 190, 210, 0.5) 1px 2px,
-    rgba(228, 246, 255, 0.75) 2px 3px
-  );
-  opacity: 0.85;
+  background: linear-gradient(90deg, #0a2233 0%, var(--base, #2e4d68) 55%, #04121d 100%);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12);
 }
 
-.case-back {
+/* Le plan incliné du coin, posé sur la diagonale et redressé. */
+.case-bevel {
   position: absolute;
-  inset: 0;
-  transform: translateZ(calc(var(--case-d) / -2)) rotateY(180deg);
-  background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.1), transparent 40%),
-    linear-gradient(160deg, #0a2436, #061725);
-  border-radius: 7px 2px 2px 7px;
+  left: calc(100% - var(--cut) / 2 - var(--bevel) / 2);
+  top: calc(var(--cut) / 2 - var(--case-d) / 2);
+  width: var(--bevel);
+  height: var(--case-d);
+  transform: rotateZ(45deg) rotateX(90deg);
+  background: linear-gradient(90deg, #0d2c42 0%, var(--base, #2e4d68) 50%, #061c2b 100%);
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14);
 }
 
-/* Reflet : la même jaquette, retournée, qui s'efface en s'éloignant. */
+.case-top {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: calc(100% - var(--cut));
+  height: var(--case-d);
+  transform-origin: 50% 0%;
+  transform: rotateX(-90deg) translateY(calc(var(--case-d) / -2));
+  background: linear-gradient(180deg, #0e3149 0%, var(--base, #2e4d68) 50%, #071e2e 100%);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12);
+}
+
+/* Pas de rotateY ici : retourner le dos ferait basculer son coin tranché du
+   mauvais côté, et on le verrait dépasser dans le trou de la face avant. */
+.case-back {
+  position: absolute;
+  inset: 0;
+  transform: translateZ(calc(var(--case-d) / -2));
+  clip-path: var(--shell);
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.12), transparent 38%),
+    repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.16) 0 3px, transparent 3px 7px),
+    linear-gradient(160deg, #0b2739, #051523);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14);
+}
+
+/* -- Reflet et ombre ----------------------------------------------------- */
 .case-mirror {
   position: absolute;
   top: 100%;
   left: 0;
   width: 100%;
   height: 100%;
-  transform: scaleY(-1) translateZ(0);
+  transform: scaleY(-1);
   opacity: 0;
-  filter: blur(1.5px) saturate(0.8);
-  mask-image: linear-gradient(180deg, transparent 0%, rgba(0, 0, 0, 0.55) 62%, #000 100%);
+  filter: blur(1.6px) saturate(0.8);
+  mask-image: linear-gradient(180deg, transparent 0%, rgba(0, 0, 0, 0.5) 62%, #000 100%);
   transition: opacity 0.5s ease;
   pointer-events: none;
-  overflow: hidden;
-  border-radius: 2px 7px 7px 2px;
+}
+
+.case-mirror-inner {
+  position: absolute;
+  inset: 0;
+  clip-path: var(--shell);
+  background: color-mix(in srgb, var(--base, #2e4d68) 58%, #072a40 42%);
+}
+
+.case-mirror-inner .cover-art {
+  position: absolute;
+  left: 10.5%;
+  top: 9.5%;
+  width: 79%;
+  height: 60%;
+  inset: auto;
 }
 
 .case.is-active .case-mirror {
-  opacity: 0.24;
+  opacity: 0.22;
 }
 
-/* Ombre portée au sol, projetée à plat. */
 .case-shadow {
   position: absolute;
   left: 50%;
-  bottom: -46px;
-  width: 108%;
-  height: 54px;
+  bottom: -44px;
+  width: 106%;
+  height: 52px;
   transform: translateX(-50%) translateZ(-20px);
-  background: radial-gradient(ellipse at 50% 50%, rgba(1, 14, 24, 0.72), transparent 68%);
+  background: radial-gradient(ellipse at 50% 50%, rgba(1, 14, 24, 0.75), transparent 68%);
   filter: blur(7px);
   pointer-events: none;
 }
@@ -759,25 +1228,25 @@ kbd {
 
 .case.is-active .case-face {
   box-shadow:
-    inset 0 0 0 1px rgba(255, 255, 255, 0.5),
-    inset 0 0 40px rgba(0, 0, 0, 0.32),
-    0 0 34px rgba(127, 242, 255, 0.35);
+    inset 0 0 0 1px rgba(255, 255, 255, 0.45),
+    inset 0 0 34px rgba(0, 0, 0, 0.3),
+    0 0 36px rgba(127, 242, 255, 0.32);
 }
 
 .case:not(.is-active) .case-face {
-  filter: brightness(0.86) saturate(0.85);
+  filter: brightness(0.84) saturate(0.85);
 }
 
 .case:not(.is-active):hover .case-face {
-  filter: brightness(1.02) saturate(1);
+  filter: brightness(1) saturate(1);
 }
 
 .case.locked .case-face {
-  filter: brightness(0.78) saturate(0.5) contrast(0.95);
+  filter: brightness(0.76) saturate(0.5);
 }
 
 .case.locked.is-active .case-face {
-  filter: brightness(1) saturate(0.7);
+  filter: brightness(1) saturate(0.68);
 }
 
 .case:focus-visible {
@@ -802,13 +1271,15 @@ kbd {
   place-items: center;
   font-size: 0.9rem;
   color: var(--ink);
-  border: 1px solid var(--glass-line);
+  border: 1px solid rgba(200, 245, 255, 0.5);
   border-radius: 50%;
-  background: var(--glass);
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0.02) 55%),
+    rgba(3, 26, 44, 0.78);
   backdrop-filter: blur(10px) saturate(1.4);
   box-shadow:
     inset 0 1px 0 var(--glass-hi),
-    0 6px 18px rgba(0, 10, 20, 0.4);
+    0 6px 18px rgba(0, 10, 20, 0.55);
   transition:
     transform 0.18s ease,
     box-shadow 0.18s ease,
@@ -819,7 +1290,7 @@ kbd {
   background: rgba(20, 90, 130, 0.6);
   box-shadow:
     inset 0 1px 0 var(--glass-hi),
-    0 0 22px rgba(127, 242, 255, 0.5);
+    0 0 24px rgba(127, 242, 255, 0.55);
   transform: translateY(-50%) scale(1.08);
 }
 
@@ -847,9 +1318,11 @@ kbd {
   z-index: 60;
   border: 1px solid var(--glass-line);
   border-radius: 2px 10px 2px 10px;
-  background: rgba(4, 28, 46, 0.55);
+  background: rgba(3, 22, 38, 0.82);
   backdrop-filter: blur(10px) saturate(1.4);
-  box-shadow: inset 0 1px 0 var(--glass-hi);
+  box-shadow:
+    inset 0 1px 0 var(--glass-hi),
+    0 4px 16px rgba(0, 10, 20, 0.5);
 }
 
 .pip {
@@ -885,6 +1358,9 @@ kbd {
   gap: clamp(0.6rem, 1.4vw, 1.1rem);
   align-items: stretch;
   animation: panelIn 0.5s var(--ease-rack) both;
+  transition:
+    opacity 0.35s ease,
+    transform 0.35s ease;
 }
 
 @keyframes panelIn {
@@ -904,9 +1380,9 @@ kbd {
   border: 1px solid var(--glass-line);
   border-radius: 4px 14px 4px 14px;
   background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.02) 38%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.18), rgba(255, 255, 255, 0.02) 40%),
     var(--glass);
-  backdrop-filter: blur(14px) saturate(1.5);
+  backdrop-filter: blur(14px) saturate(1.6);
   box-shadow:
     inset 0 1px 0 var(--glass-hi),
     inset 0 -1px 0 rgba(0, 0, 0, 0.3),
@@ -914,7 +1390,6 @@ kbd {
   overflow: hidden;
 }
 
-/* Le petit liseré lumineux qui court en haut de chaque panneau de verre. */
 .glass::after {
   content: '';
   position: absolute;
@@ -922,7 +1397,7 @@ kbd {
   left: 8%;
   width: 46%;
   height: 1px;
-  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.85), transparent);
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.9), transparent);
 }
 
 .panel-meta {
@@ -1013,7 +1488,6 @@ kbd {
   color: #ffffff;
 }
 
-/* -- Colonne de droite : stats + bouton --------------------------------- */
 .panel-right {
   display: flex;
   flex-direction: column;
@@ -1188,6 +1662,9 @@ kbd {
   letter-spacing: 0.14em;
   color: var(--ink-dim);
   text-transform: uppercase;
+  transition:
+    opacity 0.35s ease,
+    transform 0.35s ease;
 }
 
 .hint {
@@ -1237,7 +1714,7 @@ kbd {
 
 .boot-mark {
   width: clamp(110px, 18vh, 170px);
-  filter: drop-shadow(0 0 26px rgba(90, 200, 255, 0.75));
+  filter: drop-shadow(0 0 30px rgba(90, 200, 255, 0.85));
 }
 
 .boot-mark svg {
@@ -1367,29 +1844,304 @@ kbd {
   }
 }
 
+/* ============================ LE LECTEUR =============================== */
+
+/* La console posée en bas de l'écran. Elle ne sort que pour avaler la
+   cartouche, puis tout le monde s'en va. */
+.deck {
+  position: fixed;
+  left: 50%;
+  bottom: 0;
+  z-index: 70;
+  width: min(600px, 88vw);
+  transform: translate(-50%, 30px);
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    transform 0.5s var(--ease-rack),
+    opacity 0.4s ease;
+}
+
+.is-launching .deck {
+  transform: translate(-50%, 0);
+  opacity: 1;
+}
+
+.deck-slot {
+  position: relative;
+  height: 26px;
+  border-radius: 7px 7px 0 0;
+  background: linear-gradient(180deg, #123a52 0%, #0a2436 40%, #061622 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(190, 240, 255, 0.4),
+    0 -2px 18px rgba(0, 0, 0, 0.5);
+}
+
+/* La fente elle-même, un trou noir avec une lèvre lumineuse. */
+.deck-slot-mouth {
+  position: absolute;
+  left: 6%;
+  right: 6%;
+  top: 7px;
+  height: 13px;
+  border-radius: 3px;
+  background: linear-gradient(180deg, #000000 0%, #04141f 60%, #072433 100%);
+  box-shadow:
+    inset 0 3px 8px rgba(0, 0, 0, 0.95),
+    0 0 0 1px rgba(150, 225, 255, 0.28);
+}
+
+.is-launching .deck-slot-mouth {
+  animation: mouthFlash 0.6s 1.15s ease-out;
+}
+
+@keyframes mouthFlash {
+  0% {
+    box-shadow: inset 0 3px 8px rgba(0, 0, 0, 0.95), 0 0 0 1px rgba(150, 225, 255, 0.28);
+  }
+  22% {
+    box-shadow:
+      inset 0 3px 8px rgba(0, 0, 0, 0.9),
+      0 0 0 2px rgba(200, 250, 255, 0.95),
+      0 0 40px 6px rgba(127, 242, 255, 0.8);
+  }
+  100% {
+    box-shadow: inset 0 3px 8px rgba(0, 0, 0, 0.95), 0 0 0 1px rgba(150, 225, 255, 0.28);
+  }
+}
+
+.deck-body {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  height: 46px;
+  padding: 0 1.1rem;
+  border-radius: 0 0 10px 10px;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.16), transparent 30%),
+    linear-gradient(180deg, #0e3047 0%, #071e2d 60%, #04121c 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(190, 240, 255, 0.35),
+    0 -8px 30px rgba(0, 0, 0, 0.55);
+}
+
+.deck-led {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #ffffff, #23d47a 45%, #0a6b3c);
+  box-shadow: 0 0 12px rgba(46, 230, 140, 0.9);
+  animation: ledBlink 0.9s steps(2) infinite;
+}
+
+@keyframes ledBlink {
+  50% {
+    opacity: 0.28;
+  }
+}
+
+.deck-label {
+  font-family: var(--font-display);
+  font-size: 0.56rem;
+  letter-spacing: 0.28em;
+  color: rgba(215, 245, 255, 0.66);
+}
+
+.deck-ridges {
+  flex: 1;
+  height: 12px;
+  border-radius: 2px;
+  background: repeating-linear-gradient(
+    90deg,
+    rgba(0, 0, 0, 0.35) 0 2px,
+    rgba(255, 255, 255, 0.09) 2px 5px
+  );
+}
+
 /* ============================ LANCEMENT ================================ */
 
+/* La cartouche se redresse face caméra, se soulève, vise, puis s'enfonce d'un
+   coup sec dans la fente avec un dernier sursaut de connecteur. */
+.is-launching .case.is-active .case-3d {
+  animation: plugIn 1.6s cubic-bezier(0.5, 0.01, 0.32, 1) forwards;
+}
+
+@keyframes plugIn {
+  0% {
+    transform: rotateY(-12deg) rotateX(1.5deg) translateY(0) scale(1);
+  }
+  13% {
+    transform: rotateY(0deg) rotateX(0deg) translateY(-38px) scale(1.07);
+  }
+  30% {
+    transform: rotateY(0deg) rotateX(0deg) translateY(-38px) scale(1.07);
+  }
+  72% {
+    transform: rotateY(0deg) rotateX(0deg) translateY(var(--plug-dist)) scale(1);
+  }
+  80% {
+    transform: rotateY(0deg) rotateX(0deg) translateY(calc(var(--plug-dist) - 13px)) scale(1);
+  }
+  88% {
+    transform: rotateY(0deg) rotateX(0deg) translateY(calc(var(--plug-dist) + 2px)) scale(1);
+  }
+  100% {
+    transform: rotateY(0deg) rotateX(0deg) translateY(var(--plug-dist)) scale(1);
+  }
+}
+
+/* La coque s'illumine au moment où elle vise, puis prend le flash de l'impact. */
+.is-launching .case.is-active .case-face {
+  animation: plugGlow 1.6s ease-out forwards;
+}
+
+@keyframes plugGlow {
+  0%,
+  10% {
+    filter: brightness(1);
+  }
+  26% {
+    filter: brightness(1.25) saturate(1.2);
+  }
+  68% {
+    filter: brightness(1.1);
+  }
+  74% {
+    filter: brightness(2.6) saturate(0.5);
+  }
+  86%,
+  100% {
+    filter: brightness(1);
+  }
+}
+
+/* Les autres cartouches s'effacent. L'animation prend le pas sur le style
+   en ligne posé par React, ce qu'une simple règle ne ferait pas. */
+.is-launching .case:not(.is-active) {
+  animation: caseAway 0.4s ease forwards;
+}
+
+@keyframes caseAway {
+  to {
+    opacity: 0;
+  }
+}
+
+.is-launching .case.is-active .case-mirror,
+.is-launching .case.is-active .case-shadow {
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+/* Le HUD s'efface. Il faut passer par une animation et pas par une simple
+   règle : les animations d'entrée sont en « both » et figeraient l'opacité. */
+.is-launching .topbar,
+.is-launching .panel,
+.is-launching .hints,
+.is-launching .pager,
+.is-launching .nav,
+.is-launching .spotlight {
+  animation: hudOut 0.35s ease forwards;
+  pointer-events: none;
+}
+
+@keyframes hudOut {
+  to {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
+/* La cartouche doit passer par-dessus la fiche pour rejoindre la fente. */
+.is-launching .stage {
+  z-index: 6;
+}
+
+/* La secousse au moment où le connecteur touche le fond. */
+.is-launching .bg {
+  animation: thud 0.36s 1.18s ease-out;
+}
+
+@keyframes thud {
+  0% {
+    transform: translateY(0);
+  }
+  22% {
+    transform: translateY(7px) scale(1.008);
+  }
+  52% {
+    transform: translateY(-4px);
+  }
+  100% {
+    transform: translateY(0);
+  }
+}
+
+/* La LED du lecteur s'affole une fois la cartouche en place : ça charge. */
+.is-launching .deck-led {
+  animation: ledBlink 0.9s steps(2) infinite, ledBusy 0.7s 1.2s steps(2) infinite;
+}
+
+@keyframes ledBusy {
+  0% {
+    background: radial-gradient(circle at 35% 30%, #ffffff, #ffb020 45%, #7a4200);
+    box-shadow: 0 0 16px rgba(255, 176, 32, 0.95);
+  }
+  50% {
+    background: radial-gradient(circle at 35% 30%, #ffffff, #23d47a 45%, #0a6b3c);
+    box-shadow: 0 0 8px rgba(46, 230, 140, 0.5);
+  }
+}
+
+/* L'extinction du tube : l'image s'écrase en une ligne, la ligne devient un
+   point, le point s'éteint. Le vrai geste de la télé qu'on coupe. */
 .launch-wipe {
   position: fixed;
-  inset: 0 -20%;
-  z-index: 90;
-  background: linear-gradient(100deg, #eafaff, #7ff2ff 45%, #0a7bb5);
-  transform: translateX(-130%) skewX(-9deg);
+  inset: 0;
+  z-index: 95;
+  background: #000000;
+  opacity: 0;
   pointer-events: none;
 }
 
 .is-launching .launch-wipe {
-  animation: wipe 0.62s cubic-bezier(0.7, 0, 0.3, 1) forwards;
+  animation: blackout 0.1s 1.92s linear forwards;
 }
 
-@keyframes wipe {
+@keyframes blackout {
   to {
-    transform: translateX(20%) skewX(-9deg);
+    opacity: 1;
   }
 }
 
-.is-launching .frame {
-  filter: brightness(1.4) blur(1px);
+/* L'extinction s'applique à l'écran entier plutôt qu'à chacune de ses couches :
+   tout doit converger vers le même point, sinon on obtient plusieurs lignes qui
+   se referment chacune de leur côté. */
+.app.is-launching {
+  animation: crtOff 0.62s 1.36s cubic-bezier(0.6, 0, 0.9, 0.4) forwards;
+}
+
+@keyframes crtOff {
+  0% {
+    transform: scale(1, 1);
+    filter: brightness(1) contrast(1);
+  }
+  34% {
+    transform: scale(1.01, 0.72);
+    filter: brightness(1.7) contrast(1.2);
+  }
+  58% {
+    transform: scale(1.03, 0.0055);
+    filter: brightness(6) contrast(1.6);
+  }
+  74% {
+    transform: scale(1.03, 0.0055);
+    filter: brightness(6) contrast(1.6);
+  }
+  100% {
+    transform: scale(0.0012, 0.0012);
+    filter: brightness(10) contrast(2);
+  }
 }
 
 /* ============================ RESPONSIVE =============================== */
@@ -1399,10 +2151,7 @@ kbd {
     grid-template-columns: 1fr;
   }
 
-  .panel-blurb {
-    display: none;
-  }
-
+  .panel-blurb,
   .screen-title {
     display: none;
   }
@@ -1410,21 +2159,18 @@ kbd {
 
 @media (max-width: 760px) {
   :root {
-    --case-w: 190px;
-    --case-h: 214px;
-    --case-d: 20px;
+    --case-w: 186px;
+    --case-h: 236px;
+    --case-d: 22px;
+    --cut: 34px;
+    --bevel: 48px;
   }
 
   body {
     font-size: 15px;
   }
 
-  .frame {
-    grid-template-rows: auto 1fr auto auto;
-  }
-
-  /* Sur mobile les flèches encadrent la pagination : ça libère les côtés
-     du rack, où les boîtiers voisins passent déjà à moitié hors-champ. */
+  /* Les flèches encadrent la pagination, ce qui dégage les côtés du rack. */
   .nav {
     width: 38px;
     height: 38px;
@@ -1464,12 +2210,22 @@ kbd {
   .sysinfo .dot {
     display: none;
   }
+
+  .cart-title {
+    font-size: 0.72rem;
+  }
+
+  .cart-sub {
+    font-size: 0.46rem;
+  }
 }
 
 @media (max-height: 700px) {
   :root {
-    --case-w: 200px;
-    --case-h: 225px;
+    --case-w: 196px;
+    --case-h: 248px;
+    --cut: 36px;
+    --bevel: 51px;
   }
 
   .panel-blurb {
@@ -1478,23 +2234,28 @@ kbd {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .rack,
+  .stage,
   .bg-grain,
   .bg-clouds,
   .bg-sun,
+  .bg-roll,
+  .ray,
   .brand-mark,
   .boot-skip,
+  .attract-cta,
+  .attract-coin,
   .launch::before,
   .case.is-active .case-gloss,
+  .case.is-active .case-3d,
   .bg-floor-grid {
     animation: none !important;
   }
 
   .bubble {
-    animation-duration: 60s !important;
+    animation-duration: 70s !important;
   }
 
-  * {
+  *:not(.case):not(.case-3d):not(.launch-wipe) {
     transition-duration: 0.01ms !important;
   }
 }

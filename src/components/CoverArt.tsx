@@ -1,60 +1,60 @@
 import type { Game } from '../data/games'
 
 /**
- * Jaquettes dessinées en SVG plutôt qu'en bitmap : ça reste net à toutes les
- * tailles, ça ne coûte pas une requête, et surtout on peut piloter la palette
- * de chaque jeu depuis `games.ts`.
+ * L'illustration de l'étiquette collée sur la cartouche. Dessinée en SVG plutôt
+ * qu'en bitmap : ça reste net à toutes les tailles, ça ne coûte pas une requête,
+ * et la palette de chaque jeu se pilote depuis games.ts.
  */
 export function CoverArt({ game }: { game: Game }) {
   const { palette: p, art } = game
   const uid = game.id.replace(/[^A-Za-z0-9]/g, '')
 
   return (
-    <svg className="cover-art" viewBox="0 0 260 292" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <svg className="cover-art" viewBox="0 0 214 216" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
       <defs>
-        <linearGradient id={`sky-${uid}`} x1="0" y1="0" x2="0.3" y2="1">
+        <linearGradient id={`sky-${uid}`} x1="0" y1="0" x2="0.25" y2="1">
           <stop offset="0%" stopColor={p.glow} />
-          <stop offset="42%" stopColor={p.base} />
+          <stop offset="46%" stopColor={p.base} />
           <stop offset="100%" stopColor={p.ink} />
         </linearGradient>
         <radialGradient id={`sun-${uid}`} cx="0.5" cy="0.5" r="0.5">
           <stop offset="0%" stopColor="#ffffff" stopOpacity="0.95" />
-          <stop offset="55%" stopColor={p.accent} stopOpacity="0.55" />
+          <stop offset="52%" stopColor={p.accent} stopOpacity="0.5" />
           <stop offset="100%" stopColor={p.accent} stopOpacity="0" />
         </radialGradient>
         <linearGradient id={`fade-${uid}`} x1="0" y1="0" x2="0" y2="1">
           <stop offset="0%" stopColor={p.ink} stopOpacity="0" />
-          <stop offset="100%" stopColor={p.ink} stopOpacity="0.85" />
+          <stop offset="100%" stopColor={p.ink} stopOpacity="0.7" />
         </linearGradient>
       </defs>
 
-      <rect width="260" height="292" fill={`url(#sky-${uid})`} />
-      <circle cx="188" cy="86" r="78" fill={`url(#sun-${uid})`} />
+      <rect width="214" height="216" fill={`url(#sky-${uid})`} />
+      <circle cx="152" cy="66" r="66" fill={`url(#sun-${uid})`} />
 
-      {/* Horizon + grille en fuite : la signature visuelle des jeux de course 32 bits. */}
-      <g opacity="0.5" stroke={p.glow} strokeWidth="1" fill="none">
+      {/* Horizon et grille en fuite : la signature des jeux de course 32 bits. */}
+      <g opacity="0.55" stroke={p.glow} strokeWidth="1" fill="none">
         {Array.from({ length: 11 }, (_, i) => {
-          const x = -260 + i * 78
-          return <line key={`v${i}`} x1={130} y1={168} x2={x} y2={292} />
+          const x = -214 + i * 64
+          return <line key={`v${i}`} x1={107} y1={126} x2={x} y2={216} />
         })}
-        {[0, 1, 2, 3, 4, 5, 6, 7].map((i) => {
-          const y = 168 + Math.pow(i / 7, 2.1) * 124
-          return <line key={`h${i}`} x1={-40} y1={y} x2={300} y2={y} opacity={0.3 + i * 0.09} />
+        {[0, 1, 2, 3, 4, 5, 6].map((i) => {
+          const y = 126 + Math.pow(i / 6, 2.1) * 90
+          return <line key={`h${i}`} x1={-30} y1={y} x2={244} y2={y} opacity={0.3 + i * 0.1} />
         })}
       </g>
-      <line x1="0" y1="168" x2="260" y2="168" stroke={p.accent} strokeWidth="1.5" opacity="0.9" />
+      <line x1="0" y1="126" x2="214" y2="126" stroke={p.accent} strokeWidth="1.5" opacity="0.9" />
 
       {art === 'belote' && (
-        <g transform="translate(130 116)">
-          {/* Une main de cartes en éventail, façon logo de boîte. */}
+        <g transform="translate(107 92)">
+          {/* Une main de cartes en éventail, façon logo sur la boîte. */}
           {[-26, -13, 0, 13, 26].map((deg, i) => (
-            <g key={i} transform={`rotate(${deg}) translate(0 -10)`}>
+            <g key={i} transform={`rotate(${deg}) translate(0 -6)`}>
               <rect
-                x={-25}
-                y={-74}
-                width={50}
-                height={72}
-                rx="5"
+                x={-22}
+                y={-64}
+                width={44}
+                height={64}
+                rx="4"
                 fill="#f7fbff"
                 stroke={p.ink}
                 strokeWidth="2.5"
@@ -62,10 +62,10 @@ export function CoverArt({ game }: { game: Game }) {
               />
               <text
                 x="0"
-                y="-32"
+                y="-28"
                 textAnchor="middle"
                 fontFamily="Georgia, serif"
-                fontSize="30"
+                fontSize="27"
                 fontWeight="700"
                 fill={i === 2 ? '#c62828' : p.ink}
               >
@@ -77,23 +77,23 @@ export function CoverArt({ game }: { game: Game }) {
       )}
 
       {art === 'grid' && (
-        <g transform="translate(130 104)" opacity="0.9">
-          <rect x="-46" y="-46" width="92" height="92" fill="none" stroke={p.accent} strokeWidth="3" />
-          <rect x="-22" y="-22" width="44" height="44" fill={p.accent} opacity="0.6" />
+        <g transform="translate(107 78)" opacity="0.9">
+          <rect x="-40" y="-40" width="80" height="80" fill="none" stroke={p.accent} strokeWidth="3" />
+          <rect x="-19" y="-19" width="38" height="38" fill={p.accent} opacity="0.6" />
         </g>
       )}
 
       {art === 'orb' && (
-        <g transform="translate(130 104)">
-          <circle r="52" fill={p.accent} opacity="0.5" />
-          <circle r="52" fill="none" stroke="#ffffff" strokeWidth="2" opacity="0.7" />
-          <ellipse cx="-14" cy="-20" rx="20" ry="12" fill="#ffffff" opacity="0.55" transform="rotate(-24)" />
+        <g transform="translate(107 78)">
+          <circle r="44" fill={p.accent} opacity="0.5" />
+          <circle r="44" fill="none" stroke="#ffffff" strokeWidth="2" opacity="0.7" />
+          <ellipse cx="-12" cy="-17" rx="17" ry="10" fill="#ffffff" opacity="0.55" transform="rotate(-24)" />
         </g>
       )}
 
       {art === 'bolt' && (
         <path
-          d="M148 40 L92 152 L128 152 L104 244 L176 122 L138 122 Z"
+          d="M124 26 L74 116 L104 116 L84 190 L146 92 L114 92 Z"
           fill={p.accent}
           stroke="#ffffff"
           strokeWidth="2.5"
@@ -102,24 +102,24 @@ export function CoverArt({ game }: { game: Game }) {
       )}
 
       {art === 'none' && (
-        <g transform="translate(130 116)" opacity="0.5">
-          <circle r="54" fill="none" stroke={p.glow} strokeWidth="2" strokeDasharray="7 9" />
-          <circle r="15" fill="none" stroke={p.glow} strokeWidth="2" />
+        <g transform="translate(107 88)" opacity="0.55">
+          <circle r="44" fill="none" stroke={p.glow} strokeWidth="2" strokeDasharray="7 9" />
+          <circle r="13" fill="none" stroke={p.glow} strokeWidth="2" />
           <text
             x="0"
-            y="92"
+            y="76"
             textAnchor="middle"
             fontFamily="'Share Tech Mono', monospace"
-            fontSize="15"
+            fontSize="14"
             letterSpacing="3"
             fill={p.glow}
           >
-            NO DISC
+            NO DATA
           </text>
         </g>
       )}
 
-      <rect y="150" width="260" height="142" fill={`url(#fade-${uid})`} />
+      <rect y="120" width="214" height="96" fill={`url(#fade-${uid})`} />
     </svg>
   )
 }

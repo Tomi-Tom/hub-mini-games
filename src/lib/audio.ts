@@ -90,3 +90,26 @@ export function sfxLaunch() {
   tone({ freq: 300, to: 1800, duration: 0.5, type: 'sawtooth', gain: 0.2 })
   tone({ freq: 1046, duration: 0.4, type: 'triangle', gain: 0.28, delay: 0.18 })
 }
+
+/** L'extinction du tube : le souffle qui descend, puis le clac du relais. */
+export function sfxPowerDown() {
+  tone({ freq: 1600, to: 60, duration: 0.5, type: 'sawtooth', gain: 0.16 })
+  tone({ freq: 620, to: 40, duration: 0.42, type: 'sine', gain: 0.2, delay: 0.04 })
+  tone({ freq: 90, to: 45, duration: 0.12, type: 'square', gain: 0.26, delay: 0.42 })
+}
+
+/** La pièce qui tombe dans la fente, sur l'écran d'accueil. */
+export function sfxCoin() {
+  tone({ freq: 988, duration: 0.05, type: 'square', gain: 0.3 })
+  tone({ freq: 1319, duration: 0.16, type: 'square', gain: 0.28, delay: 0.05 })
+  tone({ freq: 1976, duration: 0.22, type: 'triangle', gain: 0.2, delay: 0.14 })
+}
+
+/** La cartouche qui s'enfonce dans son logement. */
+export function sfxCartridge() {
+  // Le frottement du plastique dans le rail.
+  tone({ freq: 220, to: 90, duration: 0.42, type: 'sawtooth', gain: 0.12 })
+  // Puis le claquement sec du connecteur qui touche le fond.
+  tone({ freq: 140, to: 55, duration: 0.2, type: 'square', gain: 0.34, delay: 0.44 })
+  tone({ freq: 70, to: 40, duration: 0.3, type: 'sine', gain: 0.4, delay: 0.46 })
+}
