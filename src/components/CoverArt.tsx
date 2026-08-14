@@ -217,6 +217,66 @@ export function CoverArt({ game }: { game: Game }) {
         />
       )}
 
+      {art === 'bataille' && (
+        <g transform="translate(107 96)">
+          {/* Une pile de cartes posées les unes sur les autres, et l'éclair du
+              réflexe qui frappe le sommet : la bataille corse, c'est ça — poser,
+              repérer, taper, le tout en une fraction de seconde. */}
+          {[-2, 0, 2].map((dy, i) => (
+            <g key={i} transform={`translate(${(i - 1) * 6} ${dy})`}>
+              <rect
+                x={-26}
+                y={-40}
+                width={52}
+                height={66}
+                rx="5"
+                fill={i === 0 ? '#f4f6ff' : '#d8def0'}
+                stroke={p.ink}
+                strokeWidth="2"
+                opacity={0.85 - i * 0.12}
+              />
+            </g>
+          ))}
+          {/* Dos de la carte du dessus, en diagonale : la paire cachée. */}
+          <g transform="rotate(-8)">
+            <rect
+              x={-22}
+              y={-36}
+              width={44}
+              height={56}
+              rx="5"
+              fill={p.shell ?? p.base}
+              stroke={p.ink}
+              strokeWidth="2"
+            />
+            <rect
+              x={-16}
+              y={-30}
+              width={32}
+              height={44}
+              rx="3"
+              fill="none"
+              stroke={p.accent}
+              strokeWidth="1.5"
+              opacity="0.7"
+            />
+          </g>
+          {/* L'éclair du réflexe, doré, qui frappe la pile. */}
+          <path
+            d="M18 -78 L-6 -20 L10 -20 L-12 36 L22 -14 L4 -14 L24 -74 Z"
+            fill={p.accent}
+            stroke="#ffffff"
+            strokeWidth="2"
+            opacity="0.95"
+            transform="translate(-2 -6)"
+          />
+          {/* L'onde du tap — un cercle d'impact qui se diffuse. */}
+          <circle r="6" cx="-2" cy="-8" fill={p.glow} opacity="0.6" />
+          <circle r="20" cx="-2" cy="-8" fill="none" stroke={p.glow} strokeWidth="2" opacity="0.5" />
+          <circle r="36" cx="-2" cy="-8" fill="none" stroke={p.glow} strokeWidth="1.5" opacity="0.28" />
+        </g>
+      )}
+
       {art === 'none' && (
         <g transform="translate(107 88)" opacity="0.55">
           <circle r="44" fill="none" stroke={p.glow} strokeWidth="2" strokeDasharray="7 9" />

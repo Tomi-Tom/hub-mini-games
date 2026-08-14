@@ -30,7 +30,7 @@ export interface Game {
    */
   palette: { ink: string; base: string; glow: string; accent: string; shell?: string }
   /** Motif de l'étiquette (dessin SVG procédural) */
-  art: 'belote' | 'gear' | 'dice' | 'code' | 'grid' | 'orb' | 'bolt' | 'none'
+  art: 'belote' | 'gear' | 'dice' | 'code' | 'grid' | 'orb' | 'bolt' | 'bataille' | 'none'
 }
 
 export const GAMES: Game[] = [
@@ -123,5 +123,29 @@ export const GAMES: Game[] = [
     // cuivre des voisines.
     palette: { ink: '#080b16', base: '#2b2f6b', glow: '#8fa6ff', accent: '#ff4d8d', shell: '#1a1d3e' },
     art: 'code',
+  },
+  {
+    id: 'TBP-005',
+    title: 'BATAILLOTOM',
+    subtitle: 'Bataille corse · 2 à 8 joueurs',
+    genre: 'CARTES / RÉFLEXE',
+    players: '2 À 8 JOUEURS',
+    year: '2026',
+    url: 'https://bataillotom.tombp.fr',
+    repo: 'Tomi-Tom/Bataillotom',
+    status: 'live',
+    blurb:
+      'La bataille corse : on pose une carte, on repère une paire, on tape. Le premier la ramasse, le dernier ramasse tout. Arbitrage au milliseconde par le serveur, huit variantes à cocher, et le doigt qui tremble parce que le voisin a la main plus rapide.',
+    stats: [
+      { label: 'VITESSE', value: 98 },
+      { label: 'TACTIQUE', value: 23 },
+      { label: 'CHAOS', value: 84 },
+      { label: 'AMITIÉ', value: 9 },
+    ],
+    // Rouge urgence pour la coque — le réflexe, le danger, le carton qui claque.
+    // Étiquette bleu nuit avec un éclair doré : la pile sous tension, à distance
+    // du vert belote et du cuivre wolfenstom.
+    palette: { ink: '#0c0a1a', base: '#1f2a5e', glow: '#9fb8ff', accent: '#ffce3a', shell: '#c0202b' },
+    art: 'bataille',
   },
 ]
