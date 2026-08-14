@@ -147,6 +147,51 @@ export function CoverArt({ game }: { game: Game }) {
         </g>
       )}
 
+      {art === 'code' && (
+        <g transform="translate(107 78)">
+          {/* Une ligne de code masquée, et sous elle deux tentatives marquées :
+              plein pour bien placé, creux pour la bonne couleur mal placée. */}
+          {[0, 1, 2, 3].map((i) => (
+            <g key={`s${i}`} transform={`translate(${(i - 1.5) * 34} -34)`}>
+              <circle r="14" fill={p.ink} stroke={p.accent} strokeWidth="2.5" />
+              <text
+                y="6"
+                textAnchor="middle"
+                fontFamily="'Share Tech Mono', monospace"
+                fontSize="18"
+                fill={p.accent}
+              >
+                ?
+              </text>
+            </g>
+          ))}
+
+          {[
+            { y: 8, cols: ['#ff4d8d', '#8fa6ff', '#4de0c0', '#ffd54a'], marks: [2, 1] },
+            { y: 46, cols: ['#8fa6ff', '#ff4d8d', '#ffd54a', '#4de0c0'], marks: [1, 3] },
+          ].map((row, r) => (
+            <g key={`r${r}`} transform={`translate(0 ${row.y})`}>
+              {row.cols.map((c, i) => (
+                <circle key={i} cx={(i - 1.5) * 30 - 22} r="11" fill={c} stroke={p.ink} strokeWidth="2" />
+              ))}
+              {/* Les marques de droite : pleines puis creuses. */}
+              {[0, 1, 2, 3].map((i) => (
+                <circle
+                  key={`m${i}`}
+                  cx={72 + (i % 2) * 13}
+                  cy={(i < 2 ? -6 : 7)}
+                  r="4.6"
+                  fill={i < (row.marks[0] ?? 0) ? '#ffffff' : 'none'}
+                  stroke="#ffffff"
+                  strokeWidth="1.6"
+                  opacity={i < (row.marks[0] ?? 0) + (row.marks[1] ?? 0) ? 0.95 : 0.25}
+                />
+              ))}
+            </g>
+          ))}
+        </g>
+      )}
+
       {art === 'grid' && (
         <g transform="translate(107 78)" opacity="0.9">
           <rect x="-40" y="-40" width="80" height="80" fill="none" stroke={p.accent} strokeWidth="3" />

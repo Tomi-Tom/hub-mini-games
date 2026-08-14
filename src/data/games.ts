@@ -30,7 +30,7 @@ export interface Game {
    */
   palette: { ink: string; base: string; glow: string; accent: string; shell?: string }
   /** Motif de l'étiquette (dessin SVG procédural) */
-  art: 'belote' | 'gear' | 'dice' | 'grid' | 'orb' | 'bolt' | 'none'
+  art: 'belote' | 'gear' | 'dice' | 'code' | 'grid' | 'orb' | 'bolt' | 'none'
 }
 
 export const GAMES: Game[] = [
@@ -100,5 +100,28 @@ export const GAMES: Game[] = [
     // plateau posé sur une table, à distance du vert et du cuivre des voisines.
     palette: { ink: '#2a1608', base: '#c98b3a', glow: '#ffe0ae', accent: '#e6b93f', shell: '#7d4a24' },
     art: 'dice',
+  },
+  {
+    id: 'TBP-004',
+    title: 'MASTOMMIND',
+    subtitle: 'Duel de codes · 2 joueurs',
+    genre: 'DÉDUCTION / DUEL',
+    players: '2 JOUEURS',
+    year: '2026',
+    url: 'https://mastommind.tombp.fr',
+    repo: 'Tomi-Tom/MastomMind',
+    status: 'live',
+    blurb:
+      'Composez un code de couleurs, cassez celui d’en face. Chaque proposition vous dit combien de pions sont bien placés et combien sont de la bonne couleur au mauvais endroit, jamais lesquels. En duel simultané, personne n’attend son tour.',
+    stats: [
+      { label: 'VITESSE', value: 71 },
+      { label: 'TACTIQUE', value: 96 },
+      { label: 'CHAOS', value: 22 },
+      { label: 'AMITIÉ', value: 63 },
+    ],
+    // Nuit et néon : un tableau de bord de décryptage, à l'écart du bois et du
+    // cuivre des voisines.
+    palette: { ink: '#080b16', base: '#2b2f6b', glow: '#8fa6ff', accent: '#ff4d8d', shell: '#1a1d3e' },
+    art: 'code',
   },
 ]
