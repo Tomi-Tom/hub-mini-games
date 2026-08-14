@@ -1,0 +1,95 @@
+export type GameStatus = 'live' | 'wip' | 'locked'
+
+export interface Game {
+  /** Identifiant court, sert aussi de "numéro de disque" */
+  id: string
+  /** Titre affiché sur la tranche et la jaquette */
+  title: string
+  /** Sous-titre type édition / baseline */
+  subtitle: string
+  /** Genre affiché dans le HUD */
+  genre: string
+  /** Nombre de joueurs */
+  players: string
+  /** Année de sortie (ou prévue) */
+  year: string
+  /** Où ça vit. `null` = pas encore jouable */
+  url: string | null
+  /** Repo GitHub, affiché en petit dans le HUD */
+  repo: string | null
+  status: GameStatus
+  /** Pitch court, façon dos de boîte */
+  blurb: string
+  /** Barres de stats du HUD, 0-100, façon fiche technique de bagnole */
+  stats: { label: string; value: number }[]
+  /** Palette de la jaquette */
+  palette: { ink: string; base: string; glow: string; accent: string }
+  /** Motif de la jaquette (dessin SVG procédural) */
+  art: 'belote' | 'grid' | 'orb' | 'bolt' | 'none'
+}
+
+export const GAMES: Game[] = [
+  {
+    id: 'TBP-001',
+    title: 'BELOTOM',
+    subtitle: 'Belote en ligne · Édition Contrée',
+    genre: 'CARTES / TEMPS RÉEL',
+    players: '4 JOUEURS · 2 ÉQUIPES',
+    year: '2026',
+    url: 'https://belotom.vercel.app',
+    repo: 'Tomi-Tom/Belotom',
+    status: 'live',
+    blurb:
+      'Quatre joueurs, deux équipes, un tapis vert. Annonces, atouts, belote et rebelote — la vraie, celle qui finit en engueulade de fin de repas.',
+    stats: [
+      { label: 'VITESSE', value: 62 },
+      { label: 'TACTIQUE', value: 94 },
+      { label: 'CHAOS', value: 71 },
+      { label: 'AMITIÉ', value: 18 },
+    ],
+    palette: { ink: '#04211a', base: '#0d8f5f', glow: '#8bffc8', accent: '#ffd54a' },
+    art: 'belote',
+  },
+  {
+    id: 'TBP-002',
+    title: 'SLOT LIBRE',
+    subtitle: 'Emplacement disponible',
+    genre: '???',
+    players: '???',
+    year: '20XX',
+    url: null,
+    repo: null,
+    status: 'locked',
+    blurb:
+      'Aucun disque inséré. Le prochain mini-jeu construit dans ce dossier atterrira ici automatiquement.',
+    stats: [
+      { label: 'VITESSE', value: 0 },
+      { label: 'TACTIQUE', value: 0 },
+      { label: 'CHAOS', value: 0 },
+      { label: 'AMITIÉ', value: 0 },
+    ],
+    palette: { ink: '#0b1c2c', base: '#2e4d68', glow: '#9fd8ff', accent: '#cfe8ff' },
+    art: 'none',
+  },
+  {
+    id: 'TBP-003',
+    title: 'SLOT LIBRE',
+    subtitle: 'Emplacement disponible',
+    genre: '???',
+    players: '???',
+    year: '20XX',
+    url: null,
+    repo: null,
+    status: 'locked',
+    blurb:
+      'Aucun disque inséré. Le prochain mini-jeu construit dans ce dossier atterrira ici automatiquement.',
+    stats: [
+      { label: 'VITESSE', value: 0 },
+      { label: 'TACTIQUE', value: 0 },
+      { label: 'CHAOS', value: 0 },
+      { label: 'AMITIÉ', value: 0 },
+    ],
+    palette: { ink: '#0b1c2c', base: '#2e4d68', glow: '#9fd8ff', accent: '#cfe8ff' },
+    art: 'none',
+  },
+]
