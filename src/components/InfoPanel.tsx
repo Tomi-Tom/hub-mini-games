@@ -1,7 +1,9 @@
 import type { Game } from '../data/games'
 
+/* Libellés sans accent : ils s'affichent en police à pixels, dont la grille de
+   8 ne laisse pas la place aux capitales accentuées. */
 const STATUS_LABEL: Record<Game['status'], string> = {
-  live: 'DISQUE PRÊT',
+  live: 'JOUABLE',
   wip: 'EN CHANTIER',
   locked: 'AUCUN DISQUE',
 }

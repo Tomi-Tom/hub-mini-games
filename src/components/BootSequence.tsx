@@ -10,12 +10,14 @@ export function BootSequence({ onDone }: { onDone: () => void }) {
   const [leaving, setLeaving] = useState(false)
 
   useEffect(() => {
+    // Court exprès : un logo de démarrage, ça se regarde une fois. Le tout
+    // tient en moins de deux secondes, et reste skippable.
     const timers = [
-      window.setTimeout(() => setPhase(1), 500),
-      window.setTimeout(() => setPhase(2), 1900),
-      window.setTimeout(() => setPhase(3), 3200),
-      window.setTimeout(() => setLeaving(true), 3900),
-      window.setTimeout(onDone, 4500),
+      window.setTimeout(() => setPhase(1), 120),
+      window.setTimeout(() => setPhase(2), 640),
+      window.setTimeout(() => setPhase(3), 1080),
+      window.setTimeout(() => setLeaving(true), 1320),
+      window.setTimeout(onDone, 1640),
     ]
     return () => timers.forEach(window.clearTimeout)
   }, [onDone])
@@ -54,7 +56,7 @@ export function BootSequence({ onDone }: { onDone: () => void }) {
         className="boot-skip"
         onClick={() => {
           setLeaving(true)
-          window.setTimeout(onDone, 400)
+          window.setTimeout(onDone, 260)
         }}
       >
         PASSER ▸

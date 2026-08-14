@@ -64,7 +64,10 @@ export function Background() {
 
       <div className="bg-flare" />
 
-      {/* La couche cathodique. */}
+      {/* La couche cathodique, dans l'ordre : d'abord le tramage et la trame de
+          pixels qui appartiennent à l'image, puis le verre du tube par-dessus. */}
+      <div className="bg-dither" />
+      <div className="bg-pixels" />
       <div className="bg-scanlines" />
       <div className="bg-roll" />
       <div className="bg-vignette" />

@@ -22,8 +22,13 @@ export interface Game {
   blurb: string
   /** Barres de stats du HUD, 0-100, façon fiche technique de bagnole */
   stats: { label: string; value: number }[]
-  /** Palette de la jaquette */
-  palette: { ink: string; base: string; glow: string; accent: string }
+  /**
+   * Palette du jeu. `base` teinte l'illustration de l'étiquette, `shell` le
+   * plastique de la cartouche. Les deux sont dissociés pour pouvoir donner à
+   * une cartouche une coque qui contraste avec son artwork ; sans `shell`, la
+   * coque reprend `base`.
+   */
+  palette: { ink: string; base: string; glow: string; accent: string; shell?: string }
   /** Motif de l'étiquette (dessin SVG procédural) */
   art: 'belote' | 'gear' | 'grid' | 'orb' | 'bolt' | 'none'
 }
@@ -47,7 +52,9 @@ export const GAMES: Game[] = [
       { label: 'CHAOS', value: 71 },
       { label: 'AMITIÉ', value: 18 },
     ],
-    palette: { ink: '#04211a', base: '#0d8f5f', glow: '#8bffc8', accent: '#ffd54a' },
+    // Coque bordeaux comme le dos des cartes, étiquette verte comme le tapis :
+    // sans ça la cartouche se noyait dans la plaine verte du décor.
+    palette: { ink: '#04211a', base: '#0d8f5f', glow: '#8bffc8', accent: '#ffd54a', shell: '#8c2233' },
     art: 'belote',
   },
   {

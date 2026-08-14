@@ -40,7 +40,7 @@ export function Cartridge({ game, offset, active, onSelect }: Props) {
         opacity: dist > 2.6 ? 0 : 1,
         pointerEvents: dist > 2.6 ? 'none' : 'auto',
         ['--ink' as string]: game.palette.ink,
-        ['--base' as string]: game.palette.base,
+        ['--base' as string]: game.palette.shell ?? game.palette.base,
         ['--glow' as string]: game.palette.glow,
         ['--accent' as string]: game.palette.accent,
       }}

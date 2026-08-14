@@ -13,7 +13,7 @@ export function AttractScreen({ onStart }: { onStart: () => void }) {
     if (leaving) return
     sfxCoin()
     setLeaving(true)
-    window.setTimeout(onStart, 620)
+    window.setTimeout(onStart, 260)
   }
 
   useEffect(() => {
@@ -43,9 +43,11 @@ export function AttractScreen({ onStart }: { onStart: () => void }) {
           <p className="attract-note">le son se met en route avec vous</p>
         </div>
 
+        {/* « JETON » plutôt que « crédit » : la police à pixels est dessinée sur
+            une grille de 8, où un É majuscule accentué ne tient pas. */}
         <div className="attract-credit">
           <span className="attract-coin" aria-hidden="true" />
-          CRÉDIT 01
+          JETON 01
         </div>
 
         <div className="attract-copy">© 2026 TOM BARITEAU-PETER</div>
