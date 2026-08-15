@@ -253,6 +253,54 @@ export function CoverArt({ game }: { game: Game }) {
         </g>
       )}
 
+      {art === 'motus' && (
+        <g transform="translate(107 78)">
+          {/* Une grille en cours de résolution, avec les deux marques du jeu :
+              la case pleine pour la lettre bien placée, le cercle pour celle
+              qui est ailleurs. On lit le jeu sans savoir y jouer. */}
+          {[
+            { y: -46, marks: ['none', 'moved', 'none', 'none', 'right'] },
+            { y: -14, marks: ['right', 'none', 'moved', 'none', 'right'] },
+            { y: 18, marks: ['right', 'right', 'none', 'moved', 'right'] },
+            { y: 50, marks: ['wait', 'wait', 'wait', 'wait', 'wait'] },
+          ].map((row, r) => (
+            <g key={`mr${r}`}>
+              {row.marks.map((mark, c) => {
+                const x = -62 + c * 26;
+                return (
+                  <g key={`mc${c}`}>
+                    <rect
+                      x={x}
+                      y={row.y}
+                      width="22"
+                      height="26"
+                      rx="3"
+                      // Les deux marques du jeu portent leurs vraies couleurs :
+                      // la case pleine est rouge, le cercle est jaune. Les
+                      // confondre sur la jaquette serait mentir sur la règle.
+                      fill={mark === 'right' ? (p.shell ?? '#c22b2b') : '#ffffff'}
+                      opacity={mark === 'right' ? 1 : mark === 'wait' ? 0.14 : 0.24}
+                      stroke={p.ink}
+                      strokeWidth="1.5"
+                    />
+                    {mark === 'moved' && (
+                      <circle
+                        cx={x + 11}
+                        cy={row.y + 13}
+                        r="8"
+                        fill="none"
+                        stroke={p.accent}
+                        strokeWidth="3"
+                      />
+                    )}
+                  </g>
+                );
+              })}
+            </g>
+          ))}
+        </g>
+      )}
+
       {art === 'grid' && (
         <g transform="translate(107 78)" opacity="0.9">
           <rect x="-40" y="-40" width="80" height="80" fill="none" stroke={p.accent} strokeWidth="3" />

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { GAMES } from './data/games'
+import { SearchPanel } from './components/SearchPanel'
 import { AttractScreen } from './components/AttractScreen'
 import { Background } from './components/Background'
 import { BootSequence } from './components/BootSequence'
@@ -34,6 +35,7 @@ export function App() {
   const [muted, setMutedState] = useState(false)
   const [launching, setLaunching] = useState(false)
   const [clock, setClock] = useState('--:--')
+  const [searching, setSearching] = useState(false)
   const stageRef = useRef<HTMLDivElement>(null)
   const rackRef = useRef<HTMLDivElement>(null)
   const slotRef = useRef<HTMLDivElement>(null)
@@ -96,9 +98,16 @@ export function App() {
   }, [])
 
   useEffect(() => {
-    if (!live) return
+    if (!live || searching) return
     const onKey = (e: KeyboardEvent) => {
       switch (e.key) {
+        // « / » est le raccourci de recherche partout où il en existe un, et
+        // « f » celui que cherchent les doigts habitués aux navigateurs.
+        case '/':
+        case 'f':
+          e.preventDefault()
+          setSearching(true)
+          break
         case 'ArrowRight':
         case 'd':
           e.preventDefault()
@@ -125,13 +134,13 @@ export function App() {
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [live, move, launch])
+  }, [live, searching, move, launch])
 
   // Molette et trackpad, avec un verrou de 320 ms pour que le rack ne parte pas
   // en toupie au moindre coup de doigt.
   useEffect(() => {
     const el = stageRef.current
-    if (!el || !live) return
+    if (!el || !live || searching) return
     const onWheel = (e: WheelEvent) => {
       const delta = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY
       if (Math.abs(delta) < 12) return
@@ -142,12 +151,12 @@ export function App() {
     }
     el.addEventListener('wheel', onWheel, { passive: true })
     return () => el.removeEventListener('wheel', onWheel)
-  }, [live, move])
+  }, [live, searching, move])
 
   // Glisser au doigt ou à la souris.
   useEffect(() => {
     const el = stageRef.current
-    if (!el || !live) return
+    if (!el || !live || searching) return
     let startX: number | null = null
     let fired = false
 
@@ -177,7 +186,7 @@ export function App() {
       window.removeEventListener('pointerup', up)
       window.removeEventListener('pointercancel', up)
     }
-  }, [live, move])
+  }, [live, searching, move])
 
   const selectAt = (i: number) => {
     if (launching) return
@@ -208,6 +217,21 @@ export function App() {
 
       {phase === 'boot' && <BootSequence onDone={() => setPhase('hub')} />}
 
+      {searching && live && (
+        <SearchPanel
+          games={GAMES}
+          onClose={() => setSearching(false)}
+          onPick={(id) => {
+            const at = GAMES.findIndex((g) => g.id === id)
+            if (at >= 0) {
+              setIndex(at)
+              sfxConfirm()
+            }
+            setSearching(false)
+          }}
+        />
+      )}
+
       <div className="frame">
         <header className="topbar">
           <div className="brand">
@@ -217,6 +241,15 @@ export function App() {
             </span>
           </div>
           <p className="screen-title">SÉLECTION DU DISQUE</p>
+          <button
+            type="button"
+            className="search-open"
+            onClick={() => setSearching(true)}
+            aria-label="Rechercher un jeu"
+            title="Rechercher — touche /"
+          >
+            <span aria-hidden="true">⌕</span> CHERCHER
+          </button>
           <div className="sysinfo">
             <span>MEM 2048K</span>
             <span className="dot" />

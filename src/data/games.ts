@@ -30,7 +30,7 @@ export interface Game {
    */
   palette: { ink: string; base: string; glow: string; accent: string; shell?: string }
   /** Motif de l'étiquette (dessin SVG procédural) */
-  art: 'belote' | 'gear' | 'dice' | 'code' | 'grid' | 'orb' | 'bolt' | 'bataille' | 'yams' | 'none'
+  art: 'belote' | 'gear' | 'dice' | 'code' | 'grid' | 'orb' | 'bolt' | 'bataille' | 'yams' | 'motus' | 'none'
 }
 
 export const GAMES: Game[] = [
@@ -170,5 +170,28 @@ export const GAMES: Game[] = [
     // l'écart du bois, du cuivre et du néon des voisines.
     palette: { ink: '#2b2418', base: '#c8b28a', glow: '#fff3d8', accent: '#2f6b52', shell: '#8a7048' },
     art: 'yams',
+  },
+  {
+    id: 'TBP-007',
+    title: 'MOTUSTOM',
+    subtitle: 'Duel de mots · Cinq langues',
+    genre: 'LETTRES / DUEL',
+    players: '2 JOUEURS',
+    year: '2026',
+    url: 'https://motustom.tombp.fr',
+    repo: 'Tomi-Tom/Motustom',
+    status: 'live',
+    blurb:
+      'Deux joueurs, un même mot, chacun sa grille. Case rouge, la lettre est à sa place ; rond jaune, elle est dans le mot mais ailleurs. On voit l’adversaire avancer sans jamais lire ses lettres, et le premier qui trouve rafle la manche. Français, anglais, espagnol, italien, allemand.',
+    stats: [
+      { label: 'VITESSE', value: 74 },
+      { label: 'TACTIQUE', value: 88 },
+      { label: 'CHAOS', value: 31 },
+      { label: 'AMITIÉ', value: 55 },
+    ],
+    // Le bleu de plateau télé et le rouge de la case bien placée : les deux
+    // couleurs du jeu, et personne d'autre dans le rack ne porte ce bleu-là.
+    palette: { ink: '#eef2ff', base: '#12276b', glow: '#7f9dff', accent: '#f2c230', shell: '#c22b2b' },
+    art: 'motus',
   },
 ]
