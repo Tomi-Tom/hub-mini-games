@@ -192,6 +192,67 @@ export function CoverArt({ game }: { game: Game }) {
         </g>
       )}
 
+      {art === 'yams' && (
+        <g transform="translate(107 80)">
+          {/* Un coin de feuille de score, et cinq dés posés dessus. */}
+          <g opacity="0.95">
+            <rect x="-72" y="-52" width="80" height="104" rx="3" fill="#fdf6e6" stroke={p.ink} strokeWidth="2" />
+            {[0, 1, 2, 3, 4, 5, 6].map((i) => (
+              <line
+                key={`l${i}`}
+                x1={-64}
+                y1={-34 + i * 14}
+                x2={0}
+                y2={-34 + i * 14}
+                stroke={p.ink}
+                strokeWidth="1"
+                opacity="0.28"
+              />
+            ))}
+            {/* La colonne de droite, celle des points déjà inscrits. */}
+            <line x1={-22} y1={-48} x2={-22} y2={48} stroke={p.accent} strokeWidth="1.5" opacity="0.6" />
+            {[18, 25, 30].map((value, i) => (
+              <text
+                key={`v${i}`}
+                x={-11}
+                y={-30 + i * 14}
+                textAnchor="middle"
+                fontFamily="'Share Tech Mono', monospace"
+                fontSize="10"
+                fill={p.accent}
+              >
+                {value}
+              </text>
+            ))}
+          </g>
+
+          {/* Les dés, en quinconce, un cinq bien lisible au premier plan. */}
+          {[
+            [24, -30, 12, [[0, 0]]],
+            [56, -14, 12, [[-4, -4], [4, 4]]],
+            [30, 4, 13, [[-4, -4], [0, 0], [4, 4]]],
+            [62, 22, 12, [[-4, -4], [4, -4], [-4, 4], [4, 4]]],
+            [26, 40, 14, [[-5, -5], [5, -5], [0, 0], [-5, 5], [5, 5]]],
+          ].map(([cx, cy, size, pips], i) => (
+            <g key={`d${i}`} transform={`translate(${cx} ${cy}) rotate(${(i - 2) * 9})`}>
+              <rect
+                x={-(size as number)}
+                y={-(size as number)}
+                width={(size as number) * 2}
+                height={(size as number) * 2}
+                rx="4"
+                fill="#fffaf0"
+                stroke={p.ink}
+                strokeWidth="2"
+              />
+              {(pips as number[][]).map(([px, py], j) => (
+                <circle key={j} cx={px * ((size as number) / 12)} cy={py * ((size as number) / 12)} r="2.6" fill={p.ink} />
+              ))}
+            </g>
+          ))}
+        </g>
+      )}
+
       {art === 'grid' && (
         <g transform="translate(107 78)" opacity="0.9">
           <rect x="-40" y="-40" width="80" height="80" fill="none" stroke={p.accent} strokeWidth="3" />

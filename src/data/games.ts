@@ -30,7 +30,7 @@ export interface Game {
    */
   palette: { ink: string; base: string; glow: string; accent: string; shell?: string }
   /** Motif de l'étiquette (dessin SVG procédural) */
-  art: 'belote' | 'gear' | 'dice' | 'code' | 'grid' | 'orb' | 'bolt' | 'bataille' | 'none'
+  art: 'belote' | 'gear' | 'dice' | 'code' | 'grid' | 'orb' | 'bolt' | 'bataille' | 'yams' | 'none'
 }
 
 export const GAMES: Game[] = [
@@ -147,5 +147,28 @@ export const GAMES: Game[] = [
     // du vert belote et du cuivre wolfenstom.
     palette: { ink: '#0c0a1a', base: '#1f2a5e', glow: '#9fb8ff', accent: '#ffce3a', shell: '#c0202b' },
     art: 'bataille',
+  },
+  {
+    id: 'TBP-006',
+    title: 'YAMSTOM',
+    subtitle: 'Le Yams · 2 à 6 joueurs',
+    genre: 'DÉS / GRILLE',
+    players: '2 À 6 JOUEURS',
+    year: '2026',
+    url: 'https://yamstom.tombp.fr',
+    repo: 'Tomi-Tom/Yamstom',
+    status: 'live',
+    blurb:
+      'Cinq dés, trois lancers, treize cases à remplir. Chaque case vide vous dit ce qu’elle rapporterait avec les dés du moment, mais jamais laquelle choisir. Huit variantes à régler avant de commencer, dont le comptage français du brelan et du carré.',
+    stats: [
+      { label: 'VITESSE', value: 44 },
+      { label: 'TACTIQUE', value: 78 },
+      { label: 'CHAOS', value: 66 },
+      { label: 'AMITIÉ', value: 81 },
+    ],
+    // Papier et feutre : le carnet de score posé sur la table de famille, à
+    // l'écart du bois, du cuivre et du néon des voisines.
+    palette: { ink: '#2b2418', base: '#c8b28a', glow: '#fff3d8', accent: '#2f6b52', shell: '#8a7048' },
+    art: 'yams',
   },
 ]
