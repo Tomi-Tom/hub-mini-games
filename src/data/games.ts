@@ -41,7 +41,7 @@ export const GAMES: Game[] = [
     genre: 'CARTES / TEMPS RÉEL',
     players: '4 JOUEURS · 2 ÉQUIPES',
     year: '2026',
-    url: 'https://belotom.vercel.app',
+    url: 'https://belotom.tombp.fr',
     repo: 'Tomi-Tom/Belotom',
     status: 'live',
     blurb:
