@@ -301,6 +301,35 @@ export function CoverArt({ game }: { game: Game }) {
         </g>
       )}
 
+      {art === 'puzzle' && (
+        <g transform="translate(107 80)">
+          {/* Quatre pièces, dont trois assemblées et une qui arrive : c'est le
+              geste du jeu, pas son objet. */}
+          {[
+            { x: -46, y: -34, tab: { r: 1, b: 1 }, fill: p.accent },
+            { x: 0, y: -34, tab: { l: -1, b: -1 }, fill: p.glow },
+            { x: -46, y: 12, tab: { t: -1, r: -1 }, fill: p.glow },
+          ].map((cell, i) => (
+            <g key={`pz${i}`} transform={`translate(${cell.x} ${cell.y})`}>
+              <rect width="44" height="44" rx="3" fill={cell.fill} stroke={p.ink} strokeWidth="2" opacity="0.95" />
+              {cell.tab.r !== undefined && (
+                <circle cx="44" cy="22" r="8" fill={cell.tab.r > 0 ? cell.fill : p.base} stroke={p.ink} strokeWidth="2" />
+              )}
+              {cell.tab.b !== undefined && (
+                <circle cx="22" cy="44" r="8" fill={cell.tab.b > 0 ? cell.fill : p.base} stroke={p.ink} strokeWidth="2" />
+              )}
+            </g>
+          ))}
+          {/* La pièce qui n'est pas encore posée, de travers, avec son ombre. */}
+          <g transform="translate(16 20) rotate(14)">
+            <rect y="4" width="44" height="44" rx="3" fill={p.ink} opacity="0.35" />
+            <rect width="44" height="44" rx="3" fill={p.accent} stroke={p.ink} strokeWidth="2" />
+            <circle cx="0" cy="22" r="8" fill={p.base} stroke={p.ink} strokeWidth="2" />
+            <circle cx="22" cy="0" r="8" fill={p.accent} stroke={p.ink} strokeWidth="2" />
+          </g>
+        </g>
+      )}
+
       {art === 'grid' && (
         <g transform="translate(107 78)" opacity="0.9">
           <rect x="-40" y="-40" width="80" height="80" fill="none" stroke={p.accent} strokeWidth="3" />

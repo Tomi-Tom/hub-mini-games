@@ -30,7 +30,7 @@ export interface Game {
    */
   palette: { ink: string; base: string; glow: string; accent: string; shell?: string }
   /** Motif de l'étiquette (dessin SVG procédural) */
-  art: 'belote' | 'gear' | 'dice' | 'code' | 'grid' | 'orb' | 'bolt' | 'bataille' | 'yams' | 'motus' | 'none'
+  art: 'belote' | 'gear' | 'dice' | 'code' | 'grid' | 'orb' | 'bolt' | 'bataille' | 'yams' | 'motus' | 'puzzle' | 'none'
 }
 
 export const GAMES: Game[] = [
@@ -193,5 +193,28 @@ export const GAMES: Game[] = [
     // couleurs du jeu, et personne d'autre dans le rack ne porte ce bleu-là.
     palette: { ink: '#eef2ff', base: '#12276b', glow: '#7f9dff', accent: '#f2c230', shell: '#c22b2b' },
     art: 'motus',
+  },
+  {
+    id: 'TBP-008',
+    title: 'PUZZLOTOM',
+    subtitle: 'Puzzle · Vos images',
+    genre: 'PUZZLE / COOPÉRATIF',
+    players: '1 À 6 JOUEURS',
+    year: '2026',
+    url: 'https://puzzlotom.tombp.fr',
+    repo: 'Tomi-Tom/Puzzlotom',
+    status: 'live',
+    blurb:
+      'Déposez une image, choisissez le nombre de pièces, et le puzzle se mélange autour du cadre. Les pièces assemblées se déplacent ensemble, et à plusieurs tout le monde manipule les mêmes sur la même table. Votre photo est réduite et débarrassée de ses données de prise de vue avant de partir.',
+    stats: [
+      { label: 'VITESSE', value: 22 },
+      { label: 'TACTIQUE', value: 48 },
+      { label: 'CHAOS', value: 14 },
+      { label: 'AMITIÉ', value: 96 },
+    ],
+    // Bois chaud sous une lampe : la table du soir. Aucune autre cartouche du
+    // rack ne porte ce brun, et c'est ce qui la rend reconnaissable en vignette.
+    palette: { ink: '#f4ece1', base: '#6b4b2a', glow: '#f2d9a8', accent: '#d98d3a', shell: '#3b3126' },
+    art: 'puzzle',
   },
 ]
