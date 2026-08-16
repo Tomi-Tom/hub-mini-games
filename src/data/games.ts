@@ -30,7 +30,20 @@ export interface Game {
    */
   palette: { ink: string; base: string; glow: string; accent: string; shell?: string }
   /** Motif de l'étiquette (dessin SVG procédural) */
-  art: 'belote' | 'gear' | 'dice' | 'code' | 'grid' | 'orb' | 'bolt' | 'bataille' | 'yams' | 'motus' | 'puzzle' | 'none'
+  art:
+    | 'belote'
+    | 'gear'
+    | 'dice'
+    | 'code'
+    | 'grid'
+    | 'orb'
+    | 'bolt'
+    | 'bataille'
+    | 'yams'
+    | 'motus'
+    | 'puzzle'
+    | 'runner'
+    | 'none'
 }
 
 export const GAMES: Game[] = [
@@ -216,5 +229,33 @@ export const GAMES: Game[] = [
     // rack ne porte ce brun, et c'est ce qui la rend reconnaissable en vignette.
     palette: { ink: '#f4ece1', base: '#6b4b2a', glow: '#f2d9a8', accent: '#d98d3a', shell: '#3b3126' },
     art: 'puzzle',
+  },
+  {
+    id: 'TBP-009',
+    title: 'RAFALOTOM',
+    subtitle: 'Run and gun · Prototype vertical',
+    genre: 'ACTION / RUN AND GUN',
+    players: '1 JOUEUR',
+    year: '2026',
+    // Ni en ligne ni publié : une adresse morte dans le rack est pire qu'une
+    // case vide, donc les deux liens restent à null jusqu'à la mise en ligne.
+    url: null,
+    repo: null,
+    status: 'wip',
+    blurb:
+      'Un couloir, un personnage, une arme, deux sortes d’ennemis. On court, on saute, on tire dans huit directions. Ce n’est pas encore un jeu : c’est un prototype qui pose une seule question, « est-ce agréable ? ». Pas de boss, pas de véhicule, personne à côté de vous — tout ça est hors périmètre, et l’assumer est la moitié du travail.',
+    stats: [
+      { label: 'VITESSE', value: 93 },
+      { label: 'TACTIQUE', value: 41 },
+      { label: 'CHAOS', value: 82 },
+      { label: 'AMITIÉ', value: 0 },
+    ],
+    // Violet nuit et jade : le rack compte déjà trois bleus sombres (mastommind,
+    // bataillotom, motustom), deux bruns et un vert tapis, mais personne n'y
+    // porte le violet. Le ciel de nuit du jeu passe donc du lilas au prune, et
+    // le jade — introuvable ailleurs en accent — sert la silhouette et les
+    // traçantes : c'est ce qui rend la cartouche identifiable en vignette.
+    palette: { ink: '#0a0616', base: '#4a2472', glow: '#b98cff', accent: '#2fe3a8', shell: '#2a1147' },
+    art: 'runner',
   },
 ]

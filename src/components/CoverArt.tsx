@@ -415,6 +415,96 @@ export function CoverArt({ game }: { game: Game }) {
         </g>
       )}
 
+      {art === 'runner' && (
+        <g>
+          {/* Une nuit, trois plans de décor qui s'assombrissent vers l'avant, une
+              silhouette générique en pleine course et sa rafale qui part vers la
+              droite. Rien d'emprunté à personne : la figure est un pantin de
+              traits épais, dessiné ici, sans visage ni costume reconnaissable.
+              Tout est taillé pour la vignette — de grosses masses sombres, une
+              seule tache claire, et trois traits qui donnent la direction. */}
+
+          {/* Quelques étoiles : elles disent « nuit » avant même qu'on lise le
+              reste, et elles survivent à la réduction parce qu'elles sont peu
+              nombreuses et bien espacées. */}
+          {[
+            [22, 24],
+            [58, 46],
+            [36, 74],
+            [88, 18],
+            [180, 100],
+            [200, 40],
+          ].map(([cx, cy], i) => (
+            <circle key={`st${i}`} cx={cx} cy={cy} r={i % 2 ? 1.6 : 2.4} fill={p.glow} opacity="0.8" />
+          ))}
+
+          {/* Plan lointain : une crête basse, à peine détachée du ciel. Le
+              liseré clair sur l'arête est ce qui sépare les plans une fois la
+              jaquette réduite — sans lui, tout le bas fond en un seul aplat. */}
+          <path
+            d="M0 126 L26 112 L52 122 L84 104 L112 120 L142 108 L172 120 L200 110 L214 118 L214 216 L0 216 Z"
+            fill={p.ink}
+            opacity="0.42"
+            stroke={p.glow}
+            strokeWidth="1"
+            strokeOpacity="0.22"
+          />
+          {/* Plan intermédiaire : des blocs plus francs, plus contrastés. */}
+          <path
+            d="M0 148 L34 138 L34 152 L70 130 L104 150 L132 136 L166 152 L196 134 L214 146 L214 216 L0 216 Z"
+            fill={p.ink}
+            opacity="0.82"
+            stroke={p.glow}
+            strokeWidth="1.2"
+            strokeOpacity="0.35"
+          />
+          {/* Plan de course : le sol sur lequel court la silhouette, opaque, et
+              qui sert de ligne de lecture au premier coup d'œil. */}
+          <path d="M0 186 L214 186 L214 216 L0 216 Z" fill={p.ink} />
+          <line x1="0" y1="186" x2="214" y2="186" stroke={p.accent} strokeWidth="2" opacity="0.75" />
+
+          {/* La silhouette : pelvis à l'origine, pieds au sol, penchée en avant.
+              Des traits à bouts ronds plutôt qu'un contour détaillé — c'est ce
+              qui tient encore debout à 40 pixels de large. */}
+          <g transform="translate(74 160)" stroke={p.accent} strokeLinecap="round" fill="none">
+            {/* Jambe arrière décollée du sol, talon remonté, jambe avant posée :
+                c'est cet écart-là qui fait lire une foulée plutôt qu'une fente. */}
+            <path d="M-3 0 L-18 7 L-30 -3" strokeWidth="8" opacity="0.85" />
+            <path d="M5 0 L20 12 L16 25" strokeWidth="9" />
+            {/* Tronc incliné et bras arrière lancé en contre. */}
+            <path d="M-4 2 L9 -21" strokeWidth="13" />
+            <path d="M6 -19 L-11 -11" strokeWidth="7" opacity="0.85" />
+            {/* Bras avant tendu, tenant une barre claire : l'arme est réduite à
+                un segment, aucune forme identifiable. */}
+            <path d="M9 -20 L28 -16" strokeWidth="7" />
+            <circle cx="11" cy="-32" r="9" fill={p.accent} stroke="none" />
+            <path d="M24 -17 L46 -13" stroke={p.glow} strokeWidth="5" />
+          </g>
+
+          {/* Le départ du coup, puis la rafale : trois traits qui s'effacent vers
+              la droite. C'est le mouvement du jeu, résumé en trois traits. */}
+          <circle cx="122" cy="146" r="7" fill="#ffffff" opacity="0.9" />
+          <circle cx="122" cy="146" r="14" fill={p.accent} opacity="0.28" />
+          {[
+            [134, 22, 0.95],
+            [164, 16, 0.6],
+            [188, 11, 0.32],
+          ].map(([x, len, o], i) => (
+            <line
+              key={`tr${i}`}
+              x1={x as number}
+              y1={146}
+              x2={(x as number) + (len as number)}
+              y2={146}
+              stroke={p.accent}
+              strokeWidth="4"
+              strokeLinecap="round"
+              opacity={o as number}
+            />
+          ))}
+        </g>
+      )}
+
       {art === 'none' && (
         <g transform="translate(107 88)" opacity="0.55">
           <circle r="44" fill="none" stroke={p.glow} strokeWidth="2" strokeDasharray="7 9" />
