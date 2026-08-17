@@ -1,0 +1,286 @@
+/* ======================================================================
+   La barre de son
+   ----------------------------------------------------------------------
+   Même vocabulaire que le reste du hub : verre teinté vert d'eau, liseré
+   menthe, monospace en petites capitales espacées. Une pastille allongée,
+   comme le bouton « CHERCHER » de la barre du haut.
+
+   Elle est fixée en haut à droite, *sous* la ligne de la barre du haut :
+   la place à droite de cette ligne est déjà prise par le bloc système
+   (MEM / PAL / heure), et se superposer à lui serait illisible.
+   Variante `is-inline` pour la glisser dans un conteneur existant.
+   ====================================================================== */
+
+.volume-bar {
+  position: fixed;
+  top: clamp(3.4rem, 8vh, 5.2rem);
+  right: clamp(1rem, 3.5vw, 3rem);
+  /* Sous le voile de recherche (60) et sous le volet de lancement (100) :
+     pendant ces deux moments, le réglage du son n'est plus le sujet. */
+  z-index: 58;
+
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.3rem 0.75rem 0.3rem 0.5rem;
+  border: 1px solid var(--glass-line);
+  border-radius: 999px;
+  background: var(--glass);
+  backdrop-filter: blur(6px);
+  color: var(--ink-dim);
+  font-family: var(--font-mono);
+  transition:
+    color 0.2s ease,
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.volume-bar:hover,
+.volume-bar:focus-within {
+  color: var(--ink);
+  border-color: rgba(168, 255, 216, 0.7);
+  box-shadow: 0 0 18px rgba(93, 255, 176, 0.35);
+}
+
+.volume-bar.is-inline {
+  position: static;
+  backdrop-filter: none;
+}
+
+/* Escamotée pendant l'écran d'attente. `visibility` plutôt que `display` :
+   le composant reste monté — c'est lui qui guette le premier geste — mais il
+   sort de l'ordre de tabulation et du champ des lecteurs d'écran. */
+.volume-bar.is-masquee {
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-0.4rem);
+  transition:
+    opacity 0.35s ease,
+    transform 0.35s ease,
+    visibility 0s linear 0.35s;
+}
+
+.volume-bar:not(.is-masquee) {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition:
+    opacity 0.45s ease 0.2s,
+    transform 0.45s ease 0.2s,
+    color 0.2s ease,
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+/* --------------------------- L'égaliseur ---------------------------- */
+
+.volume-bar-coupe {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 22px;
+  padding: 0;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.volume-bar-coupe:focus-visible {
+  outline: 2px solid var(--mint);
+  outline-offset: 2px;
+}
+
+.volume-bar-eq {
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 14px;
+}
+
+.volume-bar-eq i {
+  width: 3px;
+  height: 40%;
+  border-radius: 1px;
+  background: var(--mint);
+  box-shadow: 0 0 6px rgba(93, 255, 176, 0.7);
+  transform-origin: bottom;
+  transition: height 0.25s ease;
+}
+
+/* Les quatre barres n'ont ni la même durée ni le même retard : c'est ce
+   décalage qui donne un mouvement de niveau, et non un clignotement. */
+.volume-bar.is-actif .volume-bar-eq i {
+  animation: eqDanse 0.9s ease-in-out infinite alternate;
+}
+
+.volume-bar.is-actif .volume-bar-eq i:nth-child(1) {
+  animation-duration: 0.74s;
+}
+
+.volume-bar.is-actif .volume-bar-eq i:nth-child(2) {
+  animation-duration: 1.12s;
+  animation-delay: -0.3s;
+}
+
+.volume-bar.is-actif .volume-bar-eq i:nth-child(3) {
+  animation-duration: 0.62s;
+  animation-delay: -0.5s;
+}
+
+.volume-bar.is-actif .volume-bar-eq i:nth-child(4) {
+  animation-duration: 1.3s;
+  animation-delay: -0.15s;
+}
+
+@keyframes eqDanse {
+  from {
+    height: 22%;
+  }
+  to {
+    height: 100%;
+  }
+}
+
+/* Coupé : les barres s'écrasent au sol et perdent leur halo. L'état se lit
+   sans couleur, donc aussi en daltonisme et en contraste élevé. */
+.volume-bar.is-coupe .volume-bar-eq i {
+  height: 14%;
+  background: var(--ink-dim);
+  box-shadow: none;
+  animation: none;
+}
+
+/* --------------------------- Le curseur ----------------------------- */
+
+.volume-bar-curseur {
+  -webkit-appearance: none;
+  appearance: none;
+  width: clamp(64px, 9vw, 108px);
+  height: 14px;
+  margin: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.volume-bar-curseur:focus-visible {
+  outline: 2px solid var(--mint);
+  outline-offset: 4px;
+  border-radius: 999px;
+}
+
+/* La piste : le remplissage est un dégradé à arrêt net piloté par
+   --remplissage, écrit par le composant. Aucun pseudo-élément à animer. */
+.volume-bar-curseur::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 999px;
+  background: linear-gradient(
+    90deg,
+    var(--mint) 0 var(--remplissage, 0%),
+    rgba(255, 255, 255, 0.18) var(--remplissage, 0%) 100%
+  );
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.35);
+}
+
+.volume-bar-curseur::-moz-range-track {
+  height: 4px;
+  border-radius: 999px;
+  background: linear-gradient(
+    90deg,
+    var(--mint) 0 var(--remplissage, 0%),
+    rgba(255, 255, 255, 0.18) var(--remplissage, 0%) 100%
+  );
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.35);
+}
+
+/* Le curseur : la même pastille de verre biseautée que les touches `kbd`. */
+.volume-bar-curseur::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 12px;
+  height: 12px;
+  margin-top: -4px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.7);
+  background: linear-gradient(180deg, #ffffff, var(--mint) 55%, #0c7a52);
+  box-shadow: 0 0 10px rgba(93, 255, 176, 0.8);
+}
+
+.volume-bar-curseur::-moz-range-thumb {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.7);
+  background: linear-gradient(180deg, #ffffff, var(--mint) 55%, #0c7a52);
+  box-shadow: 0 0 10px rgba(93, 255, 176, 0.8);
+}
+
+.volume-bar.is-coupe .volume-bar-curseur::-webkit-slider-thumb {
+  background: linear-gradient(180deg, #dfe9e4, #7d938a);
+  box-shadow: none;
+}
+
+.volume-bar.is-coupe .volume-bar-curseur::-moz-range-thumb {
+  background: linear-gradient(180deg, #dfe9e4, #7d938a);
+  box-shadow: none;
+}
+
+/* --------------------------- La valeur ------------------------------ */
+
+.volume-bar-valeur {
+  min-width: 2.4ch;
+  font-size: 0.62rem;
+  letter-spacing: 0.16em;
+  text-align: right;
+  color: var(--mint);
+  opacity: 0.85;
+}
+
+.volume-bar.is-coupe .volume-bar-valeur {
+  color: var(--ink-dim);
+}
+
+/* --------------------------- Petits écrans -------------------------- */
+
+@media (max-width: 640px) {
+  .volume-bar {
+    padding: 0.24rem 0.5rem 0.24rem 0.36rem;
+    gap: 0.4rem;
+  }
+
+  /* Sur téléphone la place manque : on garde le bouton de coupure, qui est
+     l'essentiel, et le curseur passe à sa largeur minimale. */
+  .volume-bar-valeur {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .volume-bar-eq i,
+  .volume-bar.is-actif .volume-bar-eq i {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  /* L'apparition se fait net : plus de glissement, plus de fondu. La barre
+     reste néanmoins masquée quand elle doit l'être. */
+  .volume-bar,
+  .volume-bar.is-masquee,
+  .volume-bar:not(.is-masquee) {
+    transform: none;
+    transition: none;
+  }
+
+  /* Sans mouvement, l'état « ça joue » doit rester lisible : on le dit avec
+     des hauteurs fixes échelonnées plutôt qu'avec une animation. */
+  .volume-bar.is-actif .volume-bar-eq i:nth-child(1) {
+    height: 45%;
+  }
+  .volume-bar.is-actif .volume-bar-eq i:nth-child(2) {
+    height: 100%;
+  }
+  .volume-bar.is-actif .volume-bar-eq i:nth-child(3) {
+    height: 65%;
+  }
+  .volume-bar.is-actif .volume-bar-eq i:nth-child(4) {
+    height: 85%;
+  }
+}

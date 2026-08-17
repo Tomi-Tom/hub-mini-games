@@ -6,7 +6,30 @@
 
 let ctx: AudioContext | null = null
 let master: GainNode | null = null
-let muted = false
+
+/**
+ * La coupure survit à la visite.
+ *
+ * Couper le son est une décision, pas un réglage de passage : quelqu'un qui l'a
+ * coupé une fois — parce qu'il est au bureau, ou que ça le dérange — n'a pas à
+ * recommencer à chaque retour. Le volume de la musique se retient déjà de son
+ * côté ; il n'y avait aucune raison que les bips fassent exception.
+ *
+ * Le stockage est entouré parce qu'il jette en navigation privée sur certains
+ * navigateurs. Un hub qui refuse de s'afficher parce qu'il n'a pas pu lire une
+ * préférence de son serait un mauvais échange.
+ */
+const CLE_COUPURE = 'tombp.arcade.coupure'
+
+function lireCoupure(): boolean {
+  try {
+    return globalThis.localStorage?.getItem(CLE_COUPURE) === '1'
+  } catch {
+    return false
+  }
+}
+
+let muted = lireCoupure()
 
 function ensure(): AudioContext | null {
   if (typeof window === 'undefined') return null
@@ -25,6 +48,12 @@ function ensure(): AudioContext | null {
 export function setMuted(next: boolean) {
   muted = next
   if (master && ctx) master.gain.setTargetAtTime(next ? 0 : 0.32, ctx.currentTime, 0.02)
+  try {
+    globalThis.localStorage?.setItem(CLE_COUPURE, next ? '1' : '0')
+  } catch {
+    // Tant pis : le son reste coupé pour cette visite, et c'est tout ce que
+    // l'utilisateur a demandé à l'instant.
+  }
 }
 
 export function isMuted() {

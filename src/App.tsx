@@ -6,6 +6,7 @@ import { Background } from './components/Background'
 import { BootSequence } from './components/BootSequence'
 import { Cartridge } from './components/Cartridge'
 import { InfoPanel } from './components/InfoPanel'
+import { VolumeBar } from './components/VolumeBar'
 import {
   isMuted,
   setMuted,
@@ -32,7 +33,9 @@ type Phase = 'attract' | 'boot' | 'hub'
 export function App() {
   const [phase, setPhase] = useState<Phase>('attract')
   const [index, setIndex] = useState(0)
-  const [muted, setMutedState] = useState(false)
+  // Semé depuis la préférence retenue, sinon le bouton afficherait « SON ON »
+  // pendant que la fonderie, elle, se sait coupée.
+  const [muted, setMutedState] = useState(isMuted)
   const [launching, setLaunching] = useState(false)
   const [clock, setClock] = useState('--:--')
   const [searching, setSearching] = useState(false)
@@ -103,6 +106,12 @@ export function App() {
   useEffect(() => {
     if (!live || searching) return
     const onKey = (e: KeyboardEvent) => {
+      // Les raccourcis du hub ne doivent pas voler le clavier aux commandes qui
+      // en vivent : le curseur de volume se règle aux flèches, et son bouton de
+      // coupure s'active à la barre d'espace — deux touches qui, sans ce
+      // garde-fou, feraient tourner le rack et lancer le jeu par-dessus.
+      if (e.target instanceof HTMLElement && e.target.closest('.volume-bar')) return
+
       switch (e.key) {
         // « / » est le raccourci de recherche partout où il en existe un, et
         // « f » celui que cherchent les doigts habitués aux navigateurs.
@@ -208,6 +217,13 @@ export function App() {
       data-status={game.status}
     >
       <Background />
+
+      {/* La barre de son est fixée en haut à droite : elle ne prend aucune place
+          dans la mise en page du rack. Elle reste montée en permanence — c'est
+          elle qui guette le premier geste, et ce geste est le clic sur l'écran
+          d'attente — mais s'escamote quand elle n'a rien à régler ou quand elle
+          passerait sous un voile (recherche, lancement). */}
+      <VolumeBar masquee={phase === 'attract' || searching || launching} />
 
       {phase === 'attract' && (
         <AttractScreen
