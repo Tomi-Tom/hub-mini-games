@@ -237,10 +237,11 @@ export const GAMES: Game[] = [
     genre: 'ACTION / RUN AND GUN',
     players: '1 JOUEUR',
     year: '2026',
-    // Ni en ligne ni publié : une adresse morte dans le rack est pire qu'une
-    // case vide, donc les deux liens restent à null jusqu'à la mise en ligne.
-    url: null,
-    repo: null,
+    // En ligne, et toujours en chantier : les deux ne s'excluent pas. L'étiquette
+    // dit dans quel état il est, l'adresse permet d'aller y jouer quand même —
+    // c'est le seul moyen d'obtenir des retours sur un prototype.
+    url: 'https://rafalotom.tombp.fr',
+    repo: 'Tomi-Tom/Rafalotom',
     status: 'wip',
     blurb:
       'Un couloir, un personnage, une arme, deux sortes d’ennemis. On court, on saute, on tire dans huit directions. Ce n’est pas encore un jeu : c’est un prototype qui pose une seule question, « est-ce agréable ? ». Pas de boss, pas de véhicule, personne à côté de vous — tout ça est hors périmètre, et l’assumer est la moitié du travail.',

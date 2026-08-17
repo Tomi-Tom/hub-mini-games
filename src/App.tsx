@@ -61,7 +61,10 @@ export function App() {
   const launch = useCallback(() => {
     if (launching) return
     const target = GAMES[index]
-    if (target.status !== 'live' || !target.url) {
+    // Un chantier se lance aussi, du moment qu'il a une adresse. Le statut dit
+    // dans quel état il est ; il n'a pas à interdire d'y aller voir — c'est même
+    // tout l'intérêt de publier un prototype.
+    if (!target.url) {
       sfxDeny()
       return
     }
@@ -340,6 +343,17 @@ export function App() {
           >
             <kbd>M</kbd> son {isMuted() ? 'OFF' : 'ON'}
           </button>
+
+          {/* La signature ferme la barre, du côté opposé aux raccourcis : c'est
+              un crédit, pas une commande, et il ne doit pas se lire comme une
+              touche de plus. */}
+          <span className="signature">
+            fait par{' '}
+            <a href="https://www.tombp.fr" target="_blank" rel="noopener noreferrer">
+              Tomi-Tom
+              <span className="sr-only"> (nouvel onglet)</span>
+            </a>
+          </span>
         </footer>
       </div>
 

@@ -9,7 +9,9 @@ const STATUS_LABEL: Record<Game['status'], string> = {
 }
 
 export function InfoPanel({ game, onLaunch }: { game: Game; onLaunch: () => void }) {
-  const playable = game.status === 'live' && !!game.url
+  // Une adresse suffit. Un chantier reste un chantier — l'étiquette le dit —
+  // mais on doit pouvoir y aller voir, sinon publier un prototype ne sert à rien.
+  const playable = !!game.url
 
   return (
     <div className="panel" key={game.id}>
