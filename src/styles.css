@@ -34,15 +34,9 @@
   --font-mono: 'Share Tech Mono', ui-monospace, monospace;
   --font-pixel: 'Press Start 2P', 'Share Tech Mono', monospace;
 
-  /* La cartouche. --cut est la taille du coin tranché, --bevel la longueur du
-     plan incliné qui en résulte, soit --cut multiplié par racine de deux. */
-  --case-w: 292px;
-  --case-h: 370px;
-  --case-d: 34px;
-  --cut: 54px;
-  --bevel: 76px;
-
-  --shell: polygon(0 0, calc(100% - var(--cut)) 0, 100% var(--cut), 100% 100%, 0 100%);
+  /* La cartouche se mesure sur la scène, pas sur la fenêtre : ses variables
+     vivent donc sur .rack, seul endroit d'où l'on peut interroger la place
+     réellement laissée par le HUD. */
 
   --plug-dist: 320px;
   --ease-rack: cubic-bezier(0.19, 0.92, 0.24, 1);
@@ -810,8 +804,12 @@ kbd {
 
 /* ============================ LE RACK ================================== */
 
+/* La scène est déclarée conteneur de taille : c'est elle qui dira au rack la
+   place qui lui reste une fois la barre du haut, la fiche et le pied servis.
+   Une mesure en vh se tromperait dès que la fiche change de hauteur. */
 .stage {
   position: relative;
+  container-type: size;
   display: grid;
   place-items: center;
   min-height: 0;
@@ -881,12 +879,44 @@ kbd {
   transform: scaleX(-1);
 }
 
+/* La cartouche. Tout part de sa largeur : profondeur, coin tranché, avancée en
+   Z et distance de l'oeil en sont déduits, sinon la 3D s'aplatit ou se déforme
+   dès que l'objet change de taille.
+
+   Elle prend la scène par sa plus petite contrainte — la hauteur commande sur
+   un écran bas, la largeur sur un écran étroit — et reste bornée : sous 180px
+   le titre de l'étiquette n'est plus lisible, au-dessus de 440px les cartouches
+   voisines sortent du cadre et l'objet devient une affiche plutôt qu'une
+   cartouche. Les 65 % de la hauteur de scène laissent sous le rack de quoi
+   loger la pagination et un peu d'air (la perspective agrandit encore la
+   cartouche du centre de 8 % au-delà de sa boîte). --cut est la taille du coin
+   tranché, --bevel la longueur du plan incliné qui en résulte, soit --cut
+   multiplié par racine de deux. */
+/* Les montants de navigation partagent la mesure des cartouches : c'est la
+   seule façon que leur hauteur ne s'en éloigne jamais. Les deux résolvent leurs
+   unités de conteneur sur la même scène, donc à la même valeur. */
+.rack,
+.nav {
+  --case-w: clamp(180px, min(27cqw, 65cqh), 440px);
+  --case-h: calc(var(--case-w) * 1.267);
+}
+
 .rack {
+  --case-d: calc(var(--case-w) * 0.116);
+  --cut: calc(var(--case-w) * 0.185);
+  --bevel: calc(var(--cut) * 1.4142);
+  --shell: polygon(0 0, calc(100% - var(--cut)) 0, 100% var(--cut), 100% 100%, 0 100%);
+
+  /* Profondeurs du rack, en proportion de la cartouche : l'avancée de celle du
+     centre, le recul de chaque cran, et la distance de l'oeil. */
+  --z-lift: calc(var(--case-w) * 0.377);
+  --z-step: calc(var(--case-w) * 0.788);
+
   position: relative;
   width: var(--case-w);
   height: var(--case-h);
   transform-style: preserve-3d;
-  perspective: 1500px;
+  perspective: calc(var(--case-w) * 5.14);
   perspective-origin: 50% 46%;
 }
 
@@ -901,6 +931,11 @@ kbd {
   will-change: transform;
 }
 
+/* Ce calque ne porte que le balancement, jamais la pose de repos : celle-ci est
+   dans le transform de .case, qui se transitionne. Une animation ne s'applique
+   qu'à l'image suivante et disparaît d'un coup quand la cartouche quitte le
+   centre — si la pose vivait ici, la cartouche retomberait à plat le temps
+   d'une image, ce qui est exactement le défaut qu'on voyait. */
 .case-3d {
   position: absolute;
   inset: 0;
@@ -912,13 +947,15 @@ kbd {
   animation: caseFloat 8s ease-in-out infinite;
 }
 
+/* Le balancement part et revient à zéro : ainsi la prise et la reprise de
+   l'animation, au passage de relais, ne déplacent rien. */
 @keyframes caseFloat {
   0%,
   100% {
-    transform: rotateY(-12deg) rotateX(1.5deg) translateY(0);
+    transform: rotateY(0deg) rotateX(1.5deg) translateY(0);
   }
   50% {
-    transform: rotateY(12deg) rotateX(-1.5deg) translateY(-10px);
+    transform: rotateY(24deg) rotateX(-1.5deg) translateY(-10px);
   }
 }
 
@@ -976,12 +1013,15 @@ kbd {
   display: block;
 }
 
+/* Tout ce qui est imprimé sur la cartouche se mesure en fraction de sa largeur :
+   une étiquette dont le texte garde sa taille en pixels pendant que la coque
+   grandit ne ressemble plus à une étiquette. */
 .cart-label-band {
   position: absolute;
   left: 0;
   right: 0;
   bottom: 0;
-  padding: 0.42rem 0.6rem 0.5rem;
+  padding: calc(var(--case-w) * 0.023) calc(var(--case-w) * 0.033) calc(var(--case-w) * 0.027);
   display: grid;
   gap: 0.06rem;
   background: linear-gradient(180deg, rgba(3, 16, 27, 0) 0%, rgba(3, 16, 27, 0.88) 44%, rgba(3, 16, 27, 0.97) 100%);
@@ -990,7 +1030,7 @@ kbd {
 
 .cart-title {
   font-family: var(--font-display);
-  font-size: 0.9rem;
+  font-size: calc(var(--case-w) * 0.049);
   letter-spacing: 0.08em;
   line-height: 1.15;
   text-shadow: 0 0 12px rgba(0, 0, 0, 0.85);
@@ -998,7 +1038,7 @@ kbd {
 
 .cart-sub {
   font-family: var(--font-mono);
-  font-size: 0.55rem;
+  font-size: calc(var(--case-w) * 0.031);
   letter-spacing: 0.1em;
   color: var(--glow, #9fd8ff);
   text-transform: uppercase;
@@ -1024,7 +1064,7 @@ kbd {
   align-items: center;
   gap: 0.36rem;
   font-family: var(--font-display);
-  font-size: 0.46rem;
+  font-size: calc(var(--case-w) * 0.025);
   letter-spacing: 0.2em;
   color: rgba(235, 250, 255, 0.72);
 }
@@ -1033,14 +1073,14 @@ kbd {
   margin-left: auto;
   font-style: normal;
   font-family: var(--font-mono);
-  font-size: 0.52rem;
+  font-size: calc(var(--case-w) * 0.029);
   letter-spacing: 0.1em;
   color: rgba(180, 225, 245, 0.6);
 }
 
 .cart-brand-mark {
-  width: 7px;
-  height: 7px;
+  width: calc(var(--case-w) * 0.024);
+  height: calc(var(--case-w) * 0.024);
   transform: rotate(45deg);
   background: linear-gradient(135deg, #ffffff, var(--glow, #9fd8ff));
   box-shadow: 0 0 6px rgba(255, 255, 255, 0.6);
@@ -1146,7 +1186,7 @@ kbd {
 .case-spine-text {
   writing-mode: vertical-rl;
   font-family: var(--font-display);
-  font-size: 0.6rem;
+  font-size: calc(var(--case-w) * 0.033);
   letter-spacing: 0.24em;
   color: #f0fbff;
   text-shadow: 0 0 8px rgba(0, 0, 0, 0.7);
@@ -1155,7 +1195,7 @@ kbd {
 .case-spine-id {
   writing-mode: vertical-rl;
   font-family: var(--font-mono);
-  font-size: 0.48rem;
+  font-size: calc(var(--case-w) * 0.026);
   letter-spacing: 0.16em;
   color: var(--glow, #9fd8ff);
   opacity: 0.75;
@@ -1250,17 +1290,26 @@ kbd {
 .case-shadow {
   position: absolute;
   left: 50%;
-  bottom: -44px;
+  bottom: calc(var(--case-h) * -0.12);
   width: 106%;
-  height: 52px;
-  transform: translateX(-50%) translateZ(-20px);
+  height: calc(var(--case-h) * 0.14);
+  transform: translateX(-50%) translateZ(calc(var(--case-d) * -0.6));
   background: radial-gradient(ellipse at 50% 50%, rgba(1, 14, 24, 0.75), transparent 68%);
   filter: blur(7px);
   pointer-events: none;
 }
 
-.case.is-active {
-  filter: drop-shadow(0 22px 34px rgba(0, 8, 20, 0.6));
+/* L'ombre portée de la cartouche du centre est un élément à part, et surtout
+   pas un filter posé sur .case : un filter regroupe et aplatit son sous-arbre,
+   qui se retrouve rastérisé à la taille de la cartouche avant que la
+   perspective ne l'agrandisse — c'est ce qui rendait l'étiquette floue alors
+   qu'elle est vectorielle. */
+.case.is-active .case-shadow {
+  bottom: calc(var(--case-h) * -0.14);
+  width: 118%;
+  height: calc(var(--case-h) * 0.17);
+  background: radial-gradient(ellipse at 50% 50%, rgba(0, 6, 16, 0.86), transparent 66%);
+  filter: blur(11px);
 }
 
 .case.is-active .case-face {
@@ -1297,57 +1346,124 @@ kbd {
 }
 
 /* -- Flèches et pagination ---------------------------------------------- */
+
+/* Deux montants qui bordent le rack, aussi hauts que les cartouches — la
+   hauteur est tirée de la même grandeur qu'elles, sinon les deux divergeraient
+   au premier redimensionnement. Le bouton reste un rectangle : c'est la zone
+   qu'attrapent le doigt et le clavier. La forme, elle, vit sur le calque du
+   dessous. */
 .nav {
   position: absolute;
   top: 50%;
   z-index: 60;
-  width: 46px;
-  height: 46px;
+  width: clamp(42px, calc(var(--case-h) * 0.2), 92px);
+  height: var(--case-h);
   transform: translateY(-50%);
   display: grid;
   place-items: center;
-  font-size: 0.9rem;
+  font-size: clamp(0.95rem, calc(var(--case-h) * 0.058), 1.7rem);
   color: var(--ink);
-  border: 1px solid rgba(200, 245, 255, 0.5);
-  border-radius: 50%;
-  background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0.02) 55%),
-    rgba(3, 26, 44, 0.78);
-  backdrop-filter: blur(10px) saturate(1.4);
-  box-shadow:
-    inset 0 1px 0 var(--glass-hi),
-    0 6px 18px rgba(0, 10, 20, 0.55);
+  transition: transform 0.18s ease;
+}
+
+/* Le trapèze. Une boîte à coins ronds basculée sous une perspective courte :
+   le côté qui s'éloigne rétrécit, et ses arrondis rétrécissent avec lui — la
+   forme entière reste adoucie, là où un clip-path la taillerait au couteau.
+   Le montant reste une vitre : un aplat opaque de cette taille écraserait la
+   cartouche du centre, qui est le sujet. */
+.nav::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: 30px / 44px;
+  border: 1px solid rgba(200, 245, 255, 0.38);
+  backdrop-filter: blur(7px) saturate(1.2);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35);
   transition:
-    transform 0.18s ease,
     box-shadow 0.18s ease,
+    border-color 0.18s ease,
     background 0.18s ease;
 }
 
-.nav:hover {
-  background: rgba(20, 90, 130, 0.6);
+/* Le bout fin part vers le bord de l'écran : à gauche c'est le côté gauche qui
+   s'éloigne, à droite c'est le côté droit. Le recul en Z compense la
+   perspective pour que le côté large reste à sa taille au lieu de déborder,
+   et le remplissage s'efface vers la pointe. */
+.nav-prev::before {
+  transform: perspective(120px) translateZ(-12px) rotateY(-18deg);
+  background: linear-gradient(90deg, rgba(3, 26, 44, 0.08), rgba(3, 26, 44, 0.54));
+}
+
+.nav-next::before {
+  transform: perspective(120px) translateZ(-12px) rotateY(18deg);
+  background: linear-gradient(270deg, rgba(3, 26, 44, 0.08), rgba(3, 26, 44, 0.54));
+}
+
+/* Le chevron se décale vers le côté large, sinon il flotte dans la pointe. */
+.nav-prev .nav-glyph {
+  transform: translateX(4px);
+  opacity: 0.75;
+  transition: opacity 0.18s ease;
+}
+
+.nav-next .nav-glyph {
+  transform: translateX(-4px);
+  opacity: 0.75;
+  transition: opacity 0.18s ease;
+}
+
+.nav:hover .nav-glyph {
+  opacity: 1;
+}
+
+.nav-prev:hover::before {
+  background: linear-gradient(90deg, rgba(20, 90, 130, 0.12), rgba(20, 90, 130, 0.6));
+}
+
+.nav-next:hover::before {
+  background: linear-gradient(270deg, rgba(20, 90, 130, 0.12), rgba(20, 90, 130, 0.6));
+}
+
+.nav:hover::before {
+  border-color: rgba(168, 255, 216, 0.7);
   box-shadow:
     inset 0 1px 0 var(--glass-hi),
-    0 0 24px rgba(93, 255, 176, 0.55);
-  transform: translateY(-50%) scale(1.08);
+    0 0 26px rgba(93, 255, 176, 0.35);
 }
 
 .nav:active {
-  transform: translateY(-50%) scale(0.94);
+  transform: translateY(-50%) scale(0.98);
 }
 
+.nav:focus-visible {
+  outline: none;
+}
+
+.nav:focus-visible::before {
+  border-color: var(--amber);
+  box-shadow:
+    inset 0 0 0 2px var(--amber),
+    0 0 26px rgba(255, 210, 74, 0.6);
+}
+
+/* Collés aux bords de la scène : c'est le seul endroit où deux montants de
+   cette taille ne passent pas devant les cartouches de bord de rack. */
 .nav-prev {
-  left: max(1rem, 3vw);
+  left: 0;
 }
 
 .nav-next {
-  right: max(1rem, 3vw);
+  right: 0;
 }
 
+/* Le centrage passe par `translate` et non par `transform` : l'animation
+   d'entrée finit sur `transform: none` et emporterait le recentrage avec elle. */
 .pager {
   position: absolute;
   bottom: 0;
   left: 50%;
-  transform: translateX(-50%);
+  translate: -50% 0;
   display: flex;
   align-items: center;
   gap: 0.55rem;
@@ -1381,6 +1497,7 @@ kbd {
 
 .pager-count {
   margin-left: 0.4rem;
+  white-space: nowrap;
   font-family: var(--font-pixel);
   font-size: 8px;
   letter-spacing: 0.02em;
@@ -1448,7 +1565,7 @@ kbd {
    basculer le HUD du côté console. Taille réduite, l'oeil la lit large. */
 .tag {
   font-family: var(--font-pixel);
-  font-size: 8px;
+  font-size: 10px;
   letter-spacing: 0.04em;
   padding: 0.4em 0.6em 0.32em;
   border: 1px solid var(--glass-line);
@@ -1490,18 +1607,35 @@ kbd {
 
 .panel-sub {
   margin: 0.28rem 0 0;
-  font-size: clamp(0.82rem, 1.5vw, 1rem);
+  font-size: clamp(0.96rem, 1.75vw, 1.18rem);
   letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--mint);
 }
 
+/* 64ch plutôt que 56 : la police est très condensée, et ces quelques signes de
+   plus par ligne font tomber le pitch le plus long de six lignes à cinq — soit
+   une ligne de moins à réserver, donc une cartouche plus grande au-dessus. */
 .panel-blurb {
+  display: grid;
   margin: 0.5rem 0 0;
-  max-width: 56ch;
-  font-size: clamp(0.86rem, 1.5vw, 1.02rem);
-  line-height: 1.4;
+  max-width: 64ch;
+}
+
+/* Tous les pitchs occupent la même case ; caché en visibility plutôt qu'en
+   display, sinon la grille ne compterait plus leur hauteur — c'est justement
+   elle qu'on vient chercher. */
+.panel-blurb-line {
+  grid-area: 1 / 1;
+  margin: 0;
+  font-size: clamp(1rem, 1.75vw, 1.2rem);
+  line-height: 1.45;
   color: #d5edf8;
+  visibility: hidden;
+}
+
+.panel-blurb-line.is-on {
+  visibility: visible;
 }
 
 .spec {
@@ -1515,14 +1649,14 @@ kbd {
 
 .spec dt {
   font-family: var(--font-mono);
-  font-size: 0.58rem;
+  font-size: 0.68rem;
   letter-spacing: 0.2em;
   color: var(--ink-dim);
 }
 
 .spec dd {
   margin: 0.1rem 0 0;
-  font-size: 0.9rem;
+  font-size: 1.04rem;
   letter-spacing: 0.06em;
   color: #ffffff;
 }
@@ -1536,7 +1670,7 @@ kbd {
 .stats-caption {
   margin: 0;
   font-family: var(--font-mono);
-  font-size: 0.58rem;
+  font-size: 0.68rem;
   letter-spacing: 0.28em;
   color: var(--ink-dim);
 }
@@ -1552,14 +1686,14 @@ kbd {
 
 .stats li {
   display: grid;
-  grid-template-columns: 4.6rem 1fr 2.2rem;
+  grid-template-columns: 5.4rem 1fr 2.6rem;
   align-items: center;
   gap: 0.5rem;
 }
 
 .stat-label {
   font-family: var(--font-mono);
-  font-size: 0.6rem;
+  font-size: 0.7rem;
   letter-spacing: 0.14em;
   color: #cfeaf7;
 }
@@ -1589,7 +1723,7 @@ kbd {
 
 .stat-value {
   font-family: var(--font-pixel);
-  font-size: 8px;
+  font-size: 10px;
   color: var(--amber);
   text-align: right;
 }
@@ -1601,9 +1735,9 @@ kbd {
   align-items: center;
   gap: 0.6rem;
   margin-top: 0.2rem;
-  padding: 0.6rem 0.85rem;
+  padding: 0.7rem 0.95rem;
   font-family: var(--font-display);
-  font-size: clamp(0.68rem, 1.2vw, 0.82rem);
+  font-size: clamp(0.78rem, 1.35vw, 0.95rem);
   letter-spacing: 0.14em;
   color: #042418;
   border-radius: 2px 12px 2px 12px;
@@ -1670,14 +1804,14 @@ kbd {
 
 .launch-key {
   font-family: var(--font-mono);
-  font-size: 0.62rem;
+  font-size: 0.72rem;
   letter-spacing: 0.1em;
   opacity: 0.72;
 }
 
 .repo {
   font-family: var(--font-mono);
-  font-size: 0.62rem;
+  font-size: 0.72rem;
   letter-spacing: 0.08em;
   color: var(--ink-dim);
   text-decoration: none;
@@ -2005,27 +2139,29 @@ kbd {
   animation: plugIn 1.6s cubic-bezier(0.5, 0.01, 0.32, 1) forwards;
 }
 
+/* Les 12 degrés annulent la pose de repos portée par .case : c'est ce qui met
+   la cartouche face caméra avant qu'elle ne plonge. */
 @keyframes plugIn {
   0% {
-    transform: rotateY(-12deg) rotateX(1.5deg) translateY(0) scale(1);
+    transform: rotateY(0deg) rotateX(1.5deg) translateY(0) scale(1);
   }
   13% {
-    transform: rotateY(0deg) rotateX(0deg) translateY(-38px) scale(1.07);
+    transform: rotateY(12deg) rotateX(0deg) translateY(-38px) scale(1.07);
   }
   30% {
-    transform: rotateY(0deg) rotateX(0deg) translateY(-38px) scale(1.07);
+    transform: rotateY(12deg) rotateX(0deg) translateY(-38px) scale(1.07);
   }
   72% {
-    transform: rotateY(0deg) rotateX(0deg) translateY(var(--plug-dist)) scale(1);
+    transform: rotateY(12deg) rotateX(0deg) translateY(var(--plug-dist)) scale(1);
   }
   80% {
-    transform: rotateY(0deg) rotateX(0deg) translateY(calc(var(--plug-dist) - 13px)) scale(1);
+    transform: rotateY(12deg) rotateX(0deg) translateY(calc(var(--plug-dist) - 13px)) scale(1);
   }
   88% {
-    transform: rotateY(0deg) rotateX(0deg) translateY(calc(var(--plug-dist) + 2px)) scale(1);
+    transform: rotateY(12deg) rotateX(0deg) translateY(calc(var(--plug-dist) + 2px)) scale(1);
   }
   100% {
-    transform: rotateY(0deg) rotateX(0deg) translateY(var(--plug-dist)) scale(1);
+    transform: rotateY(12deg) rotateX(0deg) translateY(var(--plug-dist)) scale(1);
   }
 }
 
@@ -2197,38 +2333,8 @@ kbd {
 }
 
 @media (max-width: 760px) {
-  :root {
-    --case-w: 186px;
-    --case-h: 236px;
-    --case-d: 22px;
-    --cut: 34px;
-    --bevel: 48px;
-  }
-
   body {
     font-size: 15px;
-  }
-
-  /* Les flèches encadrent la pagination, ce qui dégage les côtés du rack. */
-  .nav {
-    width: 38px;
-    height: 38px;
-    top: auto;
-    bottom: -2px;
-    transform: none;
-  }
-
-  .nav:hover,
-  .nav:active {
-    transform: none;
-  }
-
-  .nav-prev {
-    left: calc(50% - 118px);
-  }
-
-  .nav-next {
-    right: calc(50% - 118px);
   }
 
   .stage::before,
@@ -2249,22 +2355,13 @@ kbd {
   .sysinfo .dot {
     display: none;
   }
-
-  .cart-title {
-    font-size: 0.72rem;
-  }
-
-  .cart-sub {
-    font-size: 0.46rem;
-  }
 }
 
+/* Écran bas : on descend le plancher de la cartouche, sinon le rack déborde sur
+   la fiche au lieu de tenir dans la scène. */
 @media (max-height: 700px) {
-  :root {
-    --case-w: 196px;
-    --case-h: 248px;
-    --cut: 36px;
-    --bevel: 51px;
+  .rack {
+    --case-w: clamp(148px, min(27cqw, 65cqh), 440px);
   }
 
   .panel-blurb {

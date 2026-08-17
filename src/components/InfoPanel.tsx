@@ -1,4 +1,4 @@
-import type { Game } from '../data/games'
+import { GAMES, type Game } from '../data/games'
 
 /* Libellés sans accent : ils s'affichent en police à pixels, dont la grille de
    8 ne laisse pas la place aux capitales accentuées. */
@@ -21,7 +21,19 @@ export function InfoPanel({ game, onLaunch }: { game: Game; onLaunch: () => void
 
         <h2 className="panel-title">{game.title}</h2>
         <p className="panel-sub">{game.subtitle}</p>
-        <p className="panel-blurb">{game.blurb}</p>
+
+        {/* Les neuf pitchs sont empilés dans la même case de grille et seul
+            celui du jeu courant est visible : la case prend d'elle-même la
+            hauteur du plus long, mesurée à la largeur réelle du panneau. Une
+            hauteur en dur, elle, se ferait démentir au premier pitch rallongé
+            ou à la première fenêtre étroite. */}
+        <div className="panel-blurb">
+          {GAMES.map((g) => (
+            <p key={g.id} className={`panel-blurb-line ${g.id === game.id ? 'is-on' : ''}`}>
+              {g.blurb}
+            </p>
+          ))}
+        </div>
 
         <dl className="spec">
           <div>

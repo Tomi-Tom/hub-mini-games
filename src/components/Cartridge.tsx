@@ -11,22 +11,27 @@ interface Props {
 
 /* L'écartement est exprimé en pourcentage de la largeur d'une cartouche : le
    rack garde ainsi les mêmes proportions quand les tailles changent selon
-   l'écran. */
+   l'écran. La profondeur suit la même règle mais côté CSS — --z-lift et --z-step
+   sont eux aussi tirés de la largeur de la cartouche, sans quoi une cartouche
+   qui grandit sur un grand écran s'avancerait toujours de la même poignée de
+   pixels et la 3D s'aplatirait. */
 const STEP_X = 96
 const GAP_X = 26
-const STEP_Z = 230
 const STEP_ROT = 38
 
 export function Cartridge({ game, offset, active, onSelect }: Props) {
   const dist = Math.abs(offset)
   const side = Math.sign(offset)
 
-  // La cartouche du centre s'avance et se redresse, les autres partent en biais
-  // comme un rack de jeux qu'on feuillette.
+  // La cartouche du centre s'avance et se tourne de trois quarts, les autres
+  // partent en biais comme un rack de jeux qu'on feuillette. Ces -12 degrés sont
+  // la pose de repos, et ils vivent ici — pas dans l'animation de balancement :
+  // le transform de .case se transitionne, donc la cartouche n'est jamais prise
+  // à plat entre deux états.
   const transform = [
     `translateX(${offset * STEP_X + side * GAP_X}%)`,
-    `translateZ(${active ? 110 : -dist * STEP_Z}px)`,
-    `rotateY(${active ? 0 : -side * STEP_ROT}deg)`,
+    `translateZ(${active ? 'var(--z-lift)' : `calc(var(--z-step) * ${-dist})`})`,
+    `rotateY(${active ? -12 : -side * STEP_ROT}deg)`,
     `scale(${active ? 1 : Math.max(0.68, 1 - dist * 0.11)})`,
   ].join(' ')
 

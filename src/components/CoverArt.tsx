@@ -356,62 +356,132 @@ export function CoverArt({ game }: { game: Game }) {
       )}
 
       {art === 'bataille' && (
-        <g transform="translate(107 96)">
-          {/* Une pile de cartes posées les unes sur les autres, et l'éclair du
-              réflexe qui frappe le sommet : la bataille corse, c'est ça — poser,
-              repérer, taper, le tout en une fraction de seconde. */}
-          {[-2, 0, 2].map((dy, i) => (
-            <g key={i} transform={`translate(${(i - 1) * 6} ${dy})`}>
+        <g transform="translate(107 88)">
+          {/* Le jeu n'est pas « des cartes », c'est l'instant où deux mains
+              plongent sur la même pile. On dessine donc ce moment-là : deux
+              bras qui entrent par les coins hauts et se rejoignent en V sur un
+              petit tas blanc, avec l'éclat de la frappe au point de contact.
+              Le V inversé est une silhouette qu'on lit avant de comprendre —
+              c'est ce qui tient en vignette, là où une main de cartes en
+              éventail se réduit à une bouillie de rectangles. */}
+
+          {/* L'impact, derrière tout le reste : des dards dorés qui débordent
+              autour des mains. Il donne la seconde de lecture (« ça claque »)
+              une fois la silhouette perçue. */}
+          <g transform="translate(0 10)">
+            {Array.from({ length: 12 }, (_, i) => {
+              const long = i % 2 === 0
+              return (
+                <path
+                  key={`sp${i}`}
+                  d={`M0 ${long ? -84 : -54} L8 -16 L-8 -16 Z`}
+                  fill={p.accent}
+                  opacity={long ? 0.7 : 0.34}
+                  transform={`rotate(${i * 30})`}
+                />
+              )
+            })}
+            <circle r="26" fill={p.accent} opacity="0.35" />
+            <circle r="52" fill="none" stroke={p.accent} strokeWidth="2.5" opacity="0.4" />
+            <circle r="74" fill="none" stroke={p.accent} strokeWidth="1.5" opacity="0.18" />
+          </g>
+
+          {/* La pile : trois cartes en désordre, la dernière posée face en l'air.
+              Elle est la cible, pas le sujet — d'où un seul pique, gros, en bas
+              de la carte du dessus : c'est le minimum qui empêche de lire le
+              tas comme un bout de papier, et ça survit à la réduction. */}
+          <g transform="translate(0 28)">
+            <ellipse cy="38" rx="38" ry="7" fill={p.ink} opacity="0.5" />
+            {[
+              { rot: -22, dx: -13, dy: 4, fill: '#aab9de' },
+              { rot: 15, dx: 12, dy: 2, fill: '#d3ddf3' },
+            ].map((card, i) => (
               <rect
-                x={-26}
-                y={-40}
-                width={52}
-                height={66}
+                key={`cd${i}`}
+                x="-22"
+                y="-28"
+                width="44"
+                height="58"
                 rx="5"
-                fill={i === 0 ? '#f4f6ff' : '#d8def0'}
+                fill={card.fill}
                 stroke={p.ink}
-                strokeWidth="2"
-                opacity={0.85 - i * 0.12}
+                strokeWidth="2.5"
+                transform={`translate(${card.dx} ${card.dy}) rotate(${card.rot})`}
               />
+            ))}
+            <g transform="rotate(-4)">
+              <rect
+                x="-22"
+                y="-28"
+                width="44"
+                height="58"
+                rx="5"
+                fill="#f8fbff"
+                stroke={p.ink}
+                strokeWidth="2.5"
+              />
+              <text
+                y="26"
+                textAnchor="middle"
+                fontFamily="Georgia, serif"
+                fontSize="30"
+                fontWeight="700"
+                fill={p.ink}
+              >
+                ♠
+              </text>
+            </g>
+          </g>
+
+          {/* Les deux mains. Deux couleurs franches plutôt qu'une paire de
+              silhouettes noires : sur ce bleu nuit, deux masses sombres se
+              confondraient entre elles et avec le fond. La rouge reprend la
+              coque de la cartouche, la bleue claire son halo — on lit « deux
+              joueurs » sans avoir à compter les doigts.
+              Ordre de dessin = ordre d'arrivée : la rouge est encore en l'air
+              à quelques pixels du tas, la claire touche déjà. Le premier qui
+              tape remporte la pile ; ici il est en train de gagner. */}
+          {[
+            { x: 54, y: -48, rot: -44, sx: -0.94, sy: 0.94, fill: p.shell ?? '#c0202b' },
+            { x: -45, y: -31, rot: -42, sx: 1, sy: 1, fill: p.glow },
+          ].map((h, i) => (
+            <g
+              key={`hd${i}`}
+              transform={`translate(${h.x} ${h.y}) scale(${h.sx} ${h.sy}) rotate(${h.rot})`}
+              fill={h.fill}
+              stroke={p.ink}
+              strokeWidth="2.5"
+              strokeLinejoin="round"
+            >
+              {/* L'avant-bras sort du cadre : le geste vient de l'extérieur. */}
+              <rect x="-21" y="-130" width="42" height="134" rx="9" />
+              {/* Le pouce, bien écarté : c'est lui qui fait lire « main » plutôt
+                  que « moufle » quand les doigts fusionnent en vignette. */}
+              <g transform="translate(-25 -2) rotate(45)">
+                <rect x="-8" y="-6" width="16" height="36" rx="8" />
+              </g>
+              {/* Doigts écartés, dessinés avant la paume : le bord de la paume
+                  les recoupe et fait la ligne des phalanges, ce qui évite un
+                  contour découpé illisible en petit. */}
+              {[
+                [-21, 50, -14],
+                [-7, 58, -5],
+                [7, 56, 5],
+                [21, 46, 14],
+              ].map(([cx, tip, deg], j) => (
+                <rect
+                  key={`fg${j}`}
+                  x={cx - 7}
+                  y="6"
+                  width="14"
+                  height={tip - 6}
+                  rx="7"
+                  transform={`rotate(${deg} ${cx} 12)`}
+                />
+              ))}
+              <rect x="-27" y="-16" width="54" height="38" rx="11" />
             </g>
           ))}
-          {/* Dos de la carte du dessus, en diagonale : la paire cachée. */}
-          <g transform="rotate(-8)">
-            <rect
-              x={-22}
-              y={-36}
-              width={44}
-              height={56}
-              rx="5"
-              fill={p.shell ?? p.base}
-              stroke={p.ink}
-              strokeWidth="2"
-            />
-            <rect
-              x={-16}
-              y={-30}
-              width={32}
-              height={44}
-              rx="3"
-              fill="none"
-              stroke={p.accent}
-              strokeWidth="1.5"
-              opacity="0.7"
-            />
-          </g>
-          {/* L'éclair du réflexe, doré, qui frappe la pile. */}
-          <path
-            d="M18 -78 L-6 -20 L10 -20 L-12 36 L22 -14 L4 -14 L24 -74 Z"
-            fill={p.accent}
-            stroke="#ffffff"
-            strokeWidth="2"
-            opacity="0.95"
-            transform="translate(-2 -6)"
-          />
-          {/* L'onde du tap — un cercle d'impact qui se diffuse. */}
-          <circle r="6" cx="-2" cy="-8" fill={p.glow} opacity="0.6" />
-          <circle r="20" cx="-2" cy="-8" fill="none" stroke={p.glow} strokeWidth="2" opacity="0.5" />
-          <circle r="36" cx="-2" cy="-8" fill="none" stroke={p.glow} strokeWidth="1.5" opacity="0.28" />
         </g>
       )}
 

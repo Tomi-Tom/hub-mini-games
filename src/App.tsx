@@ -272,7 +272,9 @@ export function App() {
           />
 
           <button type="button" className="nav nav-prev" onClick={() => move(-1)} aria-label="Cartouche précédente">
-            ◀
+            <span className="nav-glyph" aria-hidden="true">
+              ◀
+            </span>
           </button>
 
           <div className="rack" ref={rackRef} role="listbox" aria-label="Mini-jeux disponibles">
@@ -291,7 +293,9 @@ export function App() {
           </div>
 
           <button type="button" className="nav nav-next" onClick={() => move(1)} aria-label="Cartouche suivante">
-            ▶
+            <span className="nav-glyph" aria-hidden="true">
+              ▶
+            </span>
           </button>
 
           <div className="pager">
