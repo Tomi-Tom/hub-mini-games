@@ -267,9 +267,7 @@ export const GAMES: Game[] = [
     genre: 'MUSIQUE / RYTHME',
     players: '1 JOUEUR',
     year: '2026',
-    // L'adresse Vercel en attendant que `rythmotom.tombp.fr` reçoive son CNAME :
-    // un lien qui marche vaut mieux qu'un joli lien mort.
-    url: 'https://rythmotom.vercel.app',
+    url: 'https://rythmotom.tombp.fr',
     repo: 'Tomi-Tom/Rythmotom',
     status: 'live',
     blurb:
