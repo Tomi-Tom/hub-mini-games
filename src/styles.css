@@ -2486,6 +2486,13 @@ kbd {
   min-height: 44px;
 }
 
+/* Le bouton du son perd sa touche `M` au doigt (voir plus bas) et ne garde que
+   deux mots courts : sans plancher de largeur, sa cible tombait à 39 px. */
+.hint-btn {
+  min-width: 44px;
+  justify-content: center;
+}
+
 .launch {
   min-height: 48px;
 }
@@ -2540,11 +2547,21 @@ kbd {
     display: none;
   }
 
-  /* Les cartouches lointaines cessent d'être des cibles : leur milieu est sous
-     un montant de navigation, donc le tap y va — on visait une cartouche, on
-     avance d'un cran. La souris, qui voit le montant et le contourne, garde le
-     saut direct. */
-  .case:not([data-dist='0']):not([data-dist='1']) {
+  /*
+   * Seule la cartouche du centre se touche.
+   *
+   * Deux raisons qui vont dans le même sens. Le milieu des lointaines passe
+   * sous un montant de navigation, donc le tap y allait — on visait une
+   * cartouche, on avançait d'un cran. Et la voisine immédiate, sur un écran de
+   * 390, n'offre plus qu'une bande de quinze pixels une fois la cartouche du
+   * centre posée par-dessus : une cible qu'on ne peut pas attraper ne sert à
+   * rien, même bien visible.
+   *
+   * On tourne donc le rack au balayage — il existait déjà — ou aux deux
+   * montants, qui font leurs 44 px et se tiennent où le pouce va. La souris, qui
+   * vise au pixel, garde le saut direct.
+   */
+  .case:not([data-dist='0']) {
     pointer-events: none;
   }
 
