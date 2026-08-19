@@ -43,6 +43,7 @@ export interface Game {
     | 'motus'
     | 'puzzle'
     | 'runner'
+    | 'onde'
     | 'none'
 }
 
@@ -258,5 +259,32 @@ export const GAMES: Game[] = [
     // traçantes : c'est ce qui rend la cartouche identifiable en vignette.
     palette: { ink: '#0a0616', base: '#4a2472', glow: '#b98cff', accent: '#2fe3a8', shell: '#2a1147' },
     art: 'runner',
+  },
+  {
+    id: 'TBP-010',
+    title: 'RYTHMOTOM',
+    subtitle: 'Rythme · Vous jouez la mélodie',
+    genre: 'MUSIQUE / RYTHME',
+    players: '1 JOUEUR',
+    year: '2026',
+    // L'adresse Vercel en attendant que `rythmotom.tombp.fr` reçoive son CNAME :
+    // un lien qui marche vaut mieux qu'un joli lien mort.
+    url: 'https://rythmotom.vercel.app',
+    repo: 'Tomi-Tom/Rythmotom',
+    status: 'live',
+    blurb:
+      'L’accompagnement tourne tout seul ; la mélodie, elle, n’existe que si vous la jouez. Une note ratée ne sonne pas — il reste un trou, à l’endroit exact où vous avez manqué, et l’on n’a plus besoin d’un compteur pour savoir qu’on est mauvais. Trois morceaux, cent quarante-sept secondes de musique, et pas un octet d’audio : tout est synthétisé.',
+    stats: [
+      { label: 'VITESSE', value: 88 },
+      { label: 'TACTIQUE', value: 34 },
+      { label: 'CHAOS', value: 24 },
+      { label: 'AMITIÉ', value: 0 },
+    ],
+    // Cyan sur noir d'encre : c'est la couleur d'un oscilloscope, et le fond de
+    // l'écran du jeu en est un. Le rack n'a aucun cyan franc — les bleus
+    // existants tirent tous vers le marine — donc la cartouche se reconnaît en
+    // vignette sans qu'on lise son titre.
+    palette: { ink: '#03060e', base: '#0e6f96', glow: '#6fd3ff', accent: '#ff5d7e', shell: '#062231' },
+    art: 'onde',
   },
 ]

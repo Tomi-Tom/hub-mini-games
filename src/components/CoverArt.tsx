@@ -593,6 +593,69 @@ export function CoverArt({ game }: { game: Game }) {
         </g>
       )}
 
+      {art === 'onde' && (
+        <g>
+          {/* Quatre voies qui descendent vers une ligne de frappe, et l'onde du
+              synthétiseur qui les traverse : le jeu tient en ces deux choses, et
+              c'est exactement ce qu'on voit à l'écran.
+
+              Le dessin est taillé pour la vignette : quatre bandes larges, une
+              seule ligne franche, trois pastilles. À trente pixels de haut il
+              reste lisible parce qu'il n'y a rien de fin à perdre. */}
+
+          {/* Les voies, en perspective légère : elles s'écartent vers le bas,
+              comme la piste vue par le joueur. */}
+          {[0, 1, 2, 3].map((v) => {
+            const hautX = 62 + v * 30
+            const basX = 18 + v * 60
+            return (
+              <path
+                key={`voie${v}`}
+                d={`M${hautX} 44 L${hautX + 26} 44 L${basX + 52} 216 L${basX} 216 Z`}
+                fill={p.glow}
+                opacity={0.07 + v * 0.035}
+              />
+            )
+          })}
+
+          {/* Les pastilles en descente. Elles grossissent en approchant, ce qui
+              donne la profondeur sans une seule ligne de fuite de plus. */}
+          {[
+            [92, 66, 9],
+            [140, 108, 12],
+            [58, 150, 16],
+          ].map(([cx, cy, r], i) => (
+            <g key={`note${i}`}>
+              <rect
+                x={cx - r * 1.5} y={cy - r * 0.62}
+                width={r * 3} height={r * 1.24} rx={r * 0.6}
+                fill={p.glow} opacity={0.55 + i * 0.15}
+              />
+              <rect
+                x={cx - r * 1.5} y={cy - r * 0.62}
+                width={r * 3} height={r * 1.24} rx={r * 0.6}
+                fill="none" stroke="#ffffff" strokeWidth="1.5" opacity="0.6"
+              />
+            </g>
+          ))}
+
+          {/* L'onde, à mi-hauteur : c'est elle qui dit « musique » avant qu'on
+              ait lu le titre. */}
+          <path
+            d="M0 118 q11 -22 22 0 t22 0 t22 0 t22 0 t22 0 t22 0 t22 0 t22 0 t22 0"
+            fill="none"
+            stroke={p.accent}
+            strokeWidth="3"
+            strokeLinecap="round"
+            opacity="0.85"
+          />
+
+          {/* La ligne de frappe, dans le tiers bas — là où va le pouce. */}
+          <rect x="0" y="186" width="214" height="4" fill="#ffffff" opacity="0.9" />
+          <rect x="0" y="176" width="214" height="10" fill={p.glow} opacity="0.22" />
+        </g>
+      )}
+
       <rect y="120" width="214" height="96" fill={`url(#fade-${uid})`} />
     </svg>
   )
