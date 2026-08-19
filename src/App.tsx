@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { GAMES } from './data/games'
+import { GAMES, type Game } from './data/games'
+import { appliquerConfig, chargerConfig } from './lib/rack'
 import { SearchPanel } from './components/SearchPanel'
 import { AttractScreen } from './components/AttractScreen'
 import { Background } from './components/Background'
@@ -19,12 +20,10 @@ import {
   sfxPowerDown,
 } from './lib/audio'
 
-const N = GAMES.length
-
-/** Distance signée la plus courte entre deux index sur un anneau. */
-function ringOffset(i: number, index: number) {
-  let d = (((i - index) % N) + N) % N
-  if (d > N / 2) d -= N
+/** Distance signée la plus courte entre deux index sur un anneau de `n`. */
+function ringOffset(i: number, index: number, n: number) {
+  let d = (((i - index) % n) + n) % n
+  if (d > n / 2) d -= n
   return d
 }
 
@@ -44,7 +43,30 @@ export function App() {
   const slotRef = useRef<HTMLDivElement>(null)
   const wheelLock = useRef(0)
 
-  const game = GAMES[index]
+  /*
+   * Le rack part complet et se réduit si `public/rack.json` le demande.
+   *
+   * Dans cet ordre, et pas l'inverse : la configuration arrive après le premier
+   * rendu, et démarrer sur une liste vide ferait clignoter l'écran d'accueil
+   * pour rien. Le fichier absent ou cassé laisse donc simplement le rack tel
+   * qu'il est.
+   */
+  const [rack, setRack] = useState<Game[]>(() => [...GAMES])
+
+  useEffect(() => {
+    let vivant = true
+    void chargerConfig().then((config) => {
+      if (vivant && config !== null) setRack(appliquerConfig(GAMES, config))
+    })
+    return () => {
+      vivant = false
+    }
+  }, [])
+
+  const N = rack.length
+  // Une cartouche masquée pendant qu'on la regardait ne doit pas rendre
+  // `game` indéfini : on retombe sur la première.
+  const game = rack[Math.min(index, N - 1)] ?? GAMES[0] as Game
   const live = phase === 'hub' && !launching
 
   const move = useCallback(
@@ -53,7 +75,7 @@ export function App() {
       setIndex((i) => (((i + dir) % N) + N) % N)
       sfxMove()
     },
-    [launching],
+    [launching, N],
   )
 
   /**
@@ -63,7 +85,7 @@ export function App() {
    */
   const launch = useCallback(() => {
     if (launching) return
-    const target = GAMES[index]
+    const target = rack[index]
     // Un chantier se lance aussi, du moment qu'il a une adresse. Le statut dit
     // dans quel état il est ; il n'a pas à interdire d'y aller voir — c'est même
     // tout l'intérêt de publier un prototype.
@@ -72,12 +94,15 @@ export function App() {
       return
     }
 
-    const rack = rackRef.current?.getBoundingClientRect()
+    // `cadre` et non `rack` : ce dernier nomme désormais la liste des cartouches
+    // affichées, et la variable locale la masquerait juste au-dessus de son
+    // usage.
+    const cadre = rackRef.current?.getBoundingClientRect()
     const slot = slotRef.current?.getBoundingClientRect()
-    if (rack && slot) {
+    if (cadre && slot) {
       // 0.56 laisse la cartouche dépasser à peu près de moitié une fois en
       // place, ce qui se lit mieux qu'une cartouche complètement avalée.
-      const travel = slot.top - rack.bottom + rack.height * 0.56
+      const travel = slot.top - cadre.bottom + cadre.height * 0.56
       document.documentElement.style.setProperty('--plug-dist', `${Math.max(160, travel)}px`)
     }
 
@@ -238,10 +263,10 @@ export function App() {
 
       {searching && live && (
         <SearchPanel
-          games={GAMES}
+          games={rack}
           onClose={() => setSearching(false)}
           onPick={(id) => {
-            const at = GAMES.findIndex((g) => g.id === id)
+            const at = rack.findIndex((g) => g.id === id)
             if (at >= 0) {
               setIndex(at)
               sfxConfirm()
@@ -297,8 +322,8 @@ export function App() {
           </button>
 
           <div className="rack" ref={rackRef} role="listbox" aria-label="Mini-jeux disponibles">
-            {GAMES.map((g, i) => {
-              const offset = ringOffset(i, index)
+            {rack.map((g, i) => {
+              const offset = ringOffset(i, index, N)
               return (
                 <Cartridge
                   key={g.id}
@@ -318,7 +343,7 @@ export function App() {
           </button>
 
           <div className="pager">
-            {GAMES.map((g, i) => (
+            {rack.map((g, i) => (
               <button
                 key={g.id}
                 type="button"

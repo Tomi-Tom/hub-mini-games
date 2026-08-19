@@ -1,0 +1,34 @@
+{
+  "_lisez_moi": [
+    "Quels jeux le rack affiche, et dans quel ordre.",
+    "",
+    "Ce fichier est lu au démarrage du hub, pas compilé dedans : il suffit de le",
+    "modifier et de pousser pour qu'un jeu disparaisse ou revienne — aucun code à",
+    "toucher, aucune ligne de TypeScript à comprendre.",
+    "",
+    "Un jeu ABSENT de cette liste reste AFFICHÉ. C'est délibéré : ajouter une",
+    "cartouche dans games.ts ne doit pas la faire disparaître parce qu'on a oublié",
+    "de la déclarer ici — on chercherait longtemps.",
+    "",
+    "Si ce fichier manque, est illisible, ou masque absolument tout, le hub",
+    "affiche le rack complet. Une erreur de virgule ne doit pas rendre l'arcade",
+    "vide.",
+    "",
+    "· actif  : false pour retirer la cartouche du rack.",
+    "· ordre  : place dans le rack, du plus petit au plus grand. Les jeux sans",
+    "           ordre gardent celui de games.ts et passent après les autres."
+  ],
+
+  "jeux": {
+    "TBP-001": { "actif": true, "ordre": 1 },
+    "TBP-002": { "actif": true, "ordre": 2 },
+    "TBP-003": { "actif": true, "ordre": 3 },
+    "TBP-004": { "actif": true, "ordre": 4 },
+    "TBP-005": { "actif": true, "ordre": 5 },
+    "TBP-006": { "actif": true, "ordre": 6 },
+    "TBP-007": { "actif": true, "ordre": 7 },
+    "TBP-008": { "actif": true, "ordre": 8 },
+    "TBP-009": { "actif": true, "ordre": 9 },
+    "TBP-010": { "actif": true, "ordre": 10 }
+  }
+}
