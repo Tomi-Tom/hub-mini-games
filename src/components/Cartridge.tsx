@@ -39,11 +39,17 @@ export function Cartridge({ game, offset, active, onSelect }: Props) {
     <button
       type="button"
       className={`case ${active ? 'is-active' : ''} ${game.status}`}
+      /* La distance sort dans le DOM parce que la feuille de style en a besoin :
+         au doigt, seules la cartouche du centre et ses deux voisines prennent le
+         tap — au-delà, leur milieu passe sous un montant de navigation et le
+         geste tourne le rack d'un cran au lieu d'aller où l'on visait. */
+      data-dist={dist}
       style={{
         transform,
         zIndex: 50 - Math.round(dist * 10),
         opacity: dist > 2.6 ? 0 : 1,
-        pointerEvents: dist > 2.6 ? 'none' : 'auto',
+        /* `pointer-events` est passé à la feuille de style : il dépend du
+           pointeur, et un style en ligne battrait la requête média. */
         ['--ink' as string]: game.palette.ink,
         ['--base' as string]: game.palette.shell ?? game.palette.base,
         ['--glow' as string]: game.palette.glow,

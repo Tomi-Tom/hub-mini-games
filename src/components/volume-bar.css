@@ -35,11 +35,20 @@
     box-shadow 0.2s ease;
 }
 
-.volume-bar:hover,
 .volume-bar:focus-within {
   color: var(--ink);
   border-color: rgba(168, 255, 216, 0.7);
   box-shadow: 0 0 18px rgba(93, 255, 176, 0.35);
+}
+
+/* Le survol reste allumé après le tap : on l'enferme, `:focus-within` suffit
+   au doigt comme au clavier. */
+@media (hover: hover) {
+  .volume-bar:hover {
+    color: var(--ink);
+    border-color: rgba(168, 255, 216, 0.7);
+    box-shadow: 0 0 18px rgba(93, 255, 176, 0.35);
+  }
 }
 
 .volume-bar.is-inline {
@@ -250,6 +259,48 @@
      l'essentiel, et le curseur passe à sa largeur minimale. */
   .volume-bar-valeur {
     display: none;
+  }
+}
+
+/*
+ * Au doigt, les deux commandes passent à 44 px, et la pastille grossit avec.
+ *
+ * C'est le précédent de Bataillotom, dont le bouton de son faisait 32 px : une
+ * commande « mineure » qu'on rate une fois sur deux reste une commande qu'on
+ * rate. On ne triche pas avec un pseudo-élément qui étendrait la zone sans
+ * étendre le dessin — la zone déborderait sur la scène, et surtout elle ne se
+ * mesurerait plus : `getBoundingClientRect()` est ce que la liste de
+ * vérification interroge, donc c'est lui qui doit dire la vérité.
+ *
+ * La souris, elle, garde le dessin fin : elle vise au pixel.
+ */
+@media (pointer: coarse) {
+  .volume-bar-coupe {
+    width: 44px;
+    height: 44px;
+  }
+
+  .volume-bar-curseur {
+    height: 44px;
+  }
+
+  /*
+   * Et le curseur se replie sur son bouton.
+   *
+   * Ce n'est pas une place gagnée sur du décor : la pastille entière mordait de
+   * quarante-cinq pixels sur la cartouche du centre, qui est le sujet de
+   * l'écran. Un curseur de 64 px réglé à la pulpe du pouce ne donne de toute
+   * façon pas un volume choisi ; couper et rétablir, si. Le réglage fin reste
+   * au pointeur fin, qui vise au pixel.
+   */
+  .volume-bar-curseur,
+  .volume-bar-valeur {
+    display: none;
+  }
+
+  .volume-bar {
+    padding: 0.2rem;
+    gap: 0;
   }
 }
 
