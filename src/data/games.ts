@@ -271,7 +271,7 @@ export const GAMES: Game[] = [
     repo: 'Tomi-Tom/Rythmotom',
     status: 'live',
     blurb:
-      'L’accompagnement tourne tout seul ; la mélodie, elle, n’existe que si vous la jouez. Une note ratée ne sonne pas — il reste un trou, à l’endroit exact où vous avez manqué, et l’on n’a plus besoin d’un compteur pour savoir qu’on est mauvais. Trois morceaux, cent quarante-sept secondes de musique, et pas un octet d’audio : tout est synthétisé.',
+      'L’accompagnement tourne tout seul ; la mélodie, elle, n’existe que si vous la jouez. Une note ratée ne sonne pas — il reste un trou, à l’endroit exact où vous avez manqué, et l’on n’a plus besoin d’un compteur pour savoir qu’on est mauvais. Quatre morceaux, cent quatre-vingt-treize secondes de musique, et pas un octet d’audio : tout est synthétisé. Trente-sept bandes libres complètent le répertoire.',
     stats: [
       { label: 'VITESSE', value: 88 },
       { label: 'TACTIQUE', value: 34 },
