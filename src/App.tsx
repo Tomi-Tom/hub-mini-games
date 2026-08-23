@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { GAMES, type Game } from './data/games'
 import { appliquerConfig, chargerConfig } from './lib/rack'
 import { SearchPanel } from './components/SearchPanel'
+import { ToMaiMaiLink } from './components/ToMaiMaiLink'
 import { AttractScreen } from './components/AttractScreen'
 import { Background } from './components/Background'
 import { BootSequence } from './components/BootSequence'
@@ -387,14 +388,18 @@ export function App() {
 
           {/* La signature ferme la barre, du côté opposé aux raccourcis : c'est
               un crédit, pas une commande, et il ne doit pas se lire comme une
-              touche de plus. */}
-          <span className="signature">
-            fait par{' '}
-            <a href="https://www.tombp.fr" target="_blank" rel="noopener noreferrer">
-              Tomi-Tom
-              <span className="sr-only"> (nouvel onglet)</span>
-            </a>
-          </span>
+              touche de plus. Le renvoi vers ToMaiMai la rejoint pour la même
+              raison — c'est un lien, pas une touche. */}
+          <div className="hints-fin">
+            <ToMaiMaiLink />
+            <span className="signature">
+              fait par{' '}
+              <a href="https://www.tombp.fr" target="_blank" rel="noopener noreferrer">
+                Tomi-Tom
+                <span className="sr-only"> (nouvel onglet)</span>
+              </a>
+            </span>
+          </div>
         </footer>
       </div>
 

@@ -1939,6 +1939,88 @@ kbd {
  * elle est un crédit, et les mélanger dans la même file ferait lire « Tomi-Tom »
  * comme une touche à presser.
  */
+/*
+ * La fin de barre : le renvoi vers ToMaiMai et la signature, tenus ensemble et
+ * poussés à droite. Ce sont deux liens, et la file de gauche ne contient que
+ * des raccourcis — les mélanger ferait lire un lien comme une touche.
+ */
+.hints-fin {
+  display: flex;
+  align-items: center;
+  gap: 1.2rem;
+  margin-left: auto;
+  min-width: 0;
+}
+
+/*
+ * Le renvoi vers ToMaiMai.
+ *
+ * Il emprunte la couleur de la barre au lieu d'en avoir une : au repos le vert
+ * d'eau des raccourcis, la menthe au survol, comme le bouton du son. Un lien
+ * qui se démarquerait par la couleur volerait l'attention destinée aux
+ * cartouches, et c'est tout ce que cette barre a à ne pas faire.
+ */
+.tomaimai {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.42rem;
+  color: var(--ink-dim);
+  text-decoration: none;
+  white-space: nowrap;
+  transition: color 0.16s ease;
+}
+
+/*
+ * La zone tactile, étendue sans toucher à l'apparence.
+ *
+ * La barre est en petit corps par nature — ce sont des rappels de touches, pas
+ * des boutons — et grossir le lien pour atteindre 44 px le ferait dépasser de
+ * la ligne. On étend donc la surface qui répond au doigt, pas celle qui se
+ * voit : treize pixels à lire, quarante-quatre à toucher.
+ *
+ * Elle déborde d'une quinzaine de pixels en haut et en bas. Au-dessus il n'y a
+ * que le filet de la barre, en dessous le bord de l'écran — vérifié plutôt que
+ * supposé, avec `elementFromPoint` sur les voisins immédiats.
+ */
+.tomaimai::after {
+  content: '';
+  position: absolute;
+  inset-inline: -0.3rem;
+  top: 50%;
+  height: 44px;
+  transform: translateY(-50%);
+}
+
+.tomaimai-marque {
+  width: 1.4em;
+  height: 1.4em;
+  flex: none;
+  /* Le disque tourne d'un cran au survol — un quart de tour, la longueur de
+     l'arc vif. Assez pour répondre au doigt, trop peu pour clignoter. */
+  transition: transform 0.5s var(--ease-rack, ease);
+}
+
+@media (hover: hover) {
+  .tomaimai:hover {
+    color: var(--mint);
+  }
+
+  .tomaimai:hover .tomaimai-marque {
+    transform: rotate(90deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tomaimai-marque {
+    transition: none;
+  }
+
+  .tomaimai:hover .tomaimai-marque {
+    transform: none;
+  }
+}
+
 .signature {
   margin-left: auto;
   white-space: nowrap;
