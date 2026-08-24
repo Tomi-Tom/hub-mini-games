@@ -289,7 +289,7 @@ export const GAMES: Game[] = [
   {
     id: 'TBP-011',
     title: 'TARTOPOM',
-    subtitle: 'Pâtisserie à la chaîne · 10 paliers',
+    subtitle: 'Pâtisserie à la chaîne · 10 services',
     genre: 'ADRESSE / GESTION',
     players: '1 JOUEUR',
     year: '2026',
@@ -297,7 +297,7 @@ export const GAMES: Game[] = [
     repo: 'Tomi-Tom/Tartopom',
     status: 'live',
     blurb:
-      'Un client commande un gâteau, sa carte voyage au-dessus du moule, et vous avez la longueur du tapis pour que les deux se ressemblent. Tout tient à une règle : un réglage appartient à la machine, pas au gâteau. Tant qu’il n’y a qu’un moule sur le tapis, cela ne se remarque pas ; dès qu’il y en a trois qui veulent des choses différentes, chaque molette devient un objet qu’on se dispute avec soi-même. Le four n’a pas de cadran — la bande dorée est peinte sur le tapis.',
+      'Un client commande un gâteau, sa carte voyage au-dessus du moule, et vous avez la longueur du tapis pour que les deux se ressemblent. Tout tient à une règle : un réglage appartient à la machine, pas au gâteau. Tant qu’il n’y a qu’un moule sur le tapis, cela ne se remarque pas ; dès qu’il y en a trois qui veulent des choses différentes, chaque molette devient un objet qu’on se dispute avec soi-même. Dix services, trois étoiles chacun, et le droit de jeter un gâteau qu’on sait raté plutôt que de fâcher quelqu’un. Le four n’a pas de cadran : la bande dorée est peinte sur le tapis.',
     stats: [
       { label: 'VITESSE', value: 76 },
       { label: 'TACTIQUE', value: 69 },
