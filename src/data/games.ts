@@ -44,6 +44,7 @@ export interface Game {
     | 'puzzle'
     | 'runner'
     | 'onde'
+    | 'gateau'
     | 'none'
 }
 
@@ -284,5 +285,30 @@ export const GAMES: Game[] = [
     // vignette sans qu'on lise son titre.
     palette: { ink: '#03060e', base: '#0e6f96', glow: '#6fd3ff', accent: '#ff5d7e', shell: '#062231' },
     art: 'onde',
+  },
+  {
+    id: 'TBP-011',
+    title: 'TARTOPOM',
+    subtitle: 'Pâtisserie à la chaîne · 10 paliers',
+    genre: 'ADRESSE / GESTION',
+    players: '1 JOUEUR',
+    year: '2026',
+    url: 'https://tartopom.tombp.fr',
+    repo: 'Tomi-Tom/Tartopom',
+    status: 'live',
+    blurb:
+      'Un client commande un gâteau, sa carte voyage au-dessus du moule, et vous avez la longueur du tapis pour que les deux se ressemblent. Tout tient à une règle : un réglage appartient à la machine, pas au gâteau. Tant qu’il n’y a qu’un moule sur le tapis, cela ne se remarque pas ; dès qu’il y en a trois qui veulent des choses différentes, chaque molette devient un objet qu’on se dispute avec soi-même. Le four n’a pas de cadran — la bande dorée est peinte sur le tapis.',
+    stats: [
+      { label: 'VITESSE', value: 76 },
+      { label: 'TACTIQUE', value: 69 },
+      { label: 'CHAOS', value: 58 },
+      { label: 'AMITIÉ', value: 34 },
+    ],
+    // Crème et rose fraise : les dix autres coques sont sombres — bordeaux,
+    // cuivre, bois, marine, prune, cyan — et aucune n'est claire. Une boîte de
+    // pâtissier posée au milieu du rack se reconnaît donc de loin sans qu'on
+    // ait à lire son titre, et la menthe en accent n'existe nulle part ailleurs.
+    palette: { ink: '#4a2130', base: '#ef8fb4', glow: '#ffe3ee', accent: '#6ed6b0', shell: '#f2ddc0' },
+    art: 'gateau',
   },
 ]

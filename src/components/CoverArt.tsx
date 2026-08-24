@@ -656,6 +656,67 @@ export function CoverArt({ game }: { game: Game }) {
         </g>
       )}
 
+      {art === 'gateau' && (
+        <g>
+          {/* Un gâteau à trois étages sur un tapis, et un moule vide qui arrive
+              derrière : le jeu tient dans cette image, et elle se lit avant le
+              titre.
+
+              Deux contraintes ont dicté la composition. La première : le
+              dégradé qui assombrit le bas de l'étiquette à partir de 120
+              mangeait la pile entière — tout est donc remonté, et le tapis sert
+              de sol à hauteur d'horizon. La seconde : à trente pixels de haut,
+              trois étages de la même couleur ne font qu'un seul bloc, d'où
+              l'alternance sombre-clair-sombre, qui les sépare même en vignette. */}
+
+          {/* Le tapis, posé sur la ligne d'horizon du fond. */}
+          <rect x="0" y="150" width="214" height="13" rx="6.5" fill={p.ink} opacity="0.6" />
+          <rect x="0" y="150" width="214" height="7" rx="3.5" fill="#ffffff" opacity="0.3" />
+          {Array.from({ length: 12 }, (_, i) => (
+            <rect key={`cran${i}`} x={i * 19 + 4} y={157} width="7" height="6" fill={p.ink} opacity="0.5" />
+          ))}
+
+          {/* Le moule vide qui arrive : il dit qu'il y en a d'autres derrière. */}
+          <ellipse cx="24" cy="146" rx="21" ry="7.5" fill={p.ink} opacity="0.55" />
+          <ellipse cx="24" cy="142" rx="21" ry="7.5" fill="#ffffff" opacity="0.42" />
+          <ellipse cx="24" cy="142" rx="13" ry="4.5" fill={p.ink} opacity="0.4" />
+
+          {/* La pile, du bas vers le haut. Sombre, clair, sombre. */}
+          {[
+            { bas: 148, rx: 45, couleur: p.ink, opacite: 0.55 },
+            { bas: 128, rx: 40, couleur: '#ffffff', opacite: 0.82 },
+            { bas: 108, rx: 35, couleur: p.ink, opacite: 0.55 },
+          ].map((etage, i) => (
+            <g key={`etage${i}`}>
+              <ellipse cx="107" cy={etage.bas} rx={etage.rx} ry={etage.rx * 0.28} fill={etage.couleur} opacity={etage.opacite} />
+              <rect
+                x={107 - etage.rx} y={etage.bas - 20} width={etage.rx * 2} height="20"
+                fill={etage.couleur} opacity={etage.opacite}
+              />
+              <ellipse
+                cx="107" cy={etage.bas - 20} rx={etage.rx} ry={etage.rx * 0.28}
+                fill={etage.couleur} opacity={Math.min(0.92, etage.opacite + 0.18)}
+              />
+            </g>
+          ))}
+
+          {/* Le glaçage, en accent, avec ses gouttes : la seule couleur franche
+              de l'étiquette, et celle qu'on voit en premier. */}
+          <path
+            d="M72 88 h70 v9 q-7 13 -14 0 q-7 15 -14 0 q-7 14 -14 0 q-7 15 -14 0 q-7 -4 -7 -11 z"
+            fill={p.accent}
+            opacity="0.95"
+          />
+          <ellipse cx="107" cy="88" rx="35" ry="9.8" fill={p.accent} />
+          <ellipse cx="97" cy="84" rx="13" ry="3.8" fill="#ffffff" opacity="0.6" />
+
+          {/* La cerise et sa queue. Deux formes, et le gâteau devient un gâteau. */}
+          <path d="M107 74 q9 -14 18 -16" stroke="#ffffff" strokeWidth="3" fill="none" strokeLinecap="round" opacity="0.85" />
+          <circle cx="107" cy="78" r="10" fill="#ffffff" opacity="0.95" />
+          <circle cx="103.5" cy="74.5" r="3.2" fill={p.accent} opacity="0.55" />
+        </g>
+      )}
+
       <rect y="120" width="214" height="96" fill={`url(#fade-${uid})`} />
     </svg>
   )
