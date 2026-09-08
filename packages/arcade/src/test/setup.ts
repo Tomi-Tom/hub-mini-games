@@ -1,0 +1,99 @@
+/**
+ * La mise en scène commune aux tests de rendu de la collection.
+ *
+ * Trois doublures, une seule raison pour les trois : jsdom n'implémente ni
+ * `matchMedia`, ni `AudioContext`, ni le nettoyage entre deux fichiers. Sans
+ * elles, un composant qui respecte le mouvement réduit ou qui joue un bruitage
+ * fait tomber le test sur une erreur qui n'a rien à voir avec ce qu'on teste —
+ * et l'on passe une heure à chercher un défaut qui n'existe pas.
+ */
+
+import '@testing-library/jest-dom/vitest'
+import { cleanup } from '@testing-library/react'
+import { afterEach, beforeEach, vi } from 'vitest'
+
+if (!window.matchMedia) {
+  window.matchMedia = (query: string): MediaQueryList =>
+    ({
+      matches: false,
+      media: query,
+      onchange: null,
+      addEventListener: () => {},
+      removeEventListener: () => {},
+      addListener: () => {},
+      removeListener: () => {},
+      dispatchEvent: () => false,
+    }) as MediaQueryList
+}
+
+/**
+ * Une doublure d'`AudioContext` qui **compte au lieu de sonner**.
+ *
+ * `noeudsCrees` est public parce que c'est la seule chose qu'un test de son
+ * peut honnêtement affirmer : qu'un son a été *demandé*. Ce qu'il donne à
+ * entendre se règle à l'oreille, pas dans un `expect`.
+ */
+export class ContexteAudioFactice {
+  static noeudsCrees = 0
+  state: AudioContextState = 'running'
+  currentTime = 0
+  destination = {} as AudioDestinationNode
+
+  private noeud() {
+    ContexteAudioFactice.noeudsCrees += 1
+    const param = {
+      value: 0,
+      setValueAtTime: () => param,
+      linearRampToValueAtTime: () => param,
+      exponentialRampToValueAtTime: () => param,
+      setTargetAtTime: () => param,
+      cancelScheduledValues: () => param,
+    }
+    return {
+      connect: (suite: unknown) => suite,
+      disconnect: () => {},
+      start: () => {},
+      stop: () => {},
+      gain: param,
+      frequency: param,
+      Q: param,
+      type: 'square',
+    }
+  }
+
+  createOscillator() {
+    return this.noeud() as unknown as OscillatorNode
+  }
+  createGain() {
+    return this.noeud() as unknown as GainNode
+  }
+  createBiquadFilter() {
+    return this.noeud() as unknown as BiquadFilterNode
+  }
+  createBufferSource() {
+    return this.noeud() as unknown as AudioBufferSourceNode
+  }
+  resume() {
+    this.state = 'running'
+    return Promise.resolve()
+  }
+  suspend() {
+    this.state = 'suspended'
+    return Promise.resolve()
+  }
+  close() {
+    this.state = 'closed'
+    return Promise.resolve()
+  }
+}
+
+vi.stubGlobal('AudioContext', ContexteAudioFactice)
+
+beforeEach(() => {
+  ContexteAudioFactice.noeudsCrees = 0
+  // Un réglage de son laissé par le fichier précédent rendrait le suivant
+  // muet, et l'échec parlerait d'autre chose que du défaut réel.
+  window.localStorage.clear()
+})
+
+afterEach(cleanup)
