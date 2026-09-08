@@ -10,4 +10,5 @@
  * quatre variables déclarées dans `arcade.css`, que le jeu redéfinit.
  */
 
-export {}
+export { FICHES, GAMES, fiche } from './fiches'
+export type { Fiche, Game, Statut, GameStatus } from './fiches'

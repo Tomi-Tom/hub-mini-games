@@ -10,7 +10,7 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run"
+    "test": "vitest run && npm run test -w @tombp/arcade"
   },
   "dependencies": {
     "@fontsource/barlow-condensed": "^5.1.1",
