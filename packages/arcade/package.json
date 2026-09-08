@@ -1,0 +1,41 @@
+{
+  "name": "@tombp/arcade",
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Le cadre commun de la collection : lien retour, son, dos de boîte, écran de fin, rideau.",
+  "license": "MIT",
+  "author": "Tom Bariteau-Peter",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Tomi-Tom/hub-mini-games.git",
+    "directory": "packages/arcade"
+  },
+  "sideEffects": ["*.css"],
+  "exports": {
+    ".": { "types": "./dist/index.d.ts", "default": "./dist/index.js" },
+    "./arcade.css": "./dist/arcade.css",
+    "./test": { "types": "./dist/test/config.d.ts", "default": "./dist/test/config.js" },
+    "./test/setup": "./dist/test/setup.js"
+  },
+  "files": ["dist"],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json && cp src/arcade.css dist/arcade.css",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "prepare": "npm run build"
+  },
+  "peerDependencies": { "react": ">=18", "react-dom": ">=18" },
+  "devDependencies": {
+    "@testing-library/jest-dom": "^6.6.3",
+    "@testing-library/react": "^16.1.0",
+    "@testing-library/user-event": "^14.5.2",
+    "@types/react": "^19.0.8",
+    "@types/react-dom": "^19.0.3",
+    "jsdom": "^26.0.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "typescript": "^5.7.3",
+    "vitest": "^3.0.5"
+  },
+  "engines": { "node": ">=20" }
+}

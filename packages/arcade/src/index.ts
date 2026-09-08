@@ -1,0 +1,13 @@
+/**
+ * `@tombp/arcade` — le cadre commun de la collection.
+ *
+ * Le contrat tient en une phrase : **le cadre est commun, l'intérieur est
+ * libre.** Même gabarit d'accueil, même retour, même son, même transition,
+ * même fin, même signature — et chaque jeu garde sa matière, sa palette et son
+ * vocabulaire.
+ *
+ * Aucun composant d'ici n'écrit une couleur en dur : tous passent par les
+ * quatre variables déclarées dans `arcade.css`, que le jeu redéfinit.
+ */
+
+export {}

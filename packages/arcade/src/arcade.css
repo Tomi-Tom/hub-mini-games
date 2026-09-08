@@ -1,0 +1,41 @@
+/* ======================================================================
+   @tombp/arcade — le cadre commun
+   ----------------------------------------------------------------------
+   Aucune couleur en dur. Tout passe par quatre variables que le jeu
+   redéfinit avec ses propres teintes : on reconnaît le meuble, pas la
+   couleur.
+
+       :root {
+         --arcade-encre:  var(--ink-mid);
+         --arcade-fond:   var(--paper-mine);
+         --arcade-trait:  var(--rule-firm);
+         --arcade-accent: var(--crayon);
+       }
+
+   Les valeurs ci-dessous ne sont que des replis, pour qu'un jeu qui n'a rien
+   déclaré affiche quand même quelque chose de lisible. Elles sont posées en
+   `:where()` pour ne peser aucune spécificité.
+   ====================================================================== */
+
+:where(:root) {
+  --arcade-encre: #e8eef2;
+  --arcade-fond: rgb(255 255 255 / 0.06);
+  --arcade-trait: rgb(255 255 255 / 0.22);
+  --arcade-accent: #5dffb0;
+}
+
+/* Ce que les onze jeux ne doivent jamais réécrire : le texte que seul un
+   lecteur d'écran lit. Il vit ici parce que chaque composant du cadre en a
+   besoin et qu'aucun ne peut supposer que le jeu l'a déjà. */
+.arcade-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
