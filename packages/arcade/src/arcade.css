@@ -213,3 +213,129 @@
 
 @keyframes arcade-fondu-sortie { from { opacity: 1; } to { opacity: 0; } }
 @keyframes arcade-fondu-entree { from { opacity: 0; } to { opacity: 1; } }
+
+/* -- Le dos de la boîte -------------------------------------------------
+   Une colonne : la barre, le corps, la signature. `100dvh` avec `100%` en
+   repli, parce que la barre d'adresse mobile change la hauteur de la fenêtre
+   (`docs/mobile.md`, « la hauteur qui change »). Les quatre bords sont
+   écartés par la zone sûre : rien sous l'encoche, rien sous la barre du bas. */
+
+.arcade-dos {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  box-sizing: border-box;
+  min-height: 100%;
+  min-height: 100dvh;
+  padding: max(0.9rem, env(safe-area-inset-top)) max(1rem, env(safe-area-inset-right))
+    max(0.9rem, env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left));
+  color: var(--arcade-encre);
+}
+
+/* Le lien à gauche, le son à droite, et rien entre les deux. */
+.arcade-dos-barre {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.arcade-dos-corps {
+  width: 100%;
+  max-width: 62ch;
+  margin: 0 auto;
+  padding: clamp(1.5rem, 6vh, 3.5rem) 0;
+  align-self: center;
+}
+
+.arcade-dos-meta {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 0 0 0.75rem;
+  font-size: 0.72rem;
+  letter-spacing: 0.2em;
+  opacity: 0.8;
+}
+
+.arcade-dos-statut {
+  padding: 0.15em 0.6em;
+  border: 1px solid var(--arcade-trait);
+  border-radius: 999px;
+}
+
+.arcade-dos-statut--live {
+  color: var(--arcade-accent);
+  border-color: var(--arcade-accent);
+}
+
+.arcade-dos-titre {
+  margin: 0;
+  font-size: clamp(1.9rem, 7vw, 3.4rem);
+  line-height: 1.02;
+  letter-spacing: 0.02em;
+  overflow-wrap: anywhere;
+}
+
+.arcade-dos-sous {
+  margin: 0.4rem 0 0;
+  font-size: clamp(0.85rem, 2.2vw, 1rem);
+  letter-spacing: 0.08em;
+  opacity: 0.8;
+}
+
+/* Le pitch : jamais masqué, à aucune largeur. C'est le P0 du hub qu'on ne
+   reproduit pas ici. */
+.arcade-dos-pitch {
+  max-width: 62ch;
+  margin: 1.25rem 0 0;
+  font-size: clamp(1rem, 2.6vw, 1.2rem);
+  line-height: 1.5;
+}
+
+.arcade-dos-specs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.75rem;
+  margin: 1.5rem 0 0;
+  padding: 0.9rem 0 0;
+  border-top: 1px solid var(--arcade-trait);
+}
+
+.arcade-dos-specs dt {
+  font-size: 0.62rem;
+  letter-spacing: 0.2em;
+  opacity: 0.6;
+}
+
+.arcade-dos-specs dd {
+  margin: 0.15rem 0 0;
+  font-size: 0.82rem;
+  letter-spacing: 0.06em;
+}
+
+.arcade-dos-commandes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 2rem;
+}
+
+.arcade-dos-pied {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  font-size: 0.68rem;
+  letter-spacing: 0.14em;
+  opacity: 0.6;
+}
+
+.arcade-dos-pied a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.arcade-dos-pied a:focus-visible {
+  outline: 2px solid var(--arcade-accent);
+  outline-offset: 3px;
+}

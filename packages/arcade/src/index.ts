@@ -27,3 +27,6 @@ export type { BoutonSonProps } from './BoutonSon'
 
 export { Rideau, DUREE_RIDEAU } from './Rideau'
 export type { RideauProps } from './Rideau'
+
+export { DosDeBoite } from './DosDeBoite'
+export type { DosDeBoiteProps } from './DosDeBoite'
