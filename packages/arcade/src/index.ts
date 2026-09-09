@@ -21,3 +21,6 @@ export type { Verdict } from './bruitages'
 
 export { LienArcade } from './LienArcade'
 export type { LienArcadeProps } from './LienArcade'
+
+export { BoutonSon } from './BoutonSon'
+export type { BoutonSonProps } from './BoutonSon'
