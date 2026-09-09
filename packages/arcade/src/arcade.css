@@ -168,3 +168,48 @@
 @media (prefers-reduced-motion: reduce) {
   .arcade-son-eq i { animation: none; }
 }
+
+/* -- Le rideau ----------------------------------------------------------
+   Deux moitiés d'un même mouvement : le hub écrase le tube en un point, le
+   jeu le rouvre à l'inverse. 320 ms, même courbe des deux côtés. */
+
+.arcade-rideau {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: #000;
+  pointer-events: none;
+  transform-origin: center;
+}
+
+.arcade-rideau--ouverture {
+  animation: arcade-rouvrir 320ms cubic-bezier(0.19, 0.92, 0.24, 1) both;
+}
+
+.arcade-rideau--fermeture {
+  animation: arcade-ecraser 320ms cubic-bezier(0.19, 0.92, 0.24, 1) both;
+}
+
+/* Le point s'étire en ligne, la ligne s'ouvre en plein écran — et c'est le
+   rideau noir qui se retire, pas le jeu qui apparaît. */
+@keyframes arcade-rouvrir {
+  0% { clip-path: inset(50% 50%); }
+  45% { clip-path: inset(50% 0%); }
+  100% { clip-path: inset(0% 0%); opacity: 0; }
+}
+
+@keyframes arcade-ecraser {
+  0% { clip-path: inset(100% 0%); }
+  55% { clip-path: inset(0% 0%); }
+  100% { clip-path: inset(0% 0%); }
+}
+
+/* Sous mouvement réduit, le rideau devient un fondu : le geste reste lisible,
+   l'écrasement disparaît. */
+@media (prefers-reduced-motion: reduce) {
+  .arcade-rideau--ouverture { animation: arcade-fondu-sortie 200ms linear both; }
+  .arcade-rideau--fermeture { animation: arcade-fondu-entree 200ms linear both; }
+}
+
+@keyframes arcade-fondu-sortie { from { opacity: 1; } to { opacity: 0; } }
+@keyframes arcade-fondu-entree { from { opacity: 0; } to { opacity: 1; } }
