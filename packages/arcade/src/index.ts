@@ -18,3 +18,6 @@ export type { ReglageSon } from './volume'
 
 export { bruitages, deverrouiller, contexte, bus } from './bruitages'
 export type { Verdict } from './bruitages'
+
+export { LienArcade } from './LienArcade'
+export type { LienArcadeProps } from './LienArcade'
