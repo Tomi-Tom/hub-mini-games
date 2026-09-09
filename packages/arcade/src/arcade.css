@@ -339,3 +339,120 @@
   outline: 2px solid var(--arcade-accent);
   outline-offset: 3px;
 }
+
+/* -- L'écran de fin -----------------------------------------------------
+   Le verdict en un mot, le chiffre en gros. Le rapport de MastomMind
+   reprochait « un verdict de 9 px et 5 px sans chiffre » : c'est ce qu'on
+   corrige ici, une fois pour tous. */
+
+.arcade-fin {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  min-height: 100%;
+  min-height: 100dvh;
+  padding: max(1.25rem, env(safe-area-inset-top)) max(1rem, env(safe-area-inset-right))
+    max(1.25rem, env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left));
+  color: var(--arcade-encre);
+  text-align: center;
+}
+
+.arcade-fin-verdict {
+  margin: 0;
+  font-size: clamp(2rem, 9vw, 4rem);
+  line-height: 1;
+  letter-spacing: 0.06em;
+  overflow-wrap: anywhere;
+}
+
+.arcade-fin-chiffre {
+  margin: 0.35rem 0 0;
+  font-size: clamp(3rem, 14vw, 6rem);
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  color: var(--arcade-accent);
+}
+
+.arcade-fin-lignes {
+  margin: 1.25rem 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: clamp(0.9rem, 2.4vw, 1.05rem);
+  line-height: 1.6;
+  opacity: 0.85;
+}
+
+/* Le milieu appartient au jeu : classement, podium, frise. Le gabarit ne lui
+   donne qu'une largeur et un souffle. */
+.arcade-fin-libre {
+  width: 100%;
+  max-width: 62ch;
+  margin: 1.5rem 0 0;
+}
+
+/* À 320 px les actions passent à la ligne au lieu de se couper. */
+.arcade-fin-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.6rem;
+  margin-top: 2rem;
+}
+
+.arcade-fin-action,
+.arcade-fin-actions .arcade-lien {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 0 1.2rem;
+  border: 1px solid var(--arcade-trait);
+  border-radius: 999px;
+  background: var(--arcade-fond);
+  color: var(--arcade-encre);
+  font: inherit;
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.arcade-fin-action.est-premiere {
+  background: var(--arcade-accent);
+  border-color: var(--arcade-accent);
+  color: var(--arcade-fond-sur-accent, #000);
+}
+
+@media (hover: hover) {
+  .arcade-fin-action:hover {
+    border-color: var(--arcade-accent);
+    color: var(--arcade-accent);
+  }
+  .arcade-fin-action.est-premiere:hover {
+    color: var(--arcade-fond-sur-accent, #000);
+    filter: brightness(1.08);
+  }
+}
+
+.arcade-fin-action:focus-visible {
+  outline: 2px solid var(--arcade-accent);
+  outline-offset: 3px;
+}
+
+.arcade-fin-pied {
+  display: flex;
+  gap: 1rem;
+  margin-top: 2.5rem;
+  font-size: 0.68rem;
+  letter-spacing: 0.14em;
+  opacity: 0.6;
+}
+
+.arcade-fin-pied a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
