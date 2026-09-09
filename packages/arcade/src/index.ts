@@ -24,3 +24,6 @@ export type { LienArcadeProps } from './LienArcade'
 
 export { BoutonSon } from './BoutonSon'
 export type { BoutonSonProps } from './BoutonSon'
+
+export { Rideau, DUREE_RIDEAU } from './Rideau'
+export type { RideauProps } from './Rideau'
