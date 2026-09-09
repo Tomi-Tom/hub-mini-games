@@ -95,3 +95,76 @@
 .arcade-lien-mot {
   white-space: nowrap;
 }
+
+/* -- Le bouton de son ---------------------------------------------------- */
+
+.arcade-son {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.arcade-son-bouton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid var(--arcade-trait);
+  border-radius: 999px;
+  background: var(--arcade-fond);
+  color: var(--arcade-encre);
+  cursor: pointer;
+}
+
+.arcade-son-bouton:focus-visible {
+  outline: 2px solid var(--arcade-accent);
+  outline-offset: 3px;
+}
+
+.arcade-son-eq {
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 14px;
+}
+
+.arcade-son-eq i {
+  width: 3px;
+  background: currentColor;
+  animation: arcade-eq 0.9s ease-in-out infinite alternate;
+}
+
+.arcade-son-eq i:nth-child(1) { height: 40%; animation-delay: 0s; }
+.arcade-son-eq i:nth-child(2) { height: 90%; animation-delay: 0.12s; }
+.arcade-son-eq i:nth-child(3) { height: 60%; animation-delay: 0.24s; }
+.arcade-son-eq i:nth-child(4) { height: 100%; animation-delay: 0.36s; }
+
+@keyframes arcade-eq {
+  from { transform: scaleY(0.45); }
+  to { transform: scaleY(1); }
+}
+
+/* Coupé : les barres s'immobilisent à mi-hauteur. C'est ce qui distingue
+   « coupé » de « rien ne joue en ce moment ». */
+.arcade-son.est-coupe .arcade-son-eq i {
+  animation: none;
+  height: 30%;
+  opacity: 0.45;
+}
+
+/* Le curseur, quand on le demande : un trait dont le remplissage suit
+   `--remplissage`, posé par le composant. */
+.arcade-son-curseur {
+  width: 6.5rem;
+  height: 44px;
+  margin: 0;
+  background: transparent;
+  accent-color: var(--arcade-accent);
+  cursor: pointer;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .arcade-son-eq i { animation: none; }
+}
