@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { useVolume } from '@tombp/arcade'
 import { VOLUME_DEFAUT, deverrouiller, reglerVolume, volume } from '../audio/moteur'
 import { arreter, demarrer, musiqueEnMarche, precharger } from '../audio/piste'
 import './volume-bar.css'
@@ -41,7 +42,7 @@ export interface VolumeBarProps {
 }
 
 export function VolumeBar({ inline = false, masquee = false }: VolumeBarProps) {
-  const [vol, setVol] = useState(() => volume())
+  const { volume: vol, regler } = useVolume()
   const [actif, setActif] = useState(false)
   const dernierNonNul = useRef(vol > 0 ? vol : VOLUME_REPRISE)
 
@@ -51,8 +52,8 @@ export function VolumeBar({ inline = false, masquee = false }: VolumeBarProps) {
    * séquenceur muet coûte du processeur pour rien, et sur portable ça se voit.
    */
   const appliquer = useCallback((v: number) => {
-    setVol(v)
     reglerVolume(v)
+    regler(v)
     if (v > 0) {
       dernierNonNul.current = v
       deverrouiller()
@@ -63,6 +64,25 @@ export function VolumeBar({ inline = false, masquee = false }: VolumeBarProps) {
       setActif(false)
     }
   }, [])
+
+  /**
+   * Le réglage peut changer ailleurs — la touche « M », le bouton de la barre
+   * du bas — et la musique doit suivre. Quand c'est `appliquer` qui a réglé,
+   * le moteur est déjà au bon volume et il n'y a rien à faire.
+   */
+  useEffect(() => {
+    if (volume() === vol) return
+    reglerVolume(vol)
+    if (vol > 0) {
+      dernierNonNul.current = vol
+      deverrouiller()
+      demarrer()
+      setActif(true)
+    } else {
+      arreter()
+      setActif(false)
+    }
+  }, [vol])
 
   /**
    * L'amorce. Les navigateurs refusent tout son avant un geste : on attend donc

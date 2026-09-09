@@ -8,10 +8,9 @@ import { Background } from './components/Background'
 import { BootSequence } from './components/BootSequence'
 import { Cartridge } from './components/Cartridge'
 import { InfoPanel } from './components/InfoPanel'
+import { useVolume } from '@tombp/arcade'
 import { VolumeBar } from './components/VolumeBar'
 import {
-  isMuted,
-  setMuted,
   sfxBoot,
   sfxCartridge,
   sfxConfirm,
@@ -33,9 +32,9 @@ type Phase = 'attract' | 'boot' | 'hub'
 export function App() {
   const [phase, setPhase] = useState<Phase>('attract')
   const [index, setIndex] = useState(0)
-  // Semé depuis la préférence retenue, sinon le bouton afficherait « SON ON »
-  // pendant que la fonderie, elle, se sait coupée.
-  const [muted, setMutedState] = useState(isMuted)
+  // Le réglage de son du paquet : une seule clé, partagée avec la barre du
+  // haut et avec les onze jeux. Couper ici coupe partout.
+  const { coupe: muted, basculer: basculerSon } = useVolume()
   const [launching, setLaunching] = useState(false)
   const [clock, setClock] = useState('--:--')
   const [searching, setSearching] = useState(false)
@@ -163,10 +162,7 @@ export function App() {
           launch()
           break
         case 'm':
-          setMutedState((m) => {
-            setMuted(!m)
-            return !m
-          })
+          basculerSon()
           break
       }
     }
@@ -377,13 +373,11 @@ export function App() {
             type="button"
             className="hint hint-btn"
             onClick={() => {
-              const next = !muted
-              setMuted(next)
-              setMutedState(next)
-              if (!next) sfxMove()
+              basculerSon()
+              if (muted) sfxMove()
             }}
           >
-            <kbd>M</kbd> son {isMuted() ? 'OFF' : 'ON'}
+            <kbd>M</kbd> son {muted ? 'OFF' : 'ON'}
           </button>
 
           {/* La signature ferme la barre, du côté opposé aux raccourcis : c'est
