@@ -23,36 +23,14 @@ let gainMaitre: GainNode | null = null
 let gainVeille: GainNode | null = null
 let analyseurNoeud: AnalyserNode | null = null
 
-/** Volume de départ, **bas** : on vient jouer, pas écouter. */
-export const VOLUME_DEFAUT = 0.35
+import { VOLUME_DEFAUT, ecrireVolume, lireVolume } from '@tombp/arcade'
 
-const CLE_STOCKAGE = 'tombp.arcade.volume'
+/* Le réglage a déménagé dans le paquet : le hub et les onze jeux se partagent
+   désormais `tombp.volume`, et couper le son ici le coupe là-bas. La courbe en
+   puissance, elle, reste au hub — c'est un choix de musique, pas de réglage. */
+export { VOLUME_DEFAUT }
 
-let volumeCourant = lireVolumeStocke()
-
-/**
- * Le stockage peut lever (Safari en navigation privée, iframe cloisonnée). Une
- * musique qui refuse de démarrer parce que `localStorage` a toussé serait un
- * très mauvais échange.
- */
-function lireVolumeStocke(): number {
-  try {
-    const brut = globalThis.localStorage?.getItem(CLE_STOCKAGE)
-    if (brut === null || brut === undefined) return VOLUME_DEFAUT
-    const v = Number.parseFloat(brut)
-    return Number.isFinite(v) ? Math.min(1, Math.max(0, v)) : VOLUME_DEFAUT
-  } catch {
-    return VOLUME_DEFAUT
-  }
-}
-
-function ecrireVolumeStocke(v: number): void {
-  try {
-    globalThis.localStorage?.setItem(CLE_STOCKAGE, v.toFixed(3))
-  } catch {
-    /* tant pis : le réglage vaudra pour la session */
-  }
-}
+let volumeCourant = lireVolume()
 
 /**
  * La courbe du curseur. L'oreille entend le volume en puissance, pas en
@@ -147,7 +125,7 @@ export function estCoupe(): boolean {
  */
 export function reglerVolume(v: number): void {
   volumeCourant = borner(v)
-  ecrireVolumeStocke(volumeCourant)
+  ecrireVolume(volumeCourant)
   if (ctx && gainMaitre) {
     gainMaitre.gain.setTargetAtTime(gainDepuisVolume(volumeCourant), ctx.currentTime, 0.03)
   }

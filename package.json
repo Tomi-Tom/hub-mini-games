@@ -3,16 +3,21 @@
   "private": true,
   "version": "0.1.0",
   "type": "module",
-  "workspaces": ["packages/*"],
-  "description": "Hub de mini-jeux \u2014 disc select r\u00e9tro PS1 / frutiger aero",
+  "workspaces": [
+    "packages/*"
+  ],
+  "description": "Hub de mini-jeux — disc select rétro PS1 / frutiger aero",
   "scripts": {
     "dev": "vite",
-    "build": "tsc --noEmit && vite build",
+    "build:arcade": "npm run build -w @tombp/arcade",
+    "build": "npm run build:arcade && tsc --noEmit && vite build",
     "preview": "vite preview",
-    "typecheck": "tsc --noEmit",
-    "test": "vitest run && npm run test -w @tombp/arcade"
+    "typecheck": "npm run build:arcade && tsc --noEmit",
+    "test": "npm run build:arcade && vitest run && npm run test -w @tombp/arcade",
+    "check": "npm run build && npm test"
   },
   "dependencies": {
+    "@tombp/arcade": "file:packages/arcade",
     "@fontsource/barlow-condensed": "^5.1.1",
     "@fontsource/michroma": "^5.1.1",
     "@fontsource/press-start-2p": "^5.3.0",
@@ -30,5 +35,8 @@
   },
   "engines": {
     "node": ">=20"
+  },
+  "allowScripts": {
+    "esbuild@0.25.12": true
   }
 }

@@ -9,6 +9,7 @@ import '@fontsource/share-tech-mono/400.css'
 // ni Ê et le navigateur va piocher les accents dans une autre fonte.
 import '@fontsource/press-start-2p/latin-400.css'
 import '@fontsource/press-start-2p/latin-ext-400.css'
+import '@tombp/arcade/arcade.css'
 import './styles.css'
 import { App } from './App'
 
