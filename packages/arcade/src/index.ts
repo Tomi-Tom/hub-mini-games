@@ -30,3 +30,6 @@ export type { RideauProps } from './Rideau'
 
 export { DosDeBoite } from './DosDeBoite'
 export type { DosDeBoiteProps } from './DosDeBoite'
+
+export { EcranFin } from './EcranFin'
+export type { EcranFinProps, ActionFin } from './EcranFin'
