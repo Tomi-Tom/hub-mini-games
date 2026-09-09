@@ -15,3 +15,6 @@ export type { Fiche, Game, Statut, GameStatus } from './fiches'
 
 export { CLE_VOLUME, VOLUME_DEFAUT, lireVolume, ecrireVolume, useVolume } from './volume'
 export type { ReglageSon } from './volume'
+
+export { bruitages, deverrouiller, contexte, bus } from './bruitages'
+export type { Verdict } from './bruitages'
