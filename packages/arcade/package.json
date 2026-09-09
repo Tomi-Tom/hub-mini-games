@@ -10,6 +10,16 @@
     "url": "git+https://github.com/Tomi-Tom/hub-mini-games.git",
     "directory": "packages/arcade"
   },
+  "homepage": "https://github.com/Tomi-Tom/hub-mini-games/tree/main/packages/arcade#readme",
+  "keywords": [
+    "react",
+    "arcade",
+    "tombp",
+    "mini-jeux"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
   "sideEffects": [
     "*.css"
   ],
@@ -36,7 +46,11 @@
   },
   "peerDependencies": {
     "react": ">=18",
-    "react-dom": ">=18"
+    "react-dom": ">=18",
+    "vitest": ">=2",
+    "jsdom": ">=24",
+    "@testing-library/react": ">=14",
+    "@testing-library/jest-dom": ">=6"
   },
   "devDependencies": {
     "@testing-library/jest-dom": "^6.6.3",
@@ -53,5 +67,19 @@
   },
   "engines": {
     "node": ">=20"
+  },
+  "peerDependenciesMeta": {
+    "vitest": {
+      "optional": true
+    },
+    "jsdom": {
+      "optional": true
+    },
+    "@testing-library/react": {
+      "optional": true
+    },
+    "@testing-library/jest-dom": {
+      "optional": true
+    }
   }
 }
