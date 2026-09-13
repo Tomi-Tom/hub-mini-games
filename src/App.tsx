@@ -402,25 +402,29 @@ export function App() {
             </span>
           </button>
 
-          <div className="pager">
-            {rack.map((g, i) => (
-              <button
-                key={g.id}
-                type="button"
-                className={`pip ${i === index ? 'on' : ''}`}
-                onClick={() => {
-                  if (launching) return
-                  setIndex(i)
-                  sfxMove()
-                }}
-                aria-label={`Aller à la cartouche ${i + 1}, ${g.title}`}
-              />
-            ))}
-            <span className="pager-count">
-              {String(index + 1).padStart(2, '0')} / {String(N).padStart(2, '0')}
-            </span>
-          </div>
         </main>
+
+        {/* La pagination vit entre la scène et la plaque, pas sur la
+            marchandise : elle était posée pile sur le bandeau « TOMBP · TBP-00x »
+            de la coque, le seul endroit où la cartouche porte son numéro. */}
+        <div className="pager">
+          {rack.map((g, i) => (
+            <button
+              key={g.id}
+              type="button"
+              className={`pip ${i === index ? 'on' : ''}`}
+              onClick={() => {
+                if (launching) return
+                setIndex(i)
+                sfxMove()
+              }}
+              aria-label={`Aller à la cartouche ${i + 1}, ${g.title}`}
+            />
+          ))}
+          <span className="pager-count">
+            {String(index + 1).padStart(2, '0')} / {String(N).padStart(2, '0')}
+          </span>
+        </div>
 
         <InfoPanel game={game} onLaunch={launch} />
 
