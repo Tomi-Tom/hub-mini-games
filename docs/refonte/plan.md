@@ -3138,7 +3138,7 @@ aussi ce sur quoi `<LienArcade>` compte.
 - Créer : `hub/src/lib/hash.ts` + `hash.test.ts`
 - Modifier : `hub/src/App.tsx:33-70`
 
-- [ ] **Étape 1 : écrire le test qui échoue**
+- [x] **Étape 1 : écrire le test qui échoue**
   `hub/src/lib/hash.test.ts` :
   ```ts
   import { describe, expect, it } from 'vitest'
@@ -3171,9 +3171,9 @@ aussi ce sur quoi `<LienArcade>` compte.
   })
   ```
 
-- [ ] **Étape 2 : lancer, vérifier l'échec.** `npm test -- hash`.
+- [x] **Étape 2 : lancer, vérifier l'échec.** `npm test -- hash`.
 
-- [ ] **Étape 3 : l'implémentation**
+- [x] **Étape 3 : l'implémentation**
   `hub/src/lib/hash.ts` :
   ```ts
   import type { Game } from '../data/games'
@@ -3215,7 +3215,7 @@ aussi ce sur quoi `<LienArcade>` compte.
   }
   ```
 
-- [ ] **Étape 4 : brancher `App.tsx`**
+- [x] **Étape 4 : brancher `App.tsx`**
   Dans `hub/src/App.tsx`, remplacer les lignes 34 et 38 (`useState<Phase>` et
   `useState(0)`) par :
   ```tsx
@@ -3278,7 +3278,7 @@ aussi ce sur quoi `<LienArcade>` compte.
     }, [phase])
   ```
 
-- [ ] **Étape 5 : la moitié qui manquait de la transition**
+- [x] **Étape 5 : la moitié qui manquait de la transition**
   Toujours dans `App.tsx`, monter le rideau à l'arrivée quand on saute la
   cérémonie — c'est le geste 7 du rapport (« l'arrivée ») :
   ```tsx
@@ -3289,7 +3289,7 @@ aussi ce sur quoi `<LienArcade>` compte.
   où `sauteLaCeremonie` est mémorisé au premier rendu
   (`useRef(idDepuisHash(window.location.hash) !== null)`).
 
-- [ ] **Étape 6 : lancer et mesurer**
+- [x] **Étape 6 : lancer et mesurer**
   ```bash
   npm test -- hash
   npm run dev &
@@ -3298,7 +3298,7 @@ aussi ce sur quoi `<LienArcade>` compte.
   Attendu : **moins de 600 ms**, et `cartouche : BATAILLOTOM`. Vérifier aussi
   qu'un rechargement (F5) reste sur la même cartouche.
 
-- [ ] **Étape 7 : commit**
+- [x] **Étape 7 : commit**
   ```bash
   git commit -am "Met l'état du rack dans l'URL, et fait du boot un rite de première visite
 
