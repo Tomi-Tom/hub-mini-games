@@ -3897,7 +3897,7 @@ ne reste que le compteur : on ne sait plus combien il y en a devant, ni derrièr
 - Modifier : `hub/src/App.tsx:24-29, 327`
 - Modifier : `hub/src/styles.css` (`.pager` sous `pointer: coarse`)
 
-- [ ] **Étape 1 : sortir `ringOffset` et le tester**
+- [x] **Étape 1 : sortir `ringOffset` et le tester**
   `ringOffset` est le cœur géométrique du carrousel — il décide quelle cartouche
   est à quelle distance sur l'anneau — il vit dans `App.tsx:25`, n'est appelé
   qu'une fois, et n'est couvert par **aucun test** (P2 du rapport).
@@ -3955,7 +3955,7 @@ ne reste que le compteur : on ne sait plus combien il y en a devant, ni derrièr
           opacity: dist > VISIBLES ? 0 : Math.max(0.25, 1 - Math.max(0, dist - 2) * 0.5),
   ```
 
-- [ ] **Étape 2 : la bande de progression sur mobile**
+- [x] **Étape 2 : la bande de progression sur mobile**
   Dans `styles.css`, sous `@media (pointer: coarse)` (ligne ~2650), remplacer
   la disparition des pastilles par une bande :
   ```css
@@ -3978,14 +3978,14 @@ ne reste que le compteur : on ne sait plus combien il y en a devant, ni derrièr
     }
   ```
 
-- [ ] **Étape 3 : lancer, compter**
+- [x] **Étape 3 : lancer, compter**
   ```bash
   npm test -- anneau
   node -e "const{chromium}=require('playwright');(async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:1280,height:800}});await p.goto('http://localhost:5180/#TBP-006');await p.waitForTimeout(1400);console.log('visibles :',await p.evaluate(()=>[...document.querySelectorAll('.case')].filter(e=>getComputedStyle(e).opacity!=='0').length),'/ 11');await b.close()})()"
   ```
   Attendu : `Tests 4 passed`, et `visibles : 7 / 11`.
 
-- [ ] **Étape 4 : commit**
+- [x] **Étape 4 : commit**
   ```bash
   git commit -am "Montre sept cartouches au lieu de cinq, et une bande au doigt
 

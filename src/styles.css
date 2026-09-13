@@ -2724,16 +2724,35 @@ kbd {
   }
 
   /*
-   * Les neuf pastilles de position, elles, se replient sur leur compteur.
+   * Les pastilles de position deviennent une bande.
    *
-   * Neuf cibles de 44 px demandent 396 px de rangée sur un écran qui en fait
-   * 390 : les faire tenir signifierait les rapetisser, c'est-à-dire garder neuf
-   * cibles qu'on rate une fois sur deux. On préfère les retirer — la position
-   * se *consulte*, elle ne se décide pas : on tourne le rack au balayage, et
-   * l'accès direct à un jeu passe par la recherche, qui le nomme.
+   * Onze cibles de 44 px demandent 484 px de rangée sur un écran qui en fait
+   * 390 : les faire tenir signifierait les rapetisser, c'est-à-dire garder onze
+   * cibles qu'on rate une fois sur deux. Elles disparaissaient donc au doigt —
+   * mais il ne restait que le compteur, et l'on ne savait plus combien il y en
+   * a devant ni derrière. Une bande le dit sans rien demander à personne : la
+   * position se *consulte*, elle ne se décide pas — on tourne le rack au
+   * balayage, et l'accès direct à un jeu passe par la recherche, qui le nomme.
    */
   .pip {
-    display: none;
+    width: 100%;
+    height: 3px;
+    transform: none;
+    border: 0;
+    border-radius: 0;
+    background: rgba(255, 255, 255, 0.14);
+    /* Une bande de trois pixels n'est pas une cible, et ne doit pas se compter
+       comme telle : elle se lit, elle ne se touche pas. */
+    pointer-events: none;
+  }
+
+  .pip.on {
+    background: var(--mint);
+  }
+
+  .pager {
+    gap: 3px;
+    padding: 0.5rem 1rem;
   }
 
   /*
@@ -2754,12 +2773,8 @@ kbd {
     pointer-events: none;
   }
 
-  .pager {
-    padding: 0.5rem 1rem;
-  }
-
   .pager-count {
-    margin-left: 0;
+    margin-left: 0.5rem;
     font-size: 10px;
   }
 }

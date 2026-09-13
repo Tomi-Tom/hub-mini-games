@@ -1,5 +1,6 @@
 import type { Game } from '../data/games'
 import { CoverArt } from './CoverArt'
+import { VISIBLES } from '../lib/anneau'
 
 interface Props {
   game: Game
@@ -47,7 +48,9 @@ export function Cartridge({ game, offset, active, onSelect }: Props) {
       style={{
         transform,
         zIndex: 50 - Math.round(dist * 10),
-        opacity: dist > 2.6 ? 0 : 1,
+        /* Sept cartouches visibles et pas cinq ; les lointaines s'estompent
+           au lieu de disparaître d'un coup, la septième n'est qu'une tranche. */
+        opacity: dist > VISIBLES ? 0 : Math.max(0.25, 1 - Math.max(0, dist - 2) * 0.5),
         /* `pointer-events` est passé à la feuille de style : il dépend du
            pointeur, et un style en ligne battrait la requête média. */
         ['--ink' as string]: game.palette.ink,
