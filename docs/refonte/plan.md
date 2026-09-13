@@ -4001,7 +4001,7 @@ ne reste que le compteur : on ne sait plus combien il y en a devant, ni derrièr
 
 ### Tâche D1 : tout est vert, à la racine comme dans le paquet
 
-- [ ] **Étape 1 : le hub, entièrement**
+- [x] **Étape 1 : le hub, entièrement**
   ```bash
   cd "/Users/tombariteaupeter/Desktop/Perso/Mini games/hub"
   npm run typecheck
@@ -4011,7 +4011,7 @@ ne reste que le compteur : on ne sait plus combien il y en a devant, ni derrièr
   Attendu : `0 erreur`, **au moins 31 + 42 tests verts** (les 31 d'origine, plus
   ceux du paquet et les tests de rendu), build en moins de 3 s.
 
-- [ ] **Étape 2 : vérifier que `npm test` lance bien tous les espaces de travail**
+- [x] **Étape 2 : vérifier que `npm test` lance bien tous les espaces de travail**
   Plusieurs audits ont trouvé des paquets oubliés par le `test` de la racine.
   ```bash
   npm test 2>&1 | grep -c "Test Files"
@@ -4024,7 +4024,7 @@ ne reste que le compteur : on ne sait plus combien il y en a devant, ni derrièr
   ```
   et relancer `npm run check`. Attendu : vert de bout en bout.
 
-- [ ] **Étape 3 : Rythmotom**
+- [x] **Étape 3 : Rythmotom**
   ```bash
   cd "/Users/tombariteaupeter/Desktop/Perso/Mini games/Rythmotom"
   npm run check
@@ -4034,10 +4034,25 @@ ne reste que le compteur : on ne sait plus combien il y en a devant, ni derrièr
   avec la seule ligne d'historique — ce qui est l'état attendu tant qu'il ne
   l'a pas lancée.
 
-- [ ] **Étape 4 : commit s'il reste quelque chose**
+- [x] **Étape 4 : commit s'il reste quelque chose**
   ```bash
   git commit -am "Fait passer le check racine par tous les espaces de travail"
   ```
+
+**Mesuré le 13 septembre 2026.** `npm run check` est vert de bout en bout :
+`0 erreur` au typecheck, **96 tests verts — 44 en 7 fichiers à la racine, 52 en
+9 fichiers dans le paquet** — bien au-delà des 31 + 42 attendus, et un build en
+2,67 s. L'étape 2 n'a rien trouvé à corriger : `npm test` à la racine
+imprime déjà deux « Test Files », donc il passe bien par l'espace de travail.
+Le `check` n'appelle pas `check:recouvrement` ni `check:contraste`, et c'est
+voulu : ces deux mesures demandent un serveur de dev vivant, elles se lancent à
+la main. Relancées ici contre `npm run dev`, elles sortent en `0` : douze
+tailles sans recouvrement (19 px au plus serré, à 1280×720) et quarante-quatre
+contrastes entre 9,0:1 et 14,1:1. Rythmotom sort en
+`code = 1` sur la **seule** ligne d'historique — « l'historique nomme encore
+858 chemin(s) interdits » —, les trois dossiers suivis étant propres : c'est
+l'état attendu tant que Tom n'a pas lancé la tâche A2. Rien ne restait à
+corriger, l'étape 4 n'a donc pas de commit de correction.
 
 ### Tâche D2 : l'audit mobile, avec l'état semé
 
