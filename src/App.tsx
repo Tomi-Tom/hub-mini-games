@@ -307,13 +307,6 @@ export function App() {
     >
       <Background />
 
-      {/* La barre de son est fixée en haut à droite : elle ne prend aucune place
-          dans la mise en page du rack. Elle reste montée en permanence — c'est
-          elle qui guette le premier geste, et ce geste est le clic sur l'écran
-          d'attente — mais s'escamote quand elle n'a rien à régler ou quand elle
-          passerait sous un voile (recherche, lancement). */}
-      <VolumeBar masquee={phase === 'attract' || searching || launching} />
-
       {phase === 'attract' && (
         <AttractScreen
           onStart={() => {
@@ -370,6 +363,15 @@ export function App() {
             <span className="dot" />
             <span>{clock}</span>
           </div>
+          {/* La barre de son vit dans la barre du haut, et non plus fixée à
+              côté d'elle : en `position: fixed` elle était hors de la grille,
+              et à 320 px elle atterrissait sur « CHERCHER », qu'elle coupait en
+              deux. Le mode `inline` existait depuis le début pour ce cas exact.
+              Elle reste montée en permanence — c'est elle qui guette le premier
+              geste, et ce geste est le clic sur l'écran d'attente — mais
+              s'escamote quand elle n'a rien à régler ou quand elle passerait
+              sous un voile (recherche, lancement). */}
+          <VolumeBar inline masquee={phase === 'attract' || searching || launching} />
         </header>
 
         <main className="stage" ref={stageRef}>

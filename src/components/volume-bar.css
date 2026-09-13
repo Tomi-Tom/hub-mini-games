@@ -5,10 +5,10 @@
    menthe, monospace en petites capitales espacées. Une pastille allongée,
    comme le bouton « CHERCHER » de la barre du haut.
 
-   Elle est fixée en haut à droite, *sous* la ligne de la barre du haut :
-   la place à droite de cette ligne est déjà prise par le bloc système
-   (MEM / PAL / heure), et se superposer à lui serait illisible.
-   Variante `is-inline` pour la glisser dans un conteneur existant.
+   Par défaut elle se fixe en haut à droite, *sous* la ligne de la barre du
+   haut. Le hub ne l'emploie plus ainsi : fixée, elle était hors de la grille
+   et atterrissait sur « CHERCHER » à 320 px. Il la glisse dans sa barre du
+   haut par la variante `is-inline`, écrite pour ce cas exact.
    ====================================================================== */
 
 .volume-bar {

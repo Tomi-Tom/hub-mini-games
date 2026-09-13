@@ -789,7 +789,11 @@ kbd {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 1rem;
+  gap: 0.6rem 1rem;
+  /* Elle s'enroule au lieu de déborder. Un `shrink-0` ne crée pas de place, il
+     choisit seulement qui n'en aura pas — et il faut toujours désigner ce qui
+     rétrécit (`docs/mobile.md`, point 8). Ici c'est la marque. */
+  flex-wrap: wrap;
   padding-bottom: 0.55rem;
   border-bottom: 1px solid var(--glass-line);
   transition:
@@ -801,6 +805,18 @@ kbd {
   display: flex;
   align-items: center;
   gap: 0.6rem;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+/* Ce qui se touche ne rétrécit pas et ne se coupe pas. */
+.search-open,
+.volume-bar {
+  flex: 0 0 auto;
+}
+
+.search-open {
+  white-space: nowrap;
 }
 
 .brand-mark {
@@ -822,6 +838,10 @@ kbd {
 }
 
 .brand-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   font-family: var(--font-display);
   font-size: clamp(0.66rem, 1.2vw, 0.86rem);
   letter-spacing: 0.22em;
@@ -2736,6 +2756,41 @@ kbd {
      cartouche, son nom, son pitch, ses trois faits et le bouton restent. */
   .stats-caption,
   .stats {
+    display: none;
+  }
+}
+
+@media (max-width: 420px) {
+  /* Le montant garde ses 44 px de large — c'est une cible — mais cesse d'être
+     une colonne de 228 px posée sur la marchandise. Ancré en bas de la scène,
+     il n'a plus à se recentrer. */
+  .nav {
+    height: 56px;
+    top: auto;
+    bottom: 0.4rem;
+    transform: none;
+  }
+
+  /* La marque cède la première : « INTERACTIVE » part, « TOMBP » reste, et la
+     base nulle fait qu'elle ne compte pas dans le calcul du retour à la ligne —
+     sinon c'est la pastille de son qui s'en allait seule sur une deuxième
+     ligne. Replier n'est pas supprimer : le mot revient dès qu'il y a la place. */
+  .brand {
+    flex-basis: 0;
+  }
+
+  .brand-text em {
+    display: none;
+  }
+
+  /* « LANCER LE DISQUE » tient sur une ligne à 320 px si son libellé se serre
+     un peu et si la touche qui le double s'en va. Sa taille ne bouge pas : la
+     grossir, c'est le plier. */
+  .launch-text {
+    letter-spacing: 0.06em;
+  }
+
+  .launch-key {
     display: none;
   }
 }
