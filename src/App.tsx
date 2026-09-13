@@ -121,6 +121,15 @@ export function App() {
     }
   }, [phase])
 
+  // Au clic sur START, l'élément focalisé est démonté et rien ne reprend le
+  // focus : le Tab suivant repart au milieu du document. On donne le focus à
+  // la cartouche active dès qu'elle existe.
+  useEffect(() => {
+    if (phase !== 'hub') return
+    const active = rackRef.current?.querySelector<HTMLElement>('.case.is-active')
+    active?.focus({ preventScroll: true })
+  }, [phase])
+
   const N = rack.length
   // Une cartouche masquée pendant qu'on la regardait ne doit pas rendre
   // `game` indéfini : on retombe sur la première.
@@ -396,6 +405,15 @@ export function App() {
             })}
           </div>
 
+          {/* Changer de cartouche mettait tout le panneau à jour en silence :
+              zéro élément aria-live dans le document, mesuré. Un utilisateur
+              non voyant pouvait tourner le rack sans jamais savoir où il
+              était arrivé. Une seule phrase, polie, pas assertive : on
+              n'interrompt pas quelqu'un qui lit la fiche. */}
+          <p className="sr-only" role="status" aria-live="polite">
+            {game.title}, {game.subtitle}. Cartouche {index + 1} sur {N}.
+          </p>
+
           <button type="button" className="nav nav-next" onClick={() => move(1)} aria-label="Cartouche suivante">
             <span className="nav-glyph" aria-hidden="true">
               ▶
@@ -408,11 +426,16 @@ export function App() {
             marchandise : elle était posée pile sur le bandeau « TOMBP · TBP-00x »
             de la coque, le seul endroit où la cartouche porte son numéro. */}
         <div className="pager">
+          {/* Les pastilles ne sont pas dans l'ordre de tabulation : les flèches
+              font déjà le travail, elles, et onze arrêts sur des cibles de
+              treize pixels avant l'action principale est une taxe, pas une
+              aide. Elles restent cliquables. */}
           {rack.map((g, i) => (
             <button
               key={g.id}
               type="button"
               className={`pip ${i === index ? 'on' : ''}`}
+              tabIndex={-1}
               onClick={() => {
                 if (launching) return
                 setIndex(i)

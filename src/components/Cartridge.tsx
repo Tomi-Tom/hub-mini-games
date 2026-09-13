@@ -56,8 +56,13 @@ export function Cartridge({ game, offset, active, onSelect }: Props) {
         ['--accent' as string]: game.palette.accent,
       }}
       onClick={onSelect}
+      /* Le rack est une `listbox` : chacune de ses cartouches est donc une
+         option, et une seule est choisie. `aria-current` sur un bouton n'avait
+         pas ce sens — il disait « la page courante », pas « l'élément choisi
+         d'une liste ». */
+      role="option"
+      aria-selected={active}
       aria-label={`${game.title}, ${game.subtitle}`}
-      aria-current={active}
       tabIndex={active ? 0 : -1}
     >
       <span className="case-3d">

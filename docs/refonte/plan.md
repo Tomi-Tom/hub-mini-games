@@ -3374,7 +3374,7 @@ cartouche est silencieux ; et le focus perdu au changement d'écran.
 - Modifier : `hub/src/components/Cartridge.tsx:38-62`
 - Test : `hub/src/App.test.tsx` (créé ici)
 
-- [ ] **Étape 1 : écrire le test qui échoue**
+- [x] **Étape 1 : écrire le test qui échoue**
   `hub/src/App.test.tsx` :
   ```tsx
   import { render, screen } from '@testing-library/react'
@@ -3403,10 +3403,10 @@ cartouche est silencieux ; et le focus perdu au changement d'écran.
   })
   ```
 
-- [ ] **Étape 2 : lancer, vérifier l'échec.** Attendu : `Unable to find role
+- [x] **Étape 2 : lancer, vérifier l'échec.** Attendu : `Unable to find role
   "option"`.
 
-- [ ] **Étape 3 : la liste devient une liste**
+- [x] **Étape 3 : la liste devient une liste**
   Dans `Cartridge.tsx`, ligne 39-62, remplacer sur le `<button>` :
   ```tsx
         role="option"
@@ -3416,7 +3416,7 @@ cartouche est silencieux ; et le focus perdu au changement d'écran.
   sur un bouton n'a pas ce sens ».
   Dans `App.tsx:325`, garder `role="listbox"` : il devient légitime.
 
-- [ ] **Étape 4 : la région live**
+- [x] **Étape 4 : la région live**
   Dans `App.tsx`, juste après `<div className="rack" …>…</div>` :
   ```tsx
             {/* Changer de cartouche mettait tout le panneau à jour en silence :
@@ -3429,7 +3429,7 @@ cartouche est silencieux ; et le focus perdu au changement d'écran.
             </p>
   ```
 
-- [ ] **Étape 5 : le focus se rattrape**
+- [x] **Étape 5 : le focus se rattrape**
   Dans `App.tsx`, ajouter :
   ```tsx
     // Au clic sur START, l'élément focalisé est démonté et rien ne reprend le
@@ -3442,7 +3442,7 @@ cartouche est silencieux ; et le focus perdu au changement d'écran.
     }, [phase])
   ```
 
-- [ ] **Étape 6 : la pagination sort de l'ordre de tabulation**
+- [x] **Étape 6 : la pagination sort de l'ordre de tabulation**
   Seize tabulations pour atteindre « LANCER LE DISQUE », dont onze pastilles de
   13×13 px. Les pastilles restent cliquables à la souris et sortent du chemin du
   clavier, où les flèches font déjà le travail :
@@ -3458,7 +3458,7 @@ cartouche est silencieux ; et le focus perdu au changement d'écran.
                 aide. Elles restent cliquables. */}
   ```
 
-- [ ] **Étape 7 : lancer, vérifier**
+- [x] **Étape 7 : lancer, vérifier**
   ```bash
   npm test -- App
   node scripts/tabcheck.mjs http://localhost:5180
@@ -3466,7 +3466,7 @@ cartouche est silencieux ; et le focus perdu au changement d'écran.
   Attendu : `Tests 2 passed (2)`, et **5 tabulations** au lieu de 16 pour
   atteindre « LANCER LE DISQUE ».
 
-- [ ] **Étape 8 : commit**
+- [x] **Étape 8 : commit**
   ```bash
   git commit -am "Rend le rack audible, et lui redonne le focus
 
