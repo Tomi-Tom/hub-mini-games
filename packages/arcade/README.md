@@ -54,6 +54,22 @@ npm i -D vitest jsdom @testing-library/react @testing-library/jest-dom @testing-
 
 Les peers `react` et `react-dom` (18 ou plus) sont à la charge du jeu.
 
+### En attendant la publication
+
+Le paquet n'est pas encore sur npm : `npm i @tombp/arcade` échouera tant que
+Tom n'aura pas créé le compte et lancé l'étape 3 de la tâche B12. D'ici là, les
+dix autres jeux le consomment depuis une archive `npm pack` vendue dans leur
+propre dépôt — `vendor/tombp-arcade-0.1.0.tgz`, déclarée en `file:` :
+
+```json
+"@tombp/arcade": "file:vendor/tombp-arcade-0.1.0.tgz"
+```
+
+C'est le seul chemin qui traverse le build Vercel d'un dépôt privé sans jeton :
+l'archive voyage avec le jeu. Le jour de la publication, la ligne redevient un
+numéro de version, et l'archive disparaît de chaque dépôt. Le hub, lui, n'est
+pas concerné : il consomme le paquet par son espace de travail npm.
+
 ## Ce que le paquet porte
 
 | Export | Rôle |
