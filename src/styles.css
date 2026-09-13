@@ -3130,6 +3130,11 @@ kbd {
 .search-input {
   flex: 1;
   min-width: 0;
+  /* Le champ est la première chose qu'on touche dans le voile, et il mesurait
+     36 px de haut : sous le pouce, c'est un raté sur deux. Le plancher de 44 px
+     est celui du document mobile, et il ne change rien au dessin — la ligne de
+     tête était déjà plus haute que le champ. */
+  min-height: 44px;
   padding: 0.45rem 0.2rem;
   border: 0;
   background: transparent;
