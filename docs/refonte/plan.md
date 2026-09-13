@@ -3493,7 +3493,7 @@ grille — à 320 px elle atterrit sur le bouton « CHERCHER » de la barre du h
   `.launch`)
 - Modifier : `hub/src/App.tsx:252` (`<VolumeBar>` passe en `inline`)
 
-- [ ] **Étape 1 : écrire la mesure qui échoue**
+- [x] **Étape 1 : écrire la mesure qui échoue**
   ```bash
   cd "/Users/tombariteaupeter/Desktop/Perso/Mini games"
   npm run audit:mobile -- http://localhost:5180 --clic ".attract-hit"
@@ -3501,7 +3501,7 @@ grille — à 320 px elle atterrit sur le bouton « CHERCHER » de la barre du h
   Attendu : ÉCHEC sur le point 3 (« rien ne se chevauche ») et sur le point 8
   (« aucun rectangle ne sort de l'écran »), avec `.search-open` et `.nav` nommés.
 
-- [ ] **Étape 2 : la barre de son rentre dans la barre du haut**
+- [x] **Étape 2 : la barre de son rentre dans la barre du haut**
   Dans `App.tsx:252`, remplacer :
   ```tsx
         <VolumeBar masquee={phase === 'attract' || searching || launching} />
@@ -3513,7 +3513,7 @@ grille — à 320 px elle atterrit sur le bouton « CHERCHER » de la barre du h
   Le mode `inline` existe déjà (`VolumeBarProps.inline`, ligne 31) et retire le
   positionnement fixe — il a été écrit pour ce cas exact et n'était pas employé.
 
-- [ ] **Étape 3 : la barre du haut cède au lieu de couper**
+- [x] **Étape 3 : la barre du haut cède au lieu de couper**
   ```css
   .topbar {
     display: flex;
@@ -3551,7 +3551,7 @@ grille — à 320 px elle atterrit sur le bouton « CHERCHER » de la barre du h
   }
   ```
 
-- [ ] **Étape 4 : les montants de navigation cessent d'être des colonnes**
+- [x] **Étape 4 : les montants de navigation cessent d'être des colonnes**
   À 320 px, `.nav` fait 46 × 228 px et se pose sur les cartouches voisines.
   ```css
   @media (max-width: 420px) {
@@ -3577,7 +3577,7 @@ grille — à 320 px elle atterrit sur le bouton « CHERCHER » de la barre du h
   }
   ```
 
-- [ ] **Étape 5 : relancer l'audit mobile**
+- [x] **Étape 5 : relancer l'audit mobile**
   ```bash
   cd "/Users/tombariteaupeter/Desktop/Perso/Mini games"
   npm run audit:mobile -- http://localhost:5180 --clic ".attract-hit"
@@ -3591,7 +3591,7 @@ grille — à 320 px elle atterrit sur le bouton « CHERCHER » de la barre du h
   une ligne, le bouton de lancement sur une ligne, aucun montant sur une
   cartouche.
 
-- [ ] **Étape 6 : commit**
+- [x] **Étape 6 : commit**
   ```bash
   git commit -am "Répare la mise en page à 320 px et en paysage
 
