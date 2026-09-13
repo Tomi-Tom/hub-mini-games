@@ -154,9 +154,13 @@ export const FICHES: readonly Fiche[] = [
       { label: 'CHAOS', value: 22 },
       { label: 'AMITIÉ', value: 63 },
     ],
-    // Nuit et néon : un tableau de bord de décryptage, à l'écart du bois et du
-    // cuivre des voisines.
-    palette: { ink: '#080b16', base: '#2b2f6b', glow: '#8fa6ff', accent: '#ff4d8d', shell: '#1a1d3e' },
+    // MastomMind — le cyan signature était absent de la cartouche : le jeu est
+    // bleu-violet dans le rack et cyan à l'arrivée, donc l'arrivée se lit comme
+    // un changement de site. Le projecteur reprend `--neon: #22e2f5`, que
+    // personne d'autre ne porte, et la coque prend l'acier de la future
+    // identité (« la salle d'écoute, 1974 ») — c'est la part qui ne rebougera
+    // pas à la refonte.
+    palette: { ink: '#eaf1ff', base: '#1b2740', glow: '#22e2f5', accent: '#ff45a8', shell: '#12151a' },
     art: 'code',
   },
   {
@@ -177,10 +181,17 @@ export const FICHES: readonly Fiche[] = [
       { label: 'CHAOS', value: 84 },
       { label: 'AMITIÉ', value: 9 },
     ],
-    // Rouge urgence pour la coque — le réflexe, le danger, le carton qui claque.
-    // Étiquette bleu nuit avec un éclair doré : la pile sous tension, à distance
-    // du vert belote et du cuivre wolfenstom.
-    palette: { ink: '#0c0a1a', base: '#1f2a5e', glow: '#9fb8ff', accent: '#ffce3a', shell: '#c0202b' },
+    // Bataillotom — la cartouche annonçait marine et rouge urgence ; le jeu est
+    // un tapis vert et de l'or, `--color-felt-500: #1d5734` et
+    // `--color-gold: #d9a53c`. Aucune couleur commune, donc.
+    //
+    // Le vrai problème qu'on ne règle pas ici : Belotom et Bataillotom se
+    // ressemblent trop *dans la réalité* — deux jeux de cartes sur tapis vert
+    // et or — et le rack le réglait en travestissant l'un des deux. On les
+    // sépare autrement : Belotom garde son vert vif et sa coque bordeaux,
+    // Bataillotom prend le vert sombre et le zinc de sa future identité
+    // (« le bar de Corte », #1A1614). Deux verts, deux profondeurs.
+    palette: { ink: '#f6f2e8', base: '#1d5734', glow: '#f3ca70', accent: '#d9a53c', shell: '#1a1614' },
     art: 'bataille',
   },
   {
@@ -273,12 +284,16 @@ export const FICHES: readonly Fiche[] = [
       { label: 'CHAOS', value: 82 },
       { label: 'AMITIÉ', value: 0 },
     ],
-    // Violet nuit et jade : le rack compte déjà trois bleus sombres (mastommind,
-    // bataillotom, motustom), deux bruns et un vert tapis, mais personne n'y
-    // porte le violet. Le ciel de nuit du jeu passe donc du lilas au prune, et
-    // le jade — introuvable ailleurs en accent — sert la silhouette et les
-    // traçantes : c'est ce qui rend la cartouche identifiable en vignette.
-    palette: { ink: '#0a0616', base: '#4a2472', glow: '#b98cff', accent: '#2fe3a8', shell: '#2a1147' },
+    // Rafalotom — violet prune et jade contre un jeu qui est noir et bleu :
+    // `--fond: #000`, `--accent: #41a6f6`. Le commentaire d'origine assumait le
+    // choix (« personne n'y porte le violet »), c'est-à-dire que la couleur
+    // avait été choisie pour la lisibilité du rack et non pour ressembler au
+    // jeu. Le prix était une arrivée qui se lit comme un changement de site.
+    //
+    // La coque prend `#0b0a10`, la nuit de la future identité (« la coulée de
+    // nuit ») : aucune autre cartouche n'est presque noire, donc la vignette
+    // reste identifiable sans mentir.
+    palette: { ink: '#f4f4f4', base: '#101820', glow: '#8fd0ff', accent: '#41a6f6', shell: '#0b0a10' },
     art: 'runner',
   },
   {
