@@ -2900,7 +2900,7 @@ devant en bas.
 - Modifier : `hub/src/styles.css:678-694` (`.frame`), `:856-870` (`.stage`),
   `:1574-1590` (`.panel`)
 
-- [ ] **Étape 1 : écrire la mesure qui échoue**
+- [x] **Étape 1 : écrire la mesure qui échoue**
   Créer `hub/scripts/mesure-recouvrement.mjs` :
   ```js
   #!/usr/bin/env node
@@ -2946,7 +2946,7 @@ devant en bas.
   process.exit(fautes === 0 ? 0 : 1);
   ```
 
-- [ ] **Étape 2 : le lancer, constater les sept**
+- [x] **Étape 2 : le lancer, constater les sept**
   ```bash
   npm run dev &
   node scripts/mesure-recouvrement.mjs; echo "code = $?"
@@ -2954,7 +2954,7 @@ devant en bas.
   Attendu : **sept lignes `✗`**, dont `✗ 900×620 — le panneau recouvre le rack
   de 120 px`, et `code = 1`.
 
-- [ ] **Étape 3 : les deux zones franches**
+- [x] **Étape 3 : les deux zones franches**
   Dans `styles.css`, `.frame` (ligne 678) :
   ```css
   .frame {
@@ -3024,20 +3024,20 @@ devant en bas.
   }
   ```
 
-- [ ] **Étape 4 : relancer la mesure**
+- [x] **Étape 4 : relancer la mesure**
   ```bash
   node scripts/mesure-recouvrement.mjs; echo "code = $?"
   ```
   Attendu : **douze `✓`**, `code = 0`.
 
-- [ ] **Étape 5 : inscrire la mesure dans les vérifications**
+- [x] **Étape 5 : inscrire la mesure dans les vérifications**
   Dans `hub/package.json` :
   ```json
   "check:recouvrement": "node scripts/mesure-recouvrement.mjs",
   "check": "npm run typecheck && npm test && npm run build"
   ```
 
-- [ ] **Étape 6 : commit**
+- [x] **Étape 6 : commit**
   ```bash
   git commit -am "Fait de la fiche une plaque, et non plus une vitre sur le rack
 
@@ -3059,7 +3059,7 @@ dessus la plaque**.
 - Modifier : `hub/src/styles.css:1-45` (la palette), `:1308-1320`
 - Test : `hub/scripts/mesure-contraste.mjs`
 
-- [ ] **Étape 1 : déclarer la palette de la plaque**
+- [x] **Étape 1 : déclarer la palette de la plaque** *(faite à la tâche C2, dont la plaque en avait besoin)*
   Dans `:root` (`styles.css:8-30`), après `--lime` :
   ```css
     /* La plaque : cinq couleurs, plus la couleur du jeu comme unique tache.

@@ -14,7 +14,8 @@
     "preview": "vite preview",
     "typecheck": "npm run build:arcade && tsc --noEmit",
     "test": "npm run build:arcade && vitest run && npm run test -w @tombp/arcade",
-    "check": "npm run build && npm test"
+    "check": "npm run typecheck && npm test && npm run build",
+    "check:recouvrement": "node scripts/mesure-recouvrement.mjs"
   },
   "dependencies": {
     "@fontsource/barlow-condensed": "^5.1.1",

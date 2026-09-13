@@ -24,6 +24,14 @@
   --amber: #ffd24a;
   --lime: #a8ff7a;
 
+  /* La plaque : cinq couleurs, plus la couleur du jeu comme unique tache.
+     Elles ne servent qu'à la moitié basse — le ciel garde les siennes. */
+  --nuit-tube: #061826;
+  --acier: #12303f;
+  --menthe: #7fe9c8;
+  --ambre: #ffcf4a;
+  --phosphore: #f2f7f8;
+
   /* Verre, teinté vert d'eau */
   --glass: rgba(7, 52, 44, 0.44);
   --glass-line: rgba(168, 255, 216, 0.36);
@@ -680,7 +688,11 @@ kbd {
   z-index: 2;
   height: 100%;
   display: grid;
-  grid-template-rows: auto 1fr auto auto;
+  /* La barre, le monde, la machine, les raccourcis.
+     `minmax(0, 1fr)` sur la scène et `auto` sur la plaque : c'est la scène qui
+     cède, jamais la plaque. Une plaque qui cède se met à recouvrir, et c'est
+     très exactement le défaut qu'on vient de payer cinq fois sur douze. */
+  grid-template-rows: auto minmax(0, 1fr) auto auto;
   grid-template-columns: minmax(0, 1fr);
   padding: clamp(0.8rem, 2.2vh, 1.6rem) clamp(1rem, 3.5vw, 3rem);
   /* Les encoches et la barre de gestes : `viewport-fit=cover` est dans le
@@ -859,6 +871,10 @@ kbd {
   display: grid;
   place-items: center;
   min-height: 0;
+  /* La scène est une fenêtre, pas un empilement : ce qui dépasse est coupé par
+     elle et n'ira pas se poser sur la plaque. Le rack, dimensionné en `cqh`,
+     s'y adapte de lui-même. */
+  overflow: hidden;
   touch-action: pan-y;
   /* Le tremblement de sommets des consoles 32 bits, en tout petit. Il vit ici
      plutôt que sur le rack, qui a besoin de son transform pour l'entrée. */
@@ -1569,17 +1585,57 @@ kbd {
   color: var(--ink-dim);
 }
 
-/* ============================ FICHE ==================================== */
+/* ============================ LA PLAQUE ================================
+
+   « Le monde est derrière la vitre, la machine est devant. »
+
+   La moitié haute est le ciel, le sol en fuite et les cartouches : décor,
+   profondeur, mouvement. La moitié basse est une plaque d'acier anodisé
+   **opaque** vissée sur le tube. Le contraste vit *entre* les deux zones,
+   jamais à l'intérieur d'une zone — c'est la leçon que Tartopom a payée
+   (« un accent ne s'emploie pas sur deux fonds ») et que le hub ne s'était
+   pas appliquée à lui-même.
+   ====================================================================== */
 
 .panel {
+  position: relative;
+  z-index: 40;
   display: grid;
   grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
   gap: clamp(0.6rem, 1.4vw, 1.1rem);
   align-items: stretch;
+  padding: clamp(0.7rem, 1.6vh, 1.1rem) clamp(0.9rem, 1.8vw, 1.4rem);
+  /* Opaque, et pas « presque » : c'est ce qui règle d'un coup le contraste, le
+     recouvrement et la hiérarchie. Aucune valeur de texte ne peut être juste
+     sur un fond qui bouge. */
+  background: linear-gradient(180deg, var(--acier) 0%, var(--nuit-tube) 100%);
+  border-top: 3px solid var(--liseré, var(--menthe));
+  border-radius: 4px 14px 0 0;
   animation: panelIn 0.5s var(--ease-rack) both;
   transition:
     opacity 0.35s ease,
     transform 0.35s ease;
+}
+
+/* Le verre dépoli de `.glass` n'a plus lieu d'être sur la plaque : elle est
+   déjà opaque, et deux couches de verre l'une sur l'autre ne font qu'assombrir
+   le texte. C'est la plaque qui porte la marge, les colonnes n'en ont plus :
+   deux marges empilées coûtaient vingt-cinq pixels de haut, pris sur le rack. */
+.panel > .glass {
+  padding: 0;
+  border: 0;
+  background: none;
+  backdrop-filter: none;
+  box-shadow: none;
+  /* Sans marge, le `overflow: hidden` du verre rognait le premier glyphe de
+     chaque ligne. */
+  overflow: visible;
+}
+
+/* Le trait de lumière en haut de chaque verre disait « reflet sur une vitre » ;
+   sur une plaque d'acier, il ne dit plus rien. */
+.panel > .glass::after {
+  display: none;
 }
 
 @keyframes panelIn {
@@ -2448,9 +2504,12 @@ kbd {
   }
 }
 
-/* La cartouche doit passer par-dessus la fiche pour rejoindre la fente. */
+/* La cartouche doit passer par-dessus la plaque pour rejoindre la fente : le
+   temps du lancement, la scène cesse d'être une fenêtre et passe devant la
+   plaque (40), mais reste sous le lecteur (70), qui doit l'avaler. */
 .is-launching .stage {
-  z-index: 6;
+  z-index: 60;
+  overflow: visible;
 }
 
 /* La secousse au moment où le connecteur touche le fond. */
@@ -2647,14 +2706,40 @@ kbd {
 /* ============================ RESPONSIVE =============================== */
 
 @media (max-width: 1080px) {
-  .panel {
-    grid-template-columns: 1fr;
-  }
-
   /* Le titre d'écran peut partir : il dit « sélection du disque », ce que
      l'écran montre déjà. Le pitch, lui, reste — c'est la seule phrase qui
      vend, et c'est la dernière qu'on supprime, pas la première. */
   .screen-title {
+    display: none;
+  }
+}
+
+/* La plaque ne passe sur une colonne qu'au téléphone. Elle le faisait dès
+   1080 px, du temps où les onze pitchs empilés réclamaient leur largeur : à
+   900 ou 1024 px de large, une colonne double sa hauteur, et c'est cette
+   hauteur-là qui allait s'écraser sur le rack. Deux colonnes tiennent jusqu'à
+   760 px. */
+@media (max-width: 760px) {
+  .panel {
+    grid-template-columns: 1fr;
+  }
+
+  /* Au téléphone, la colonne unique de la plaque mesurait 470 px sur 640 : il
+     ne restait rien au rack. Ce qui part est ce que le téléphone couché
+     repliait déjà — les quatre barres, qu'on consulte, pas ce qui décide. La
+     cartouche, son nom, son pitch, ses trois faits et le bouton restent. */
+  .stats-caption,
+  .stats {
+    display: none;
+  }
+}
+
+/* Sous 360 px, la fiche technique et l'adresse du dépôt partent aussi : cent
+   vingt pixels de haut pour ce qu'on consulte, c'est les deux tiers d'une
+   cartouche sur un écran de 640. Le téléphone couché fait déjà ce choix. */
+@media (max-width: 360px) {
+  .spec,
+  .repo {
     display: none;
   }
 }
@@ -2701,6 +2786,19 @@ kbd {
     -webkit-line-clamp: 3;
     -webkit-box-orient: vertical;
     overflow: hidden;
+  }
+}
+
+/* Au téléphone, la cartouche se mesure à la largeur de l'écran, pas à un
+   plancher fixe : `min(27cqw, 65cqh)` y passe toujours sous le plancher, donc
+   c'était lui — 180 px sur 320 — et jamais la place restante qui décidait de la
+   taille du rack, et de ce qu'il allait recouvrir. 46 % de la scène, avec un
+   plancher sous lequel le titre de la coque ne se lit plus. La règle vient
+   après celle du `max-height: 700px` parce qu'elle la corrige. */
+@media (max-width: 760px) {
+  .rack,
+  .nav {
+    --case-w: clamp(132px, min(46cqw, 65cqh), 440px);
   }
 }
 
