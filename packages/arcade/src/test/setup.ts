@@ -73,6 +73,20 @@ export class ContexteAudioFactice {
   createBufferSource() {
     return this.noeud() as unknown as AudioBufferSourceNode
   }
+  /* Le moteur de musique du hub termine sa chaîne par un analyseur : sans lui,
+     le premier geste d'un test faisait tomber le rendu sur une erreur qui n'a
+     rien à voir avec ce qu'on teste — le cas exact que ce socle existe pour
+     éviter. Il compte comme les autres, et rend un spectre plat. */
+  createAnalyser() {
+    return {
+      ...this.noeud(),
+      fftSize: 2048,
+      frequencyBinCount: 1024,
+      smoothingTimeConstant: 0.6,
+      getByteFrequencyData: (tableau: Uint8Array) => tableau.fill(0),
+      getByteTimeDomainData: (tableau: Uint8Array) => tableau.fill(128),
+    } as unknown as AnalyserNode
+  }
   resume() {
     this.state = 'running'
     return Promise.resolve()
