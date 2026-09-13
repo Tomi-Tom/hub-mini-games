@@ -1678,29 +1678,16 @@ kbd {
   color: var(--mint);
 }
 
-/* 64ch plutôt que 56 : la police est très condensée, et ces quelques signes de
-   plus par ligne font tomber le pitch le plus long de six lignes à cinq — soit
-   une ligne de moins à réserver, donc une cartouche plus grande au-dessus. */
+/* 64ch plutôt que 56 : la police est très condensée, et ces quelques signes
+   de plus par ligne font tomber le pitch le plus long de six lignes à cinq. */
 .panel-blurb {
-  display: grid;
   margin: 0.5rem 0 0;
   max-width: 64ch;
-}
-
-/* Tous les pitchs occupent la même case ; caché en visibility plutôt qu'en
-   display, sinon la grille ne compterait plus leur hauteur — c'est justement
-   elle qu'on vient chercher. */
-.panel-blurb-line {
-  grid-area: 1 / 1;
-  margin: 0;
   font-size: clamp(1rem, 1.75vw, 1.2rem);
   line-height: 1.45;
-  color: #d5edf8;
-  visibility: hidden;
-}
-
-.panel-blurb-line.is-on {
-  visibility: visible;
+  /* 4,07:1 mesuré à l'audit, sous le seuil AA de justesse. Le blanc de
+     phosphore de la nouvelle plaque le monte au-dessus. */
+  color: var(--phosphore, #d5edf8);
 }
 
 /* La gouttière verticale n'était pas nécessaire tant que les trois paires
@@ -2664,7 +2651,9 @@ kbd {
     grid-template-columns: 1fr;
   }
 
-  .panel-blurb,
+  /* Le titre d'écran peut partir : il dit « sélection du disque », ce que
+     l'écran montre déjà. Le pitch, lui, reste — c'est la seule phrase qui
+     vend, et c'est la dernière qu'on supprime, pas la première. */
   .screen-title {
     display: none;
   }
@@ -2702,8 +2691,16 @@ kbd {
     --case-w: clamp(148px, min(27cqw, 65cqh), 440px);
   }
 
+  /* Écran bas : le pitch se resserre, il ne disparaît pas. */
   .panel-blurb {
-    display: none;
+    font-size: 0.95rem;
+    line-height: 1.35;
+    /* Trois lignes puis des points de suspension : on garde la promesse et on
+       rend la place, sans mentir sur le fait qu'il y a une suite. */
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
   }
 }
 
@@ -2736,6 +2733,14 @@ kbd {
 
   .panel-title {
     font-size: clamp(1.1rem, 4vh, 1.6rem);
+  }
+
+  /* Couché, le pitch tient en deux lignes : il reste la phrase qui décide. */
+  .panel-blurb {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
   }
 }
 

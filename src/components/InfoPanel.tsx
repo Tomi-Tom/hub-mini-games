@@ -1,4 +1,4 @@
-import { GAMES, type Game } from '../data/games'
+import type { Game } from '../data/games'
 
 /* Libellés sans accent : ils s'affichent en police à pixels, dont la grille de
    8 ne laisse pas la place aux capitales accentuées. */
@@ -24,18 +24,15 @@ export function InfoPanel({ game, onLaunch }: { game: Game; onLaunch: () => void
         <h2 className="panel-title">{game.title}</h2>
         <p className="panel-sub">{game.subtitle}</p>
 
-        {/* Les neuf pitchs sont empilés dans la même case de grille et seul
-            celui du jeu courant est visible : la case prend d'elle-même la
-            hauteur du plus long, mesurée à la largeur réelle du panneau. Une
-            hauteur en dur, elle, se ferait démentir au premier pitch rallongé
-            ou à la première fenêtre étroite. */}
-        <div className="panel-blurb">
-          {GAMES.map((g) => (
-            <p key={g.id} className={`panel-blurb-line ${g.id === game.id ? 'is-on' : ''}`}>
-              {g.blurb}
-            </p>
-          ))}
-        </div>
+        {/* Un seul pitch, celui du jeu courant.
+            Les onze étaient empilés dans la même case pour que sa hauteur se
+            règle sur le plus long — bonne intention, mauvais prix : 230 px de
+            vide sous le pitch de Belotom, et dix textes de plus dans le
+            document que personne ne lit. La case ne réserve plus rien : c'est
+            la plaque qui prend la hauteur qu'il faut, et le rack ce qui reste. */}
+        <p className="panel-blurb" data-testid="panel-blurb">
+          {game.blurb}
+        </p>
 
         <dl className="spec">
           <div>
