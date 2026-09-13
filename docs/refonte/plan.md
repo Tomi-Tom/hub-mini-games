@@ -3320,12 +3320,12 @@ Cause : `.pager` est en `position: absolute; bottom: 0` **dans la scène**
 **Fichiers :**
 - Modifier : `hub/src/styles.css:1527-1572`, `hub/src/App.tsx:346-363`
 
-- [ ] **Étape 1 : sortir la pagination de la scène**
+- [x] **Étape 1 : sortir la pagination de la scène**
   Dans `App.tsx`, déplacer le bloc `<div className="pager">` (lignes 346-363)
   **hors** de `<main className="stage">`, juste avant `<InfoPanel …>` — donc
   dans la grille de `.frame`, entre la scène et la plaque.
 
-- [ ] **Étape 2 : la reposer sur la plaque**
+- [x] **Étape 2 : la reposer sur la plaque**
   ```css
   /* La pagination vit sur la plaque, pas sur la marchandise. Elle était posée
      exactement sur le bandeau « TOMBP · TBP-00x » de la coque — le seul endroit
@@ -3345,7 +3345,7 @@ Cause : `.pager` est en `position: absolute; bottom: 0` **dans la scène**
   (supprimer `position`, `bottom`, `left`, `translate`, `z-index`,
   `border-radius`.)
 
-- [ ] **Étape 3 : mesurer**
+- [x] **Étape 3 : mesurer**
   Étendre `scripts/mesure-recouvrement.mjs` d'un second contrôle : le rectangle
   de `.pager` ne croise celui de `.case.is-active` à aucune des douze tailles.
   ```bash
@@ -3354,7 +3354,7 @@ Cause : `.pager` est en `position: absolute; bottom: 0` **dans la scène**
   Attendu : `code = 0`, avec une ligne `✓ … pagination hors cartouche` par
   taille.
 
-- [ ] **Étape 4 : commit**
+- [x] **Étape 4 : commit**
   ```bash
   git commit -am "Fait monter la pagination sur la plaque
 

@@ -33,10 +33,15 @@ for (const [l, h] of TAILLES) {
   await page.click('.attract-hit')
   await page.waitForTimeout(2600)
 
-  const { rack, panel } = await page.evaluate(() => ({
-    rack: document.querySelector('.rack').getBoundingClientRect().toJSON(),
-    panel: document.querySelector('.panel').getBoundingClientRect().toJSON(),
-  }))
+  const { rack, panel, pager, active } = await page.evaluate(() => {
+    const boite = (s) => document.querySelector(s)?.getBoundingClientRect().toJSON() ?? null
+    return {
+      rack: boite('.rack'),
+      panel: boite('.panel'),
+      pager: boite('.pager'),
+      active: boite('.case.is-active'),
+    }
+  })
 
   const chevauche = Math.max(0, Math.round(rack.bottom - panel.top))
   if (chevauche > 0) {
@@ -44,6 +49,21 @@ for (const [l, h] of TAILLES) {
     console.error(`✗ ${l}×${h} — le panneau recouvre le rack de ${chevauche} px`)
   } else {
     console.log(`✓ ${l}×${h} — ${Math.round(panel.top - rack.bottom)} px entre les deux`)
+  }
+
+  // Second contrôle : la pagination ne croise pas la cartouche active. Elle
+  // était posée pile sur le bandeau qui porte le numéro de série. Le téléphone
+  // couché n'a pas de pagination du tout, et c'est voulu.
+  if (pager && active) {
+    const croise =
+      pager.left < active.right && pager.right > active.left &&
+      pager.top < active.bottom && pager.bottom > active.top
+    if (croise) {
+      fautes += 1
+      console.error(`✗ ${l}×${h} — la pagination croise la cartouche active`)
+    } else {
+      console.log(`✓ ${l}×${h} — pagination hors cartouche`)
+    }
   }
   await page.close()
 }

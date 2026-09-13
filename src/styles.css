@@ -688,11 +688,11 @@ kbd {
   z-index: 2;
   height: 100%;
   display: grid;
-  /* La barre, le monde, la machine, les raccourcis.
+  /* La barre, le monde, la pagination, la machine, les raccourcis.
      `minmax(0, 1fr)` sur la scène et `auto` sur la plaque : c'est la scène qui
      cède, jamais la plaque. Une plaque qui cède se met à recouvrir, et c'est
      très exactement le défaut qu'on vient de payer cinq fois sur douze. */
-  grid-template-rows: auto minmax(0, 1fr) auto auto;
+  grid-template-rows: auto minmax(0, 1fr) auto auto auto;
   grid-template-columns: minmax(0, 1fr);
   padding: clamp(0.8rem, 2.2vh, 1.6rem) clamp(1rem, 3.5vw, 3rem);
   /* Les encoches et la barre de gestes : `viewport-fit=cover` est dans le
@@ -701,7 +701,8 @@ kbd {
   padding-right: max(clamp(1rem, 3.5vw, 3rem), env(safe-area-inset-right));
   padding-top: max(clamp(0.8rem, 2.2vh, 1.6rem), env(safe-area-inset-top));
   padding-bottom: max(clamp(0.8rem, 2.2vh, 1.6rem), env(safe-area-inset-bottom));
-  gap: clamp(0.5rem, 1.4vh, 1.1rem);
+  --frame-gap: clamp(0.5rem, 1.4vh, 1.1rem);
+  gap: var(--frame-gap);
   transition: opacity 0.5s ease;
 }
 
@@ -709,6 +710,7 @@ kbd {
    plus rigide de ses enfants. */
 .topbar,
 .stage,
+.pager,
 .panel,
 .hints {
   min-width: 0;
@@ -1541,25 +1543,26 @@ kbd {
   right: 0;
 }
 
-/* Le centrage passe par `translate` et non par `transform` : l'animation
-   d'entrée finit sur `transform: none` et emporterait le recentrage avec elle. */
+/* La pagination vit sur la plaque, pas sur la marchandise. Elle était posée
+   exactement sur le bandeau « TOMBP · TBP-00x » de la coque — le seul endroit
+   où la cartouche porte son numéro, qui est le fil de toute la collection.
+
+   Elle est la lèvre haute de la plaque : même nuit, mêmes arrondis, collée au
+   liseré en annulant la gouttière de la grille. Sans fond, elle tombait sur la
+   bande d'horizon — le pixel le plus clair du ciel — et le compteur s'y
+   effaçait. Machine sur machine, jamais sur le monde. */
 .pager {
-  position: absolute;
-  bottom: 0;
-  left: 50%;
-  translate: -50% 0;
   display: flex;
   align-items: center;
+  justify-content: center;
   gap: 0.55rem;
-  padding: 0.32rem 0.85rem;
-  z-index: 60;
-  border: 1px solid var(--glass-line);
-  border-radius: 2px 10px 2px 10px;
-  background: rgba(3, 22, 38, 0.82);
-  backdrop-filter: blur(10px) saturate(1.4);
-  box-shadow:
-    inset 0 1px 0 var(--glass-hi),
-    0 4px 16px rgba(0, 10, 20, 0.5);
+  margin-bottom: calc(-1 * var(--frame-gap));
+  padding: 0.3rem 0.85rem;
+  border: 0;
+  border-radius: 4px 14px 0 0;
+  background: var(--nuit-tube);
+  backdrop-filter: none;
+  box-shadow: none;
 }
 
 .pip {
