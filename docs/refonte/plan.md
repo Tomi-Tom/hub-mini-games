@@ -3071,7 +3071,7 @@ dessus la plaque**.
     --phosphore: #f2f7f8;
   ```
 
-- [ ] **Étape 2 : écrire la mesure qui échoue**
+- [x] **Étape 2 : écrire la mesure qui échoue**
   `hub/scripts/mesure-contraste.mjs` : pour chacune des onze cartouches, mettre
   la cartouche au centre, capturer le rectangle de `[data-testid=panel-blurb]`,
   et calculer le contraste minimal entre la couleur du texte et **chaque colonne
@@ -3083,13 +3083,13 @@ dessus la plaque**.
   const pire = colonnes.reduce((min, c) => Math.min(min, contraste(encre, c)), Infinity);
   ```
 
-- [ ] **Étape 3 : le lancer, constater**
+- [x] **Étape 3 : le lancer, constater**
   ```bash
   node scripts/mesure-contraste.mjs
   ```
   Attendu : `✗ TBP-005 — pitch 1,57:1` et `✗ TBP-009 — pitch 1,57:1`.
 
-- [ ] **Étape 4 : le reflet s'arrête au bord de la scène**
+- [x] **Étape 4 : le reflet s'arrête au bord de la scène**
   Le `overflow: hidden` posé sur `.stage` à la tâche C2 coupe déjà le reflet.
   Ce qui reste est de le rendre inoffensif dans la scène elle-même :
   ```css
@@ -3111,13 +3111,13 @@ dessus la plaque**.
   }
   ```
 
-- [ ] **Étape 5 : relancer, vérifier**
+- [x] **Étape 5 : relancer, vérifier**
   ```bash
   node scripts/mesure-contraste.mjs; echo "code = $?"
   ```
   Attendu : onze `✓`, tous au-dessus de 4,5:1, `code = 0`.
 
-- [ ] **Étape 6 : commit**
+- [x] **Étape 6 : commit**
   ```bash
   git commit -am "Retire le reflet de sous le texte de la fiche
 
