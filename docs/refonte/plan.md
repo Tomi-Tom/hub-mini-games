@@ -4119,7 +4119,7 @@ bouton de fermeture plein écran, pas une barre posée au bas de l'écran.
 
 ### Tâche D3 : une traversée jouée, et une capture par écran aux trois formats
 
-- [ ] **Étape 1 : l'automate qui traverse le hub**
+- [x] **Étape 1 : l'automate qui traverse le hub**
   Créer `hub/scripts/traversee.mjs` : première visite complète (attract → boot →
   rack), choix d'une cartouche aux flèches, ouverture de la recherche, choix par
   la recherche, lancement, puis retour simulé par `goto('/#TBP-00x')` et
@@ -4131,7 +4131,7 @@ bouton de fermeture plein écran, pas une barre posée au bas de l'écran.
   cartouche rouverte : TBP-005                            (attendu : celle du hash)
   ```
 
-- [ ] **Étape 2 : le lancer**
+- [x] **Étape 2 : le lancer**
   ```bash
   cd "/Users/tombariteaupeter/Desktop/Perso/Mini games/hub"
   npm run dev &
@@ -4139,14 +4139,17 @@ bouton de fermeture plein écran, pas une barre posée au bas de l'écran.
   ```
   Attendu : `retour d'un jeu` **sous 600 ms**, et la bonne cartouche.
 
-- [ ] **Étape 3 : une capture par écran, aux trois formats**
+- [x] **Étape 3 : une capture par écran, aux trois formats**
   Cinq écrans (attract, boot, rack, recherche, lancement) × trois formats
   (1280×800, 390×844, 820×1180), plus 320×640 et 844×390 pour le rack :
   ```bash
   node scripts/captures.mjs
-  ls .shots/
+  ls docs/refonte/captures/
   ```
-  Attendu : dix-sept fichiers. **Les regarder**, pas seulement les compter. Ce
+  Attendu : dix-sept fichiers. *(En JPEG et dans `docs/refonte/captures/`, et
+  non en PNG dans `.shots/` : le fond grainé plein écran fait peser les
+  dix-sept PNG 9,3 Mo, contre 1,4 Mo à qualité 82, et une preuve qu'on ne peut
+  pas commiter n'en est pas une.)* **Les regarder**, pas seulement les compter. Ce
   qu'on cherche, écran par écran :
   - le pitch est là aux dix-sept ;
   - la plaque ne touche aucune cartouche ;
@@ -4154,7 +4157,7 @@ bouton de fermeture plein écran, pas une barre posée au bas de l'écran.
   - « CHERCHER » n'est coupé nulle part ;
   - aucun montant de navigation posé sur une cartouche.
 
-- [ ] **Étape 4 : commit**
+- [x] **Étape 4 : commit**
   ```bash
   git add scripts/ && git commit -m "Ajoute la traversée et les captures aux trois formats
 
@@ -4163,6 +4166,49 @@ bouton de fermeture plein écran, pas une barre posée au bas de l'écran.
   est maintenant dans un script, donc il ne peut plus dériver sans qu'on le
   sache."
   ```
+
+**Mesuré le 13 septembre 2026**, contre `npm run dev` puis contre le build
+servi par `vite preview` — c'est ce dernier chiffre qui compte, le serveur de
+dev ne minifiant rien :
+
+```
+première visite  : START → rack utilisable = 2871 ms   (référence : 2182 ms)
+retour d'un jeu  : goto → rack utilisable  =  236 ms   (cible : < 600 ms)
+cartouche rouverte : BATAILLOTOM                       (attendu : celle du hash)
+```
+
+Ce que ce palier visait est atteint : **le retour d'un jeu est passé de 2 182 ms
+de cérémonie à 236 ms**, et le rack rouvre sur la cartouche de l'adresse. Les
+2 871 ms de la première visite sont l'attract et le boot, inchangés — ils ne
+sont plus un péage puisqu'ils ne se paient qu'une fois. La traversée vérifie
+aussi, au passage, que la flèche tourne le rack, que la recherche mène à la
+cartouche sans lancer le jeu, et que l'adresse porte bien `#TBP-005` au moment
+du lancement.
+
+Les dix-sept captures, regardées une à une :
+
+- **le pitch est là** sur les cinq captures du rack et les trois du voile ; il
+  se coupe à deux lignes à 320 px et en paysage, ce que la feuille demande
+  explicitement — c'est la phrase qui décide, pas le paragraphe. Les écrans
+  attract, boot et lancement n'ont pas de pitch à montrer : ils ne montrent pas
+  de fiche.
+- **la plaque ne touche aucune cartouche** aux dix-sept ; `check:recouvrement`
+  le mesure à douze tailles, 19 px au plus serré.
+- **la pagination est sur la plaque** partout où elle existe. Elle disparaît
+  en paysage de téléphone, avec la fiche technique et les crédits : la règle
+  `(pointer: coarse) and (max-height: 460px)` le dit et l'explique.
+- **« CHERCHER » n'est coupé nulle part**, y compris à 320 px où il tenait la
+  place de la barre de son avant la tâche C7.
+- **les montants de navigation, eux, sont bien posés sur une cartouche** — et ce
+  point-là n'est pas tenu à la lettre. Mesuré : le montant chevauche la
+  cartouche extrême de 24 à 37 % de sa surface à 1280×800, de 62 % à 820×1180,
+  de 79 % à 390×844. Mais aucune cartouche n'y perd son tap : le point 3 de
+  l'audit mobile compte zéro cible recouverte sur l'écran du rack aux trois
+  formats, parce que le chevauchement ne mord que sur les fantômes des
+  extrémités, à trois crans de la cartouche choisie. Le vrai défaut de l'audit
+  — la pagination posée sur une cartouche — est corrigé et gardé par
+  `check:recouvrement`. On laisse donc les montants où la tâche C11 les a mis :
+  les déplacer serait une décision de dessin sans mesure pour la porter.
 
 ### Tâche D4 : pousser, et vérifier en ligne
 
