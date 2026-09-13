@@ -19,4 +19,11 @@ describe('la fiche', () => {
     expect(screen.getAllByTestId('panel-blurb')).toHaveLength(1)
     expect(screen.queryByText(GAMES[3].blurb)).toBeNull()
   })
+
+  it('montre les trois faits avant les quatre barres', () => {
+    render(<InfoPanel game={GAMES[0]} onLaunch={() => {}} />)
+    const faits = screen.getByTestId('panel-faits')
+    const stats = screen.getByTestId('panel-stats')
+    expect(faits.compareDocumentPosition(stats) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+  })
 })

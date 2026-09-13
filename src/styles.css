@@ -1804,6 +1804,38 @@ kbd {
   gap: 0.5rem;
 }
 
+/* Les trois faits qui décident : durée, avec qui, au doigt ou au clavier. Ils
+   passent avant les barres, et se lisent comme les clés de la fiche — mono,
+   ambre — avec la valeur en encre pleine. */
+.panel-faits {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.25rem;
+}
+
+.panel-faits li {
+  display: grid;
+  grid-template-columns: 3.6rem 1fr;
+  align-items: baseline;
+  gap: 0.5rem;
+}
+
+.fait-cle {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.2em;
+  color: var(--ambre);
+}
+
+.fait-val {
+  font-size: 0.92rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--phosphore);
+}
+
 .stats-caption {
   margin: 0;
   font-family: var(--font-mono);
@@ -1812,6 +1844,8 @@ kbd {
   color: var(--ink-dim);
 }
 
+/* Les quatre barres, en retrait : elles restent, mais plus petites et moins
+   allumées — elles ne sont plus ce qu'on lit en premier. */
 .stats {
   list-style: none;
   margin: 0;
@@ -1819,6 +1853,7 @@ kbd {
   display: grid;
   gap: 0.3rem;
   flex: 1;
+  opacity: 0.72;
 }
 
 .stats li {
@@ -1830,7 +1865,7 @@ kbd {
 
 .stat-label {
   font-family: var(--font-mono);
-  font-size: 0.7rem;
+  font-size: 0.62rem;
   letter-spacing: 0.14em;
   color: #cfeaf7;
 }
@@ -2803,6 +2838,7 @@ kbd {
   .repo {
     display: none;
   }
+
 }
 
 @media (max-width: 760px) {
@@ -2837,6 +2873,15 @@ kbd {
     --case-w: clamp(148px, min(27cqw, 65cqh), 440px);
   }
 
+  /* Écran bas : les quatre barres se replient. Depuis que les trois faits
+     passent devant elles, c'est la colonne droite de la plaque qui décide de
+     sa hauteur, et à 620 px de haut elle remordait le rack de cinq pixels. Les
+     barres sont ce qu'on consulte ; le téléphone couché fait déjà ce choix. */
+  .stats-caption,
+  .stats {
+    display: none;
+  }
+
   /* Écran bas : le pitch se resserre, il ne disparaît pas. */
   .panel-blurb {
     font-size: 0.95rem;
@@ -2860,6 +2905,36 @@ kbd {
   .rack,
   .nav {
     --case-w: clamp(132px, min(46cqw, 65cqh), 440px);
+  }
+}
+
+/* Les trois faits ont pris la place, et à 320 × 640 la plaque remordait le
+   rack : le pitch tient en deux lignes, comme au téléphone couché, et les faits
+   se serrent. Ils restent — c'est ce qui décide. La règle vient après celle du
+   `max-height: 700px`, qui clampe à trois lignes, parce qu'elle la corrige. */
+@media (max-width: 360px) {
+  .panel-blurb {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .panel-faits {
+    gap: 0.12rem;
+  }
+
+  .fait-cle {
+    font-size: 0.6rem;
+  }
+
+  .fait-val {
+    font-size: 0.82rem;
+    line-height: 1.25;
+  }
+
+  .launch {
+    margin-top: 0;
   }
 }
 

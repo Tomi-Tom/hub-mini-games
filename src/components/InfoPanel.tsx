@@ -51,8 +51,27 @@ export function InfoPanel({ game, onLaunch }: { game: Game; onLaunch: () => void
       </div>
 
       <div className="panel-right glass">
+        {/* Trois faits d'abord : durée d'une partie, seul ou à plusieurs, au
+            doigt ou au clavier. Les quatre barres viennent après, et
+            redeviennent ce qu'elles sont — une plaisanterie de fiche de
+            bagnole, à leur place et pas au centre. */}
+        <ul className="panel-faits" data-testid="panel-faits">
+          <li>
+            <span className="fait-cle">DURÉE</span>
+            <span className="fait-val">{game.faits.duree}</span>
+          </li>
+          <li>
+            <span className="fait-cle">AVEC</span>
+            <span className="fait-val">{game.faits.ensemble}</span>
+          </li>
+          <li>
+            <span className="fait-cle">AU</span>
+            <span className="fait-val">{game.faits.commande}</span>
+          </li>
+        </ul>
+
         <p className="stats-caption">FICHE TECHNIQUE</p>
-        <ul className="stats">
+        <ul className="stats" data-testid="panel-stats">
           {game.stats.map((s) => (
             <li key={s.label}>
               <span className="stat-label">{s.label}</span>
