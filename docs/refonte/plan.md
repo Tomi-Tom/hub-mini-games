@@ -4061,14 +4061,14 @@ mesurer**, sinon le rapport parle d'un écran qu'on n'a pas demandé. » Pour le
 hub, l'état à semer est double : la cartouche (par le hash) et le fait d'avoir
 déjà visité (pour sauter l'attract).
 
-- [ ] **Étape 1 : l'accueil, cérémonie comprise**
+- [x] **Étape 1 : l'accueil, cérémonie comprise**
   ```bash
   cd "/Users/tombariteaupeter/Desktop/Perso/Mini games"
   npm run audit:mobile -- http://localhost:5180 --clic ".attract-hit"
   ```
   Attendu : les huit points verts aux trois formats.
 
-- [ ] **Étape 2 : le rack au retour d'un jeu, sans cérémonie**
+- [x] **Étape 2 : le rack au retour d'un jeu, sans cérémonie**
   C'est l'écran que l'outil ne voyait pas, et c'est celui où l'on passe du temps.
   ```bash
   npm run audit:mobile -- "http://localhost:5180/#TBP-005"
@@ -4076,19 +4076,46 @@ déjà visité (pour sauter l'attract).
   Attendu : les huit points verts, **sans `--clic`** — l'absence de clic est
   elle-même la vérification que l'URL suffit à ouvrir le rack.
 
-- [ ] **Étape 3 : la recherche ouverte**
+- [x] **Étape 3 : la recherche ouverte**
   ```bash
-  npm run audit:mobile -- "http://localhost:5180/#TBP-005" --clic "Rechercher un jeu"
+  npm run audit:mobile -- "http://localhost:5180/#TBP-005" --clic ".search-open"
   ```
   Attendu : les huit points verts. Le voile de recherche est un écran à part
   entière et il n'avait jamais été mesuré.
+  *(Le plan écrivait `--clic "Rechercher un jeu"` : c'est l'`aria-label` du
+  bouton, et l'outil cherche un texte à l'écran, où l'on lit « CHERCHER ». Le
+  clic ne trouvait rien, l'outil le disait en gris, et les trois formats
+  passaient au vert sur un voile jamais ouvert. Le sélecteur `.search-open`, que
+  l'outil accepte aussi, ne peut pas rater.)*
 
-- [ ] **Étape 4 : si un point tombe**
+- [x] **Étape 4 : si un point tombe**
   Relire l'avertissement de `docs/mobile.md` : « l'outil n'a pas d'autorité sur
   le document ». Un carrousel dont les voisines dépassent est une mise en page ;
   une couche d'attraction plein écran est faite pour passer devant. **Quand la
   mesure et la règle divergent, c'est la mesure qu'on répare** — mais seulement
   après avoir regardé la capture.
+
+**Mesuré le 13 septembre 2026.** Étapes 1 et 2 : les quinze points verts aux
+trois formats du premier coup, et l'étape 2 sans un seul clic — le hash ouvre
+bien le rack sur BATAILLOTOM, sans attract. L'étape 3, une fois son clic
+réparé, a sorti trois écrans rouges et deux défauts bien réels :
+
+- **le champ de recherche mesurait 36 px de haut**, sous le pouce aux trois
+  formats. Plancher de 44 px posé sur `.search-input` ; le point 2 repasse au
+  vert sans que le dessin bouge d'un pixel.
+- **douze cibles recouvertes** : CHERCHER, les deux flèches, la cartouche
+  active et LANCER, tous sous le voile. Le recouvrement, lui, est voulu — c'est
+  ce que fait un voile — mais l'outil venait de mettre le doigt sur autre chose :
+  le dialogue se disait `aria-modal` et ne l'était pas. La tabulation sortait du
+  panneau et allait presser ces boutons-là. `inert` sur `.frame` pendant la
+  recherche ; vingt tabulations d'affilée restent maintenant dans le voile, et
+  un test de rendu le garde.
+
+Le point 3 reste en échec après correction, et c'est le cas prévu à l'étape 4 :
+l'outil compte les rectangles, il n'a pas de notion de modalité, et un voile
+qui ne recouvrirait rien ne serait pas un voile. La capture le confirme. Le
+point 6 sort en note, jamais en verdict : la commande qu'il signale est le
+bouton de fermeture plein écran, pas une barre posée au bas de l'écran.
 
 ### Tâche D3 : une traversée jouée, et une capture par écran aux trois formats
 

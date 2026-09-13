@@ -332,7 +332,13 @@ export function App() {
         />
       )}
 
-      <div className="frame">
+      {/* Le voile de recherche se dit `aria-modal`, mais rien ne l'était : la
+          tabulation sortait du panneau et allait presser CHERCHER, les flèches
+          de navigation et LANCER, tous posés sous le voile et parfaitement
+          atteignables. `inert` rend au dialogue ce que son attribut promettait
+          — et c'est ce que l'audit mobile voyait par l'autre bout, en comptant
+          douze cibles recouvertes. */}
+      <div className="frame" inert={searching && live}>
         <header className="topbar">
           <div className="brand">
             <span className="brand-mark" aria-hidden="true" />

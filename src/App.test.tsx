@@ -22,3 +22,15 @@ describe('le rack, pour qui ne le voit pas', () => {
     expect(annonce).toHaveTextContent(/2 sur 11/i)
   })
 })
+
+describe('le voile de recherche', () => {
+  it("rend le rack inerte, pour que la tabulation ne sorte pas du dialogue", async () => {
+    window.location.hash = '#TBP-001'
+    const { container } = render(<App />)
+    const cadre = container.querySelector('.frame')
+    expect(cadre).not.toHaveAttribute('inert')
+    await userEvent.keyboard('/')
+    expect(screen.getByRole('dialog')).toBeInTheDocument()
+    expect(cadre).toHaveAttribute('inert')
+  })
+})
