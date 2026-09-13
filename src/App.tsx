@@ -10,6 +10,7 @@ import { Cartridge } from './components/Cartridge'
 import { InfoPanel } from './components/InfoPanel'
 import { Rideau, useVolume } from '@tombp/arcade'
 import { hashDepuisId, idDepuisHash, indexDepuisHash } from './lib/hash'
+import { ecartAnneau } from './lib/anneau'
 import { VolumeBar } from './components/VolumeBar'
 import {
   sfxBoot,
@@ -20,13 +21,6 @@ import {
   sfxMove,
   sfxPowerDown,
 } from './lib/audio'
-
-/** Distance signée la plus courte entre deux index sur un anneau de `n`. */
-function ringOffset(i: number, index: number, n: number) {
-  let d = (((i - index) % n) + n) % n
-  if (d > n / 2) d -= n
-  return d
-}
 
 type Phase = 'attract' | 'boot' | 'hub'
 
@@ -394,7 +388,7 @@ export function App() {
 
           <div className="rack" ref={rackRef} role="listbox" aria-label="Mini-jeux disponibles">
             {rack.map((g, i) => {
-              const offset = ringOffset(i, index, N)
+              const offset = ecartAnneau(i, index, N)
               return (
                 <Cartridge
                   key={g.id}
