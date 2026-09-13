@@ -2744,7 +2744,7 @@ qu'est le jeu, et c'est la première qu'on supprime.
 - Modifier : `hub/src/components/InfoPanel.tsx:27-38`
 - Test : `hub/src/components/InfoPanel.test.tsx` (créé ici)
 
-- [ ] **Étape 1 : le socle de test du hub**
+- [x] **Étape 1 : le socle de test du hub**
   Créer `hub/vitest.config.ts` :
   ```ts
   import { defineConfig } from 'vitest/config'
@@ -2754,7 +2754,7 @@ qu'est le jeu, et c'est la première qu'on supprime.
   export default defineConfig({ plugins: [react()], ...configVitestRendu() })
   ```
 
-- [ ] **Étape 2 : écrire le test qui échoue**
+- [x] **Étape 2 : écrire le test qui échoue**
   `hub/src/components/InfoPanel.test.tsx` :
   ```tsx
   import { render, screen } from '@testing-library/react'
@@ -2781,14 +2781,14 @@ qu'est le jeu, et c'est la première qu'on supprime.
   })
   ```
 
-- [ ] **Étape 3 : lancer et vérifier l'échec**
+- [x] **Étape 3 : lancer et vérifier l'échec**
   ```bash
   cd "/Users/tombariteaupeter/Desktop/Perso/Mini games/hub"
   npm test -- InfoPanel
   ```
   Attendu : ÉCHEC — `Unable to find an element by: [data-testid="panel-blurb"]`.
 
-- [ ] **Étape 4 : un seul pitch, celui du jeu**
+- [x] **Étape 4 : un seul pitch, celui du jeu**
   Dans `hub/src/components/InfoPanel.tsx`, remplacer les lignes 27 à 38 par :
   ```tsx
         {/* Un seul pitch, celui du jeu courant.
@@ -2802,7 +2802,7 @@ qu'est le jeu, et c'est la première qu'on supprime.
         </p>
   ```
 
-- [ ] **Étape 5 : le pitch ne se masque plus**
+- [x] **Étape 5 : le pitch ne se masque plus**
   Dans `styles.css:2662-2671`, retirer `.panel-blurb` de la règle
   `@media (max-width: 1080px)` — n'y laisser que `.screen-title` :
   ```css
@@ -2839,7 +2839,7 @@ qu'est le jeu, et c'est la première qu'on supprime.
   couché, `styles.css:2724+`), **ne pas** ajouter `.panel-blurb` à la liste des
   masqués : à cette hauteur il passe à `-webkit-line-clamp: 2`.
 
-- [ ] **Étape 6 : mettre à jour le CSS de la case**
+- [x] **Étape 6 : mettre à jour le CSS de la case**
   `styles.css:1684-1704` : `.panel-blurb` n'est plus une grille d'empilement.
   ```css
   /* 64ch plutôt que 56 : la police est très condensée, et ces quelques signes
@@ -2856,21 +2856,21 @@ qu'est le jeu, et c'est la première qu'on supprime.
   ```
   (`--phosphore` est déclarée à la tâche C3.)
 
-- [ ] **Étape 7 : lancer, vérifier**
+- [x] **Étape 7 : lancer, vérifier**
   ```bash
   npm test -- InfoPanel
   npm run typecheck
   ```
   Attendu : `Tests 2 passed (2)`, typecheck sans erreur.
 
-- [ ] **Étape 8 : vérifier à l'œil, aux cinq tailles qui masquaient**
+- [x] **Étape 8 : vérifier à l'œil, aux cinq tailles qui masquaient**
   ```bash
   npm run dev &
   node -e "const{chromium}=require('playwright');(async()=>{const b=await chromium.launch();for(const[l,h]of[[1100,700],[1024,768],[960,640],[900,620],[820,1180],[320,640]]){const p=await b.newPage({viewport:{width:l,height:h}});await p.goto('http://localhost:5180');await p.click('.attract-hit');await p.waitForTimeout(2600);const v=await p.locator('[data-testid=panel-blurb]').isVisible();console.log(l+'x'+h,'pitch',v?'VISIBLE':'CACHÉ');await p.close()}await b.close()})()"
   ```
   Attendu : **`VISIBLE` six fois sur six.**
 
-- [ ] **Étape 9 : commit**
+- [x] **Étape 9 : commit**
   ```bash
   git commit -am "Rend le pitch visible partout, y compris à 320 px
 

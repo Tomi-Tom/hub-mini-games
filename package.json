@@ -17,18 +17,23 @@
     "check": "npm run build && npm test"
   },
   "dependencies": {
-    "@tombp/arcade": "file:packages/arcade",
     "@fontsource/barlow-condensed": "^5.1.1",
     "@fontsource/michroma": "^5.1.1",
     "@fontsource/press-start-2p": "^5.3.0",
     "@fontsource/share-tech-mono": "^5.1.1",
+    "@tombp/arcade": "file:packages/arcade",
     "react": "^19.0.0",
     "react-dom": "^19.0.0"
   },
   "devDependencies": {
+    "@testing-library/jest-dom": "^6.6.3",
+    "@testing-library/react": "^16.1.0",
+    "@testing-library/user-event": "^14.5.2",
     "@types/react": "^19.0.8",
     "@types/react-dom": "^19.0.3",
     "@vitejs/plugin-react": "^4.3.4",
+    "jsdom": "^26.0.0",
+    "playwright": "^1.63.0",
     "typescript": "^5.7.3",
     "vite": "^6.0.11",
     "vitest": "^3.0.5"
