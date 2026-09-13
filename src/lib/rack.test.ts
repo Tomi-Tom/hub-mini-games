@@ -6,6 +6,7 @@ import { appliquerConfig } from './rack'
 const jeu = (id: string): Game => ({
   id, title: id, subtitle: '', genre: '', players: '', year: '',
   url: null, repo: null, status: 'live', blurb: '', stats: [],
+  faits: { duree: '', ensemble: '', commande: 'les deux' },
   palette: { ink: '#000', base: '#000', glow: '#000', accent: '#000' },
   art: 'none',
 })

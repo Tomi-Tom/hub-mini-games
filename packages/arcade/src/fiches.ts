@@ -36,6 +36,21 @@ export interface Fiche {
   /** Barres de stats du HUD, 0-100, façon fiche technique de bagnole */
   stats: { label: string; value: number }[]
   /**
+   * Les trois faits qui décident, et que les quatre barres ne disaient pas.
+   *
+   * VITESSE 062 · TACTIQUE 094 · AMITIÉ 018 : c'est drôle une fois, c'est un
+   * décor la deuxième, et cela occupait la moitié de la surface
+   * d'information. Ce qu'on cherche vraiment avant de cliquer, c'est combien
+   * de temps ça prend, s'il faut quelqu'un d'autre, et si ça se joue au doigt.
+   */
+  faits: {
+    /** « 5 min », « 10 à 20 min ». Mesurée, pas devinée. */
+    duree: string
+    /** « seul », « à 2, avec des robots », « à 4, tous connectés ». */
+    ensemble: string
+    commande: 'doigt' | 'clavier' | 'les deux'
+  }
+  /**
    * Palette du jeu. `base` teinte l'illustration de l'étiquette, `shell` le
    * plastique de la cartouche. Les deux sont dissociés pour pouvoir donner à
    * une cartouche une coque qui contraste avec son artwork ; sans `shell`, la
@@ -68,6 +83,12 @@ export interface Fiche {
  */
 export type Game = Fiche
 
+/*
+ * Les onze `faits.duree` sont des estimations lues dans le code, pas des
+ * mesures — les audits ne donnent que Lutom (≈ 50 min par défaut) et Belotom
+ * (92 s de temps machine par donne). Chaque plan de refonte mesure la sienne
+ * par simulation et corrige sa ligne ici.
+ */
 export const FICHES: readonly Fiche[] = [
   {
     id: 'TBP-001',
@@ -87,6 +108,7 @@ export const FICHES: readonly Fiche[] = [
       { label: 'CHAOS', value: 71 },
       { label: 'AMITIÉ', value: 18 },
     ],
+    faits: { duree: '20 à 30 min', ensemble: 'à 4, tous connectés', commande: 'les deux' },
     // Coque bordeaux comme le dos des cartes, étiquette verte comme le tapis :
     // sans ça la cartouche se noyait dans la plaine verte du décor.
     palette: { ink: '#04211a', base: '#0d8f5f', glow: '#8bffc8', accent: '#ffd54a', shell: '#8c2233' },
@@ -110,6 +132,7 @@ export const FICHES: readonly Fiche[] = [
       { label: 'CHAOS', value: 97 },
       { label: 'AMITIÉ', value: 4 },
     ],
+    faits: { duree: '10 à 30 min', ensemble: 'seul', commande: 'clavier' },
     palette: { ink: '#1a1109', base: '#9b5e2a', glow: '#e8b84b', accent: '#c8922a' },
     art: 'gear',
   },
@@ -131,6 +154,7 @@ export const FICHES: readonly Fiche[] = [
       { label: 'CHAOS', value: 88 },
       { label: 'AMITIÉ', value: 11 },
     ],
+    faits: { duree: '15 à 50 min', ensemble: 'à 2 à 4, tous connectés', commande: 'les deux' },
     // Bois verni pour la coque, parchemin et laiton pour l'étiquette : un vrai
     // plateau posé sur une table, à distance du vert et du cuivre des voisines.
     palette: { ink: '#2a1608', base: '#c98b3a', glow: '#ffe0ae', accent: '#e6b93f', shell: '#7d4a24' },
@@ -154,6 +178,7 @@ export const FICHES: readonly Fiche[] = [
       { label: 'CHAOS', value: 22 },
       { label: 'AMITIÉ', value: 63 },
     ],
+    faits: { duree: '5 à 10 min', ensemble: 'à 2, tous connectés', commande: 'les deux' },
     // MastomMind — le cyan signature était absent de la cartouche : le jeu est
     // bleu-violet dans le rack et cyan à l'arrivée, donc l'arrivée se lit comme
     // un changement de site. Le projecteur reprend `--neon: #22e2f5`, que
@@ -181,6 +206,7 @@ export const FICHES: readonly Fiche[] = [
       { label: 'CHAOS', value: 84 },
       { label: 'AMITIÉ', value: 9 },
     ],
+    faits: { duree: '5 à 15 min', ensemble: 'à 2 à 8, tous connectés', commande: 'doigt' },
     // Bataillotom — la cartouche annonçait marine et rouge urgence ; le jeu est
     // un tapis vert et de l'or, `--color-felt-500: #1d5734` et
     // `--color-gold: #d9a53c`. Aucune couleur commune, donc.
@@ -212,6 +238,7 @@ export const FICHES: readonly Fiche[] = [
       { label: 'CHAOS', value: 66 },
       { label: 'AMITIÉ', value: 81 },
     ],
+    faits: { duree: '15 à 25 min', ensemble: 'à 2 à 6, tous connectés', commande: 'les deux' },
     // Papier et feutre : le carnet de score posé sur la table de famille, à
     // l'écart du bois, du cuivre et du néon des voisines.
     palette: { ink: '#2b2418', base: '#c8b28a', glow: '#fff3d8', accent: '#2f6b52', shell: '#8a7048' },
@@ -235,6 +262,7 @@ export const FICHES: readonly Fiche[] = [
       { label: 'CHAOS', value: 31 },
       { label: 'AMITIÉ', value: 55 },
     ],
+    faits: { duree: '5 à 10 min', ensemble: 'à 2, tous connectés', commande: 'clavier' },
     // Le bleu de plateau télé et le rouge de la case bien placée : les deux
     // couleurs du jeu, et personne d'autre dans le rack ne porte ce bleu-là.
     palette: { ink: '#eef2ff', base: '#12276b', glow: '#7f9dff', accent: '#f2c230', shell: '#c22b2b' },
@@ -258,6 +286,7 @@ export const FICHES: readonly Fiche[] = [
       { label: 'CHAOS', value: 14 },
       { label: 'AMITIÉ', value: 96 },
     ],
+    faits: { duree: '10 à 40 min', ensemble: 'seul ou à 6, tous connectés', commande: 'les deux' },
     // Bois chaud sous une lampe : la table du soir. Aucune autre cartouche du
     // rack ne porte ce brun, et c'est ce qui la rend reconnaissable en vignette.
     palette: { ink: '#f4ece1', base: '#6b4b2a', glow: '#f2d9a8', accent: '#d98d3a', shell: '#3b3126' },
@@ -284,6 +313,7 @@ export const FICHES: readonly Fiche[] = [
       { label: 'CHAOS', value: 82 },
       { label: 'AMITIÉ', value: 0 },
     ],
+    faits: { duree: '3 à 5 min', ensemble: 'seul', commande: 'clavier' },
     // Rafalotom — violet prune et jade contre un jeu qui est noir et bleu :
     // `--fond: #000`, `--accent: #41a6f6`. Le commentaire d'origine assumait le
     // choix (« personne n'y porte le violet »), c'est-à-dire que la couleur
@@ -314,6 +344,7 @@ export const FICHES: readonly Fiche[] = [
       { label: 'CHAOS', value: 24 },
       { label: 'AMITIÉ', value: 0 },
     ],
+    faits: { duree: '3 min', ensemble: 'seul', commande: 'les deux' },
     // Cyan sur noir d'encre : c'est la couleur d'un oscilloscope, et le fond de
     // l'écran du jeu en est un. Le rack n'a aucun cyan franc — les bleus
     // existants tirent tous vers le marine — donc la cartouche se reconnaît en
@@ -339,6 +370,7 @@ export const FICHES: readonly Fiche[] = [
       { label: 'CHAOS', value: 58 },
       { label: 'AMITIÉ', value: 34 },
     ],
+    faits: { duree: '5 min', ensemble: 'seul', commande: 'les deux' },
     // Crème et rose fraise : les dix autres coques sont sombres — bordeaux,
     // cuivre, bois, marine, prune, cyan — et aucune n'est claire. Une boîte de
     // pâtissier posée au milieu du rack se reconnaît donc de loin sans qu'on

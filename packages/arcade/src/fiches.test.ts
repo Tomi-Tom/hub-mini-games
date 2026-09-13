@@ -53,6 +53,14 @@ describe('le catalogue', () => {
     expect(fiche('TBP-009').palette.accent.toLowerCase()).toBe('#41a6f6') // --accent
   })
 
+  it('dit les trois faits qui aident à choisir', () => {
+    for (const f of FICHES) {
+      expect(f.faits.duree, f.id).toMatch(/min/)
+      expect(f.faits.ensemble, f.id).toBeTruthy()
+      expect(['doigt', 'clavier', 'les deux'], f.id).toContain(f.faits.commande)
+    }
+  })
+
   it('se retrouve par identifiant, et jette sur un identifiant inconnu', () => {
     const t: Fiche = fiche('TBP-011')
     expect(t.title).toBe('TARTOTOM')

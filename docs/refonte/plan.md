@@ -3782,7 +3782,7 @@ faut-il des amis connectés ? est-ce jouable au doigt ?
 - Test : `hub/packages/arcade/src/fiches.test.ts`,
   `hub/src/components/InfoPanel.test.tsx`
 
-- [ ] **Étape 1 : le test qui échoue**
+- [x] **Étape 1 : le test qui échoue**
   Dans `fiches.test.ts` :
   ```ts
   it('dit les trois faits qui aident à choisir', () => {
@@ -3803,9 +3803,9 @@ faut-il des amis connectés ? est-ce jouable au doigt ?
   })
   ```
 
-- [ ] **Étape 2 : lancer, vérifier l'échec.**
+- [x] **Étape 2 : lancer, vérifier l'échec.**
 
-- [ ] **Étape 3 : le type et les données**
+- [x] **Étape 3 : le type et les données**
   Dans `fiches.ts`, ajouter à l'interface `Fiche` :
   ```ts
     /**
@@ -3844,7 +3844,7 @@ faut-il des amis connectés ? est-ce jouable au doigt ?
   Chaque plan de refonte mesure la sienne par simulation et corrige la ligne :
   c'est écrit dans « Ce que ce plan ne fait pas ».
 
-- [ ] **Étape 4 : la fiche les montre en premier**
+- [x] **Étape 4 : la fiche les montre en premier**
   Dans `InfoPanel.tsx`, avant `<p className="stats-caption">` :
   ```tsx
         {/* Trois faits d'abord : durée d'une partie, seul ou à plusieurs, au
@@ -3871,9 +3871,9 @@ faut-il des amis connectés ? est-ce jouable au doigt ?
   `--ambre` et `var(--font-mono)`, les valeurs en `--phosphore` ; et les quatre
   barres passent à `opacity: 0.72` avec `font-size: 0.62rem` sur les libellés.
 
-- [ ] **Étape 5 : lancer, vérifier.** `npm test` → tout vert.
+- [x] **Étape 5 : lancer, vérifier.** `npm test` → tout vert.
 
-- [ ] **Étape 6 : commit**
+- [x] **Étape 6 : commit**
   ```bash
   git commit -am "Met les faits avant la plaisanterie sur la fiche
 
