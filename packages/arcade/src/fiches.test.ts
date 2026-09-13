@@ -41,6 +41,18 @@ describe('le catalogue', () => {
     }
   })
 
+  it('ne donne pas deux fois la même coque à deux cartouches', () => {
+    const coques = FICHES.map((f) => (f.palette.shell ?? f.palette.base).toLowerCase())
+    expect(new Set(coques).size).toBe(coques.length)
+  })
+
+  it('porte la couleur signature des trois jeux que le rack travestissait', () => {
+    // Relevé dans les variables CSS de chaque jeu, à l'audit du 8 septembre.
+    expect(fiche('TBP-004').palette.glow.toLowerCase()).toBe('#22e2f5') // --neon
+    expect(fiche('TBP-005').palette.base.toLowerCase()).toBe('#1d5734') // --color-felt-500
+    expect(fiche('TBP-009').palette.accent.toLowerCase()).toBe('#41a6f6') // --accent
+  })
+
   it('se retrouve par identifiant, et jette sur un identifiant inconnu', () => {
     const t: Fiche = fiche('TBP-011')
     expect(t.title).toBe('TARTOTOM')

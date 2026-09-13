@@ -3630,7 +3630,7 @@ est déjà celle de la future identité** — c'est la partie qui ne rebougera p
 - Modifier : `hub/packages/arcade/src/fiches.ts` (les trois entrées)
 - Test : `hub/packages/arcade/src/fiches.test.ts` (une assertion de plus)
 
-- [ ] **Étape 1 : le test qui échoue**
+- [x] **Étape 1 : le test qui échoue**
   Ajouter dans `fiches.test.ts` :
   ```ts
   it('ne donne pas deux fois la même coque à deux cartouches', () => {
@@ -3646,9 +3646,9 @@ est déjà celle de la future identité** — c'est la partie qui ne rebougera p
   })
   ```
 
-- [ ] **Étape 2 : lancer, vérifier l'échec.** `npm test -w @tombp/arcade -- fiches`.
+- [x] **Étape 2 : lancer, vérifier l'échec.** `npm test -w @tombp/arcade -- fiches`.
 
-- [ ] **Étape 3 : les trois palettes**
+- [x] **Étape 3 : les trois palettes**
   Dans `fiches.ts`, remplacer les trois lignes `palette:` et leurs commentaires :
   ```ts
       // MastomMind — le cyan signature était absent de la cartouche : le jeu est
@@ -3685,14 +3685,14 @@ est déjà celle de la future identité** — c'est la partie qui ne rebougera p
       palette: { ink: '#f4f4f4', base: '#101820', glow: '#8fd0ff', accent: '#41a6f6', shell: '#0b0a10' },
   ```
 
-- [ ] **Étape 4 : lancer, vérifier**
+- [x] **Étape 4 : lancer, vérifier**
   ```bash
   npm test -w @tombp/arcade -- fiches
   npm test
   ```
   Attendu : `Tests 7 passed`, et les tests du hub verts.
 
-- [ ] **Étape 5 : vérifier à l'œil que le rack reste lisible**
+- [x] **Étape 5 : vérifier à l'œil que le rack reste lisible**
   ```bash
   npm run dev &
   node -e "const{chromium}=require('playwright');(async()=>{const b=await chromium.launch();for(const id of ['TBP-004','TBP-005','TBP-009']){const p=await b.newPage({viewport:{width:1280,height:800}});await p.goto('http://localhost:5180/#'+id);await p.waitForTimeout(1200);await p.screenshot({path:'.shots/rack-'+id+'.png'});await p.close()}await b.close()})()"
@@ -3702,7 +3702,7 @@ est déjà celle de la future identité** — c'est la partie qui ne rebougera p
   sombres — vérifier qu'elles ne se confondent pas au centre du rack. Si elles se
   confondent, c'est une **question pour Tom**, pas une décision d'exécutant.
 
-- [ ] **Étape 6 : commit**
+- [x] **Étape 6 : commit**
   ```bash
   git commit -am "Rend aux trois cartouches menteuses la couleur de leur jeu
 
