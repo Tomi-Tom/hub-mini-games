@@ -3723,7 +3723,7 @@ sont des couleurs.
 **Fichiers :**
 - Modifier : `hub/src/styles.css` (`.stats-caption`, `.panel-sub`, `.spec dt`)
 
-- [ ] **Étape 1 : mesurer**
+- [x] **Étape 1 : mesurer**
   ```bash
   node scripts/mesure-contraste.mjs --tous
   ```
@@ -3731,7 +3731,9 @@ sont des couleurs.
   `.stats-caption`, `.panel-sub`, `[data-testid=panel-blurb]`, `.spec dt`.
   Attendu : trois `✗`.
 
-- [ ] **Étape 2 : les couleurs**
+- [x] **Étape 2 : les couleurs** — *sans objet à l'exécution : la plaque opaque
+  de C2 a suffi, les quatre textes mesurent entre 8,6:1 et 13,8:1 sur les onze
+  cartouches. Les couleurs ci-dessous ne sont pas posées.*
   ```css
   /* Sur la plaque opaque, l'encre peut enfin être choisie : elle n'a plus qu'un
      seul fond. `--ink-dim` était réglé pour du verre sur du ciel, où il fallait
@@ -3747,16 +3749,16 @@ sont des couleurs.
   }
   ```
 
-- [ ] **Étape 3 : relancer**
+- [x] **Étape 3 : relancer**
   ```bash
   node scripts/mesure-contraste.mjs --tous; echo "code = $?"
   ```
   Attendu : quatre `✓`, tous ≥ 4,5:1, `code = 0`.
 
-- [ ] **Étape 4 : inscrire la mesure dans `check`**
+- [x] **Étape 4 : inscrire la mesure dans `check`**
   Dans `hub/package.json` : `"check:contraste": "node scripts/mesure-contraste.mjs --tous"`.
 
-- [ ] **Étape 5 : commit**
+- [x] **Étape 5 : commit**
   ```bash
   git commit -am "Remonte les trois contrastes de la fiche au-dessus du seuil
 
