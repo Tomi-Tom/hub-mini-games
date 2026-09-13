@@ -118,7 +118,7 @@ l'inverse de ce que fait le dépôt, et c'est cette contradiction qu'on éteint 
 - Créer : `Rythmotom/scripts/verifier-purete-depot.mjs`
 - Test : `Rythmotom/scripts/verifier-purete-depot.mjs` est lui-même le test
 
-- [ ] **Étape 1 : sauvegarder `_local/` hors du dépôt, avant tout**
+- [x] **Étape 1 : sauvegarder `_local/` hors du dépôt, avant tout**
   Les cartes sont des heures d'analyse. Elles doivent survivre à la manœuvre,
   et elles ne doivent pas survivre *dans* le dépôt.
   ```bash
@@ -134,7 +134,7 @@ l'inverse de ce que fait le dépôt, et c'est cette contradiction qu'on éteint 
   ```
   Attendu : `430` (429 fichiers + le dossier).
 
-- [ ] **Étape 2 : écrire le script qui échoue**
+- [x] **Étape 2 : écrire le script qui échoue**
   Créer `Rythmotom/scripts/verifier-purete-depot.mjs` :
   ```js
   #!/usr/bin/env node
@@ -199,7 +199,7 @@ l'inverse de ce que fait le dépôt, et c'est cette contradiction qu'on éteint 
   process.exit(fautes === 0 ? 0 : 1);
   ```
 
-- [ ] **Étape 3 : le lancer et vérifier qu'il échoue**
+- [x] **Étape 3 : le lancer et vérifier qu'il échoue**
   ```bash
   cd "/Users/tombariteaupeter/Desktop/Perso/Mini games/Rythmotom"
   node scripts/verifier-purete-depot.mjs; echo "code = $?"
@@ -207,7 +207,7 @@ l'inverse de ce que fait le dépôt, et c'est cette contradiction qu'on éteint 
   Attendu : `✗ _local/ — 429 fichier(s) suivis par git`, puis
   `✗ l'historique nomme encore … chemins interdits`, et `code = 1`.
 
-- [ ] **Étape 4 : corriger le `.gitignore`**
+- [x] **Étape 4 : corriger le `.gitignore`**
   Remplacer les lignes 17 à 31 de `Rythmotom/.gitignore` par :
   ```
   # `_local/` non plus. La distinction méritait d'être posée, elle a été posée à
@@ -231,7 +231,7 @@ l'inverse de ce que fait le dépôt, et c'est cette contradiction qu'on éteint 
   packages/client/public/appariement/
   ```
 
-- [ ] **Étape 5 : retirer les fichiers de l'index sans les effacer du disque**
+- [x] **Étape 5 : retirer les fichiers de l'index sans les effacer du disque**
   ```bash
   cd "/Users/tombariteaupeter/Desktop/Perso/Mini games/Rythmotom"
   git rm -r --cached _local
@@ -242,7 +242,7 @@ l'inverse de ce que fait le dépôt, et c'est cette contradiction qu'on éteint 
   toujours présents sur le disque. Si le second nombre est 0, le `--cached` a
   été oublié : restaurer depuis l'archive de l'étape 1 avant d'aller plus loin.
 
-- [ ] **Étape 6 : remettre les trois documents d'accord**
+- [x] **Étape 6 : remettre les trois documents d'accord**
   Dans `Rythmotom/README.md:31-34`, la phrase redevient vraie sans modification.
   La relire et vérifier qu'elle dit bien « les deux dossiers sont ignorés par
   git » ; si oui, ne rien toucher.
@@ -255,7 +255,7 @@ l'inverse de ce que fait le dépôt, et c'est cette contradiction qu'on éteint 
   `node scripts/verifier-purete-depot.mjs`.
   ```
 
-- [ ] **Étape 7 : inscrire le script dans les vérifications**
+- [x] **Étape 7 : inscrire le script dans les vérifications**
   Dans `Rythmotom/package.json`, ajouter au bloc `scripts` :
   ```json
   "check:purete-depot": "node scripts/verifier-purete-depot.mjs",
@@ -263,7 +263,7 @@ l'inverse de ce que fait le dépôt, et c'est cette contradiction qu'on éteint 
   et l'enchaîner dans le `check` existant (lire la valeur actuelle de `check`
   avant de la réécrire ; y ajouter ` && npm run check:purete-depot`).
 
-- [ ] **Étape 8 : relancer, vérifier qu'il ne reste que l'historique**
+- [x] **Étape 8 : relancer, vérifier qu'il ne reste que l'historique**
   ```bash
   node scripts/verifier-purete-depot.mjs; echo "code = $?"
   ```
@@ -271,7 +271,7 @@ l'inverse de ce que fait le dépôt, et c'est cette contradiction qu'on éteint 
   `✗ l'historique nomme encore …`, et `code = 1`. C'est normal : l'historique
   est la tâche A2, qui est destructive et que Tom lance lui-même.
 
-- [ ] **Étape 9 : commit**
+- [x] **Étape 9 : commit**
   ```bash
   git add -A
   git commit -m "Sort les cartes du répertoire personnel du dépôt, et le vérifie
@@ -432,7 +432,7 @@ chantier » ne s'excluent pas). Seul `GAMES.md:31` porte encore deux tirets.
 **Fichiers :**
 - Modifier : `GAMES.md:31`
 
-- [ ] **Étape 1 : corriger la ligne**
+- [x] **Étape 1 : corriger la ligne**
   Remplacer :
   ```markdown
   | TBP-009 | **Rafalotom**, run and gun solo en navigateur | 🟡 en chantier | `Rafalotom/` | — | — |
@@ -442,7 +442,7 @@ chantier » ne s'excluent pas). Seul `GAMES.md:31` porte encore deux tirets.
   | TBP-009 | **Rafalotom**, run and gun solo en navigateur | 🟡 en chantier | `Rafalotom/` | https://rafalotom.tombp.fr | [Tomi-Tom/Rafalotom](https://github.com/Tomi-Tom/Rafalotom) |
   ```
 
-- [ ] **Étape 2 : ajouter la phrase qui explique le statut**
+- [x] **Étape 2 : ajouter la phrase qui explique le statut**
   Après le tableau des statuts (`GAMES.md`, sous la ligne « Statuts : 🟢
   jouable · … »), ajouter :
   ```markdown
@@ -453,14 +453,14 @@ chantier » ne s'excluent pas). Seul `GAMES.md:31` porte encore deux tirets.
   même choix, commenté au même endroit.
   ```
 
-- [ ] **Étape 3 : vérifier la cohérence des deux registres**
+- [x] **Étape 3 : vérifier la cohérence des deux registres**
   ```bash
   cd "/Users/tombariteaupeter/Desktop/Perso/Mini games"
   grep -c "rafalotom.tombp.fr" GAMES.md hub/src/data/games.ts
   ```
   Attendu : `GAMES.md:1` et `hub/src/data/games.ts:1`.
 
-- [ ] **Étape 4 : commit**
+- [x] **Étape 4 : commit**
   ```bash
   git add GAMES.md
   git commit -m "Dit que Rafalotom est en ligne, parce qu'il l'est
@@ -532,13 +532,13 @@ les deux anciennes en une fois (tâche B4).
 - Créer : `hub/packages/arcade/tsconfig.json` et `tsconfig.build.json`
 - Créer : `hub/packages/arcade/src/index.ts`
 
-- [ ] **Étape 1 : déclarer l'espace de travail**
+- [x] **Étape 1 : déclarer l'espace de travail**
   Dans `hub/package.json`, après `"type": "module",` :
   ```json
   "workspaces": ["packages/*"],
   ```
 
-- [ ] **Étape 2 : le `package.json` du paquet**
+- [x] **Étape 2 : le `package.json` du paquet**
   Créer `hub/packages/arcade/package.json` :
   ```json
   {
@@ -586,7 +586,7 @@ les deux anciennes en une fois (tâche B4).
   `peerDependencies: ">=18"` et non `^19` : les onze jeux n'ont pas tous la même
   version de React, et le paquet n'emploie aucune API postérieure à 18.
 
-- [ ] **Étape 3 : les deux `tsconfig`**
+- [x] **Étape 3 : les deux `tsconfig`**
   `hub/packages/arcade/tsconfig.json` — le socle strict du hub, recopié :
   ```json
   {
@@ -625,7 +625,7 @@ les deux anciennes en une fois (tâche B4).
   }
   ```
 
-- [ ] **Étape 4 : le point d'entrée, vide pour l'instant**
+- [x] **Étape 4 : le point d'entrée, vide pour l'instant**
   `hub/packages/arcade/src/index.ts` :
   ```ts
   /**
@@ -643,7 +643,7 @@ les deux anciennes en une fois (tâche B4).
   export {}
   ```
 
-- [ ] **Étape 5 : installer et vérifier**
+- [x] **Étape 5 : installer et vérifier**
   ```bash
   cd "/Users/tombariteaupeter/Desktop/Perso/Mini games/hub"
   npm install
@@ -653,7 +653,7 @@ les deux anciennes en une fois (tâche B4).
   Attendu : `node_modules/@tombp/arcade` est un lien symbolique vers
   `../../packages/arcade`, et le typecheck sort sans erreur.
 
-- [ ] **Étape 6 : commit**
+- [x] **Étape 6 : commit**
   ```bash
   git add packages/arcade package.json package-lock.json
   git commit -m "Ouvre le paquet qui portera le cadre commun des onze jeux
@@ -675,7 +675,7 @@ n'est testée par rien ». Le socle s'écrit **une fois, ici**.
 - Créer : `hub/packages/arcade/vitest.config.ts`
 - Test : `hub/packages/arcade/src/test/socle.test.tsx`
 
-- [ ] **Étape 1 : écrire le test qui échoue**
+- [x] **Étape 1 : écrire le test qui échoue**
   `hub/packages/arcade/src/test/socle.test.tsx` :
   ```tsx
   import { describe, expect, it } from 'vitest'
@@ -707,7 +707,7 @@ n'est testée par rien ». Le socle s'écrit **une fois, ici**.
   })
   ```
 
-- [ ] **Étape 2 : le lancer et vérifier qu'il échoue**
+- [x] **Étape 2 : le lancer et vérifier qu'il échoue**
   ```bash
   cd "/Users/tombariteaupeter/Desktop/Perso/Mini games/hub"
   npm test -w @tombp/arcade
@@ -715,7 +715,7 @@ n'est testée par rien ». Le socle s'écrit **une fois, ici**.
   Attendu : ÉCHEC — `Cannot find package '@testing-library/react'`, ou
   `document is not defined` selon ce qui manque en premier.
 
-- [ ] **Étape 3 : la mise en scène commune**
+- [x] **Étape 3 : la mise en scène commune**
   `hub/packages/arcade/src/test/setup.ts` :
   ```ts
   /**
@@ -802,7 +802,7 @@ n'est testée par rien ». Le socle s'écrit **une fois, ici**.
   afterEach(cleanup)
   ```
 
-- [ ] **Étape 4 : la configuration que les jeux réutilisent**
+- [x] **Étape 4 : la configuration que les jeux réutilisent**
   `hub/packages/arcade/src/test/config.ts` :
   ```ts
   import { fileURLToPath } from 'node:url'
@@ -839,7 +839,7 @@ n'est testée par rien ». Le socle s'écrit **une fois, ici**.
   }
   ```
 
-- [ ] **Étape 5 : la config du paquet lui-même**
+- [x] **Étape 5 : la config du paquet lui-même**
   `hub/packages/arcade/vitest.config.ts` :
   ```ts
   import { defineConfig } from 'vitest/config'
@@ -856,14 +856,14 @@ n'est testée par rien ». Le socle s'écrit **une fois, ici**.
   })
   ```
 
-- [ ] **Étape 6 : lancer, vérifier que ça passe**
+- [x] **Étape 6 : lancer, vérifier que ça passe**
   ```bash
   npm install
   npm test -w @tombp/arcade
   ```
   Attendu : `Test Files 1 passed (1)`, `Tests 4 passed (4)`.
 
-- [ ] **Étape 7 : commit**
+- [x] **Étape 7 : commit**
   ```bash
   git add packages/arcade package.json package-lock.json
   git commit -m "Pose le socle de test de rendu, une fois pour les onze jeux
@@ -889,7 +889,7 @@ cela le catalogue doit vivre dans le paquet.
 - Modifier : `hub/src/data/games.ts` (devient un ré-export de deux lignes)
 - Modifier : `hub/packages/arcade/src/index.ts`
 
-- [ ] **Étape 1 : écrire le test qui échoue**
+- [x] **Étape 1 : écrire le test qui échoue**
   `hub/packages/arcade/src/fiches.test.ts` :
   ```ts
   import { describe, expect, it } from 'vitest'
@@ -943,13 +943,13 @@ cela le catalogue doit vivre dans le paquet.
   })
   ```
 
-- [ ] **Étape 2 : le lancer et vérifier qu'il échoue**
+- [x] **Étape 2 : le lancer et vérifier qu'il échoue**
   ```bash
   npm test -w @tombp/arcade -- fiches
   ```
   Attendu : ÉCHEC — `Failed to resolve import "./fiches"`.
 
-- [ ] **Étape 3 : déplacer le catalogue**
+- [x] **Étape 3 : déplacer le catalogue**
   ```bash
   cd "/Users/tombariteaupeter/Desktop/Perso/Mini games/hub"
   git mv src/data/games.ts packages/arcade/src/fiches.ts
@@ -988,7 +988,7 @@ cela le catalogue doit vivre dans le paquet.
     }
     ```
 
-- [ ] **Étape 4 : le hub le ré-exporte**
+- [x] **Étape 4 : le hub le ré-exporte**
   Recréer `hub/src/data/games.ts`, deux lignes :
   ```ts
   /* Le catalogue a déménagé dans `@tombp/arcade` : c'est lui que les onze jeux
@@ -998,14 +998,14 @@ cela le catalogue doit vivre dans le paquet.
   export * from '@tombp/arcade'
   ```
 
-- [ ] **Étape 5 : exposer depuis le point d'entrée**
+- [x] **Étape 5 : exposer depuis le point d'entrée**
   Dans `hub/packages/arcade/src/index.ts`, remplacer `export {}` par :
   ```ts
   export { FICHES, GAMES, fiche } from './fiches'
   export type { Fiche, Game, Statut, GameStatus } from './fiches'
   ```
 
-- [ ] **Étape 6 : lancer, vérifier que tout passe**
+- [x] **Étape 6 : lancer, vérifier que tout passe**
   ```bash
   npm test -w @tombp/arcade -- fiches
   npm run typecheck
@@ -1014,7 +1014,7 @@ cela le catalogue doit vivre dans le paquet.
   Attendu : `Tests 5 passed`, typecheck sans erreur, et **les 31 tests existants
   du hub toujours verts**.
 
-- [ ] **Étape 7 : commit**
+- [x] **Étape 7 : commit**
   ```bash
   git add -A
   git commit -m "Fait du catalogue la source unique, et la garde par des tests
@@ -1033,7 +1033,7 @@ cela le catalogue doit vivre dans le paquet.
 - Test : `hub/packages/arcade/src/volume.test.ts`
 - Modifier : `hub/packages/arcade/src/index.ts`
 
-- [ ] **Étape 1 : écrire le test qui échoue**
+- [x] **Étape 1 : écrire le test qui échoue**
   `hub/packages/arcade/src/volume.test.ts` :
   ```ts
   import { act, renderHook } from '@testing-library/react'
@@ -1090,13 +1090,13 @@ cela le catalogue doit vivre dans le paquet.
   })
   ```
 
-- [ ] **Étape 2 : le lancer et vérifier qu'il échoue**
+- [x] **Étape 2 : le lancer et vérifier qu'il échoue**
   ```bash
   npm test -w @tombp/arcade -- volume
   ```
   Attendu : ÉCHEC — `Failed to resolve import "./volume"`.
 
-- [ ] **Étape 3 : l'implémentation**
+- [x] **Étape 3 : l'implémentation**
   `hub/packages/arcade/src/volume.ts` :
   ```ts
   import { useCallback, useEffect, useRef, useState } from 'react'
@@ -1223,7 +1223,7 @@ cela le catalogue doit vivre dans le paquet.
   }
   ```
 
-- [ ] **Étape 4 : exposer et lancer**
+- [x] **Étape 4 : exposer et lancer**
   Dans `src/index.ts` :
   ```ts
   export { CLE_VOLUME, VOLUME_DEFAUT, lireVolume, ecrireVolume, useVolume } from './volume'
@@ -1234,7 +1234,7 @@ cela le catalogue doit vivre dans le paquet.
   ```
   Attendu : `Tests 6 passed (6)`.
 
-- [ ] **Étape 5 : commit**
+- [x] **Étape 5 : commit**
   ```bash
   git add packages/arcade
   git commit -m "Donne au son une seule clé, partagée par le hub et les jeux
@@ -1258,7 +1258,7 @@ est `Tartopom/packages/client/src/audio/bruitages.ts` et la fonderie `tone()` de
 - Test : `hub/packages/arcade/src/bruitages.test.ts`
 - Modifier : `hub/packages/arcade/src/index.ts`
 
-- [ ] **Étape 1 : écrire le test qui échoue**
+- [x] **Étape 1 : écrire le test qui échoue**
   `hub/packages/arcade/src/bruitages.test.ts` :
   ```ts
   import { describe, expect, it } from 'vitest'
@@ -1316,13 +1316,13 @@ est `Tartopom/packages/client/src/audio/bruitages.ts` et la fonderie `tone()` de
   })
   ```
 
-- [ ] **Étape 2 : le lancer et vérifier qu'il échoue**
+- [x] **Étape 2 : le lancer et vérifier qu'il échoue**
   ```bash
   npm test -w @tombp/arcade -- bruitages
   ```
   Attendu : ÉCHEC — `Failed to resolve import "./bruitages"`.
 
-- [ ] **Étape 3 : l'implémentation**
+- [x] **Étape 3 : l'implémentation**
   `hub/packages/arcade/src/bruitages.ts` :
   ```ts
   import { lireVolume } from './volume'
@@ -1458,7 +1458,7 @@ est `Tartopom/packages/client/src/audio/bruitages.ts` et la fonderie `tone()` de
   }
   ```
 
-- [ ] **Étape 4 : exposer et lancer**
+- [x] **Étape 4 : exposer et lancer**
   Dans `src/index.ts` :
   ```ts
   export { bruitages, deverrouiller, contexte, bus } from './bruitages'
@@ -1469,7 +1469,7 @@ est `Tartopom/packages/client/src/audio/bruitages.ts` et la fonderie `tone()` de
   ```
   Attendu : `Tests 5 passed (5)`.
 
-- [ ] **Étape 5 : commit**
+- [x] **Étape 5 : commit**
   ```bash
   git add packages/arcade
   git commit -m "Donne au cadre ses quatre bruitages, sans un octet d'asset
@@ -1488,7 +1488,7 @@ est `Tartopom/packages/client/src/audio/bruitages.ts` et la fonderie `tone()` de
 - Test : `hub/packages/arcade/src/LienArcade.test.tsx`
 - Modifier : `hub/packages/arcade/src/index.ts`
 
-- [ ] **Étape 1 : écrire le test qui échoue**
+- [x] **Étape 1 : écrire le test qui échoue**
   `hub/packages/arcade/src/LienArcade.test.tsx` :
   ```tsx
   import { render, screen } from '@testing-library/react'
@@ -1530,13 +1530,13 @@ est `Tartopom/packages/client/src/audio/bruitages.ts` et la fonderie `tone()` de
   })
   ```
 
-- [ ] **Étape 2 : le lancer et vérifier qu'il échoue**
+- [x] **Étape 2 : le lancer et vérifier qu'il échoue**
   ```bash
   npm test -w @tombp/arcade -- LienArcade
   ```
   Attendu : ÉCHEC — `Failed to resolve import "./LienArcade"`.
 
-- [ ] **Étape 3 : l'implémentation**
+- [x] **Étape 3 : l'implémentation**
   `hub/packages/arcade/src/LienArcade.tsx` :
   ```tsx
   import { fiche } from './fiches'
@@ -1591,7 +1591,7 @@ est `Tartopom/packages/client/src/audio/bruitages.ts` et la fonderie `tone()` de
   }
   ```
 
-- [ ] **Étape 4 : la feuille de style, premier bloc**
+- [x] **Étape 4 : la feuille de style, premier bloc**
   Créer `hub/packages/arcade/src/arcade.css` :
   ```css
   /* ======================================================================
@@ -1677,7 +1677,7 @@ est `Tartopom/packages/client/src/audio/bruitages.ts` et la fonderie `tone()` de
   }
   ```
 
-- [ ] **Étape 5 : exposer, lancer**
+- [x] **Étape 5 : exposer, lancer**
   Dans `src/index.ts` :
   ```ts
   export { LienArcade } from './LienArcade'
@@ -1688,7 +1688,7 @@ est `Tartopom/packages/client/src/audio/bruitages.ts` et la fonderie `tone()` de
   ```
   Attendu : `Tests 5 passed (5)`.
 
-- [ ] **Étape 6 : commit**
+- [x] **Étape 6 : commit**
   ```bash
   git add packages/arcade
   git commit -m "Remplace neuf liens retour par un seul, qui emporte le numéro
@@ -1709,7 +1709,7 @@ Elle emporte **l'amorce sur le premier geste**, qui est la partie difficile.
 - Test : `hub/packages/arcade/src/BoutonSon.test.tsx`
 - Modifier : `hub/packages/arcade/src/arcade.css`, `src/index.ts`
 
-- [ ] **Étape 1 : écrire le test qui échoue**
+- [x] **Étape 1 : écrire le test qui échoue**
   ```tsx
   import { render, screen } from '@testing-library/react'
   import userEvent from '@testing-library/user-event'
@@ -1755,10 +1755,10 @@ Elle emporte **l'amorce sur le premier geste**, qui est la partie difficile.
   })
   ```
 
-- [ ] **Étape 2 : lancer, vérifier l'échec**
+- [x] **Étape 2 : lancer, vérifier l'échec**
   `npm test -w @tombp/arcade -- BoutonSon` → `Failed to resolve import`.
 
-- [ ] **Étape 3 : l'implémentation**
+- [x] **Étape 3 : l'implémentation**
   `hub/packages/arcade/src/BoutonSon.tsx` :
   ```tsx
   import { useEffect } from 'react'
@@ -1862,7 +1862,7 @@ Elle emporte **l'amorce sur le premier geste**, qui est la partie difficile.
   }
   ```
 
-- [ ] **Étape 4 : le CSS**
+- [x] **Étape 4 : le CSS**
   Ajouter à `arcade.css` :
   ```css
   /* -- Le bouton de son ---------------------------------------------------- */
@@ -1928,14 +1928,14 @@ Elle emporte **l'amorce sur le premier geste**, qui est la partie difficile.
   }
   ```
 
-- [ ] **Étape 5 : exposer, lancer**
+- [x] **Étape 5 : exposer, lancer**
   ```ts
   export { BoutonSon } from './BoutonSon'
   export type { BoutonSonProps } from './BoutonSon'
   ```
   `npm test -w @tombp/arcade -- BoutonSon` → `Tests 5 passed (5)`.
 
-- [ ] **Étape 6 : commit**
+- [x] **Étape 6 : commit**
   ```bash
   git commit -am "Donne aux onze jeux le même bouton de son, et la même amorce
 
@@ -1956,7 +1956,7 @@ même courbe. Le lien retour rejoue l'écrasement avant de naviguer.
 - Test : `hub/packages/arcade/src/Rideau.test.tsx`
 - Modifier : `arcade.css`, `src/index.ts`
 
-- [ ] **Étape 1 : écrire le test qui échoue**
+- [x] **Étape 1 : écrire le test qui échoue**
   ```tsx
   import { act, render, screen } from '@testing-library/react'
   import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -2000,10 +2000,10 @@ même courbe. Le lien retour rejoue l'écrasement avant de naviguer.
   })
   ```
 
-- [ ] **Étape 2 : lancer, vérifier l'échec.**
+- [x] **Étape 2 : lancer, vérifier l'échec.**
   `npm test -w @tombp/arcade -- Rideau` → `Failed to resolve import`.
 
-- [ ] **Étape 3 : l'implémentation**
+- [x] **Étape 3 : l'implémentation**
   `hub/packages/arcade/src/Rideau.tsx` :
   ```tsx
   import { useEffect, useState } from 'react'
@@ -2060,7 +2060,7 @@ même courbe. Le lien retour rejoue l'écrasement avant de naviguer.
   }
   ```
 
-- [ ] **Étape 4 : le CSS**
+- [x] **Étape 4 : le CSS**
   ```css
   /* -- Le rideau ----------------------------------------------------------
      Deux moitiés d'un même mouvement : le hub écrase le tube en un point, le
@@ -2108,14 +2108,14 @@ même courbe. Le lien retour rejoue l'écrasement avant de naviguer.
   @keyframes arcade-fondu-entree { from { opacity: 0; } to { opacity: 1; } }
   ```
 
-- [ ] **Étape 5 : exposer, lancer**
+- [x] **Étape 5 : exposer, lancer**
   ```ts
   export { Rideau, DUREE_RIDEAU } from './Rideau'
   export type { RideauProps } from './Rideau'
   ```
   `npm test -w @tombp/arcade -- Rideau` → `Tests 5 passed (5)`.
 
-- [ ] **Étape 6 : commit**
+- [x] **Étape 6 : commit**
   ```bash
   git commit -am "Complète l'insertion du hub par son inverse à l'arrivée
 
@@ -2132,7 +2132,7 @@ même courbe. Le lien retour rejoue l'écrasement avant de naviguer.
 - Test : `hub/packages/arcade/src/DosDeBoite.test.tsx`
 - Modifier : `arcade.css`, `src/index.ts`
 
-- [ ] **Étape 1 : écrire le test qui échoue**
+- [x] **Étape 1 : écrire le test qui échoue**
   ```tsx
   import { render, screen } from '@testing-library/react'
   import { describe, expect, it } from 'vitest'
@@ -2185,9 +2185,9 @@ même courbe. Le lien retour rejoue l'écrasement avant de naviguer.
   })
   ```
 
-- [ ] **Étape 2 : lancer, vérifier l'échec.**
+- [x] **Étape 2 : lancer, vérifier l'échec.**
 
-- [ ] **Étape 3 : l'implémentation**
+- [x] **Étape 3 : l'implémentation**
   `hub/packages/arcade/src/DosDeBoite.tsx` :
   ```tsx
   import { useEffect, type ReactNode } from 'react'
@@ -2281,7 +2281,7 @@ même courbe. Le lien retour rejoue l'écrasement avant de naviguer.
   }
   ```
 
-- [ ] **Étape 4 : le CSS**
+- [x] **Étape 4 : le CSS**
   Ajouter à `arcade.css` un bloc `.arcade-dos*` : une colonne en
   `grid-template-rows: auto 1fr auto`, `min-height: 100dvh` avec `100%` en repli
   (`docs/mobile.md`, « la hauteur qui change »), les quatre bords écartés par
@@ -2291,14 +2291,14 @@ même courbe. Le lien retour rejoue l'écrasement avant de naviguer.
   `display: flex; justify-content: space-between` : le lien à gauche, le son à
   droite, et rien entre les deux.
 
-- [ ] **Étape 5 : exposer, lancer**
+- [x] **Étape 5 : exposer, lancer**
   ```ts
   export { DosDeBoite } from './DosDeBoite'
   export type { DosDeBoiteProps } from './DosDeBoite'
   ```
   Attendu : `Tests 6 passed (6)`.
 
-- [ ] **Étape 6 : commit**
+- [x] **Étape 6 : commit**
   ```bash
   git commit -am "Donne aux onze jeux le même dos de boîte, rempli par le catalogue
 
@@ -2315,7 +2315,7 @@ même courbe. Le lien retour rejoue l'écrasement avant de naviguer.
 - Test : `hub/packages/arcade/src/EcranFin.test.tsx`
 - Modifier : `arcade.css`, `src/index.ts`
 
-- [ ] **Étape 1 : écrire le test qui échoue**
+- [x] **Étape 1 : écrire le test qui échoue**
   ```tsx
   import { render, screen } from '@testing-library/react'
   import userEvent from '@testing-library/user-event'
@@ -2384,9 +2384,9 @@ même courbe. Le lien retour rejoue l'écrasement avant de naviguer.
   })
   ```
 
-- [ ] **Étape 2 : lancer, vérifier l'échec.**
+- [x] **Étape 2 : lancer, vérifier l'échec.**
 
-- [ ] **Étape 3 : l'implémentation**
+- [x] **Étape 3 : l'implémentation**
   `hub/packages/arcade/src/EcranFin.tsx` :
   ```tsx
   import { useEffect, useState } from 'react'
@@ -2516,7 +2516,7 @@ même courbe. Le lien retour rejoue l'écrasement avant de naviguer.
   }
   ```
 
-- [ ] **Étape 4 : le CSS**
+- [x] **Étape 4 : le CSS**
   Bloc `.arcade-fin*` : colonne centrée, `min-height: 100dvh`, le verdict en
   `clamp(2rem, 9vw, 4rem)`, le chiffre en `clamp(3rem, 14vw, 6rem)` — le rapport
   de MastomMind reproche un « verdict de 9 px et 5 px sans chiffre », c'est ce
@@ -2524,14 +2524,14 @@ même courbe. Le lien retour rejoue l'écrasement avant de naviguer.
   et les actions en `flex-wrap: wrap` avec `gap: 0.6rem` : à 320 px elles passent
   à la ligne au lieu de se couper. `.arcade-fin-annonce` en `sr-only`.
 
-- [ ] **Étape 5 : exposer, lancer**
+- [x] **Étape 5 : exposer, lancer**
   ```ts
   export { EcranFin } from './EcranFin'
   export type { EcranFinProps, ActionFin } from './EcranFin'
   ```
   Attendu : `Tests 7 passed (7)`.
 
-- [ ] **Étape 6 : commit**
+- [x] **Étape 6 : commit**
   ```bash
   git commit -am "Donne à la collection une seule fin de partie
 
@@ -2549,7 +2549,7 @@ Le paquet n'a de valeur que s'il est éprouvé. Le hub est son premier client.
 - Modifier : `hub/package.json`, `hub/src/main.tsx`, `hub/src/audio/moteur.ts`,
   `hub/src/lib/audio.ts`, `hub/src/components/VolumeBar.tsx`
 
-- [ ] **Étape 1 : déclarer la dépendance**
+- [x] **Étape 1 : déclarer la dépendance**
   Dans `hub/package.json`, `dependencies` :
   ```json
   "@tombp/arcade": "file:packages/arcade",
@@ -2557,7 +2557,7 @@ Le paquet n'a de valeur que s'il est éprouvé. Le hub est son premier client.
   puis `npm install`. `file:` fonctionne ici et **seulement ici** : le hub et le
   paquet sont dans le même dépôt.
 
-- [ ] **Étape 2 : brancher le volume du hub sur la clé unique**
+- [x] **Étape 2 : brancher le volume du hub sur la clé unique**
   Dans `hub/src/audio/moteur.ts`, remplacer les lignes 29 à 55
   (`CLE_STOCKAGE`, `lireVolumeStocke`, `ecrireVolumeStocke`) par :
   ```ts
@@ -2572,13 +2572,13 @@ Le paquet n'a de valeur que s'il est éprouvé. Le hub est son premier client.
   Dans `hub/src/lib/audio.ts`, remplacer `CLE_COUPURE` et `lireCoupure()` par
   `lireVolume() <= 0`, et `setMuted(next)` par `ecrireVolume(next ? 0 : 0.35)`.
 
-- [ ] **Étape 3 : importer la feuille de style**
+- [x] **Étape 3 : importer la feuille de style**
   Dans `hub/src/main.tsx`, avant `import './styles.css'` :
   ```ts
   import '@tombp/arcade/arcade.css'
   ```
 
-- [ ] **Étape 4 : lancer et vérifier**
+- [x] **Étape 4 : lancer et vérifier**
   ```bash
   npm run typecheck && npm test && npm run build
   npm run dev
@@ -2587,7 +2587,7 @@ Le paquet n'a de valeur que s'il est éprouvé. Le hub est son premier client.
   navigateur : couper le son au hub, recharger, il est toujours coupé ; ouvrir
   `localStorage` et vérifier qu'il ne reste qu'une clé, `tombp.volume`.
 
-- [ ] **Étape 5 : commit**
+- [x] **Étape 5 : commit**
   ```bash
   git commit -am "Fait du hub le premier client de son propre paquet
 
@@ -2623,7 +2623,7 @@ dépôt de plus à tenir, mais pas de compte à créer. **Voir « Questions pour
 - Créer : `hub/packages/arcade/README.md`
 - Modifier : `GAMES.md`
 
-- [ ] **Étape 1 : le README du paquet**
+- [x] **Étape 1 : le README du paquet**
   Écrire `hub/packages/arcade/README.md` avec, dans cet ordre : le contrat en
   une phrase (« le cadre est commun, l'intérieur est libre »), l'installation,
   les quatre variables CSS à redéfinir, un exemple complet d'accueil et un
@@ -2665,7 +2665,7 @@ dépôt de plus à tenir, mais pas de compte à créer. **Voir « Questions pour
   ```
   ````
 
-- [ ] **Étape 2 : construire et vérifier le paquet livré**
+- [x] **Étape 2 : construire et vérifier le paquet livré**
   ```bash
   cd "/Users/tombariteaupeter/Desktop/Perso/Mini games/hub/packages/arcade"
   npm run build
@@ -2687,7 +2687,7 @@ dépôt de plus à tenir, mais pas de compte à créer. **Voir « Questions pour
   **Cette étape demande le compte npm de Tom** : si elle bloque, appliquer le
   repli documenté ci-dessus et l'écrire dans le README avant de continuer.
 
-- [ ] **Étape 4 : inscrire le paquet dans l'inventaire**
+- [x] **Étape 4 : inscrire le paquet dans l'inventaire**
   Dans `GAMES.md`, après la section « Le hub », ajouter :
   ```markdown
   ## Le cadre commun
