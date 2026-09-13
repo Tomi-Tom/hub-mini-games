@@ -8,7 +8,8 @@ import { Background } from './components/Background'
 import { BootSequence } from './components/BootSequence'
 import { Cartridge } from './components/Cartridge'
 import { InfoPanel } from './components/InfoPanel'
-import { useVolume } from '@tombp/arcade'
+import { Rideau, useVolume } from '@tombp/arcade'
+import { hashDepuisId, idDepuisHash, indexDepuisHash } from './lib/hash'
 import { VolumeBar } from './components/VolumeBar'
 import {
   sfxBoot,
@@ -30,8 +31,32 @@ function ringOffset(i: number, index: number, n: number) {
 type Phase = 'attract' | 'boot' | 'hub'
 
 export function App() {
-  const [phase, setPhase] = useState<Phase>('attract')
-  const [index, setIndex] = useState(0)
+  /*
+   * Le rite d'entrée devient un rite de **première visite**.
+   *
+   * Mesuré : 2 182 ms entre le clic sur START et un rack utilisable, à chaque
+   * chargement, alors que les onze jeux ramènent ici par un lien. La cérémonie
+   * qui rend la première visite mémorable devenait un péage à chaque
+   * aller-retour. On la garde entière la première fois, et une seule.
+   *
+   * Deux portes la sautent : une adresse qui nomme une cartouche (on revient
+   * d'un jeu, ou on suit un lien partagé), et la marque laissée par une visite
+   * précédente. Le premier geste, qui débloque le son, se capte aussi bien sur
+   * le rack lui-même.
+   */
+  const [phase, setPhase] = useState<Phase>(() => {
+    if (idDepuisHash(window.location.hash) !== null) return 'hub'
+    try {
+      return localStorage.getItem('tombp.deja-venu') === '1' ? 'hub' : 'attract'
+    } catch {
+      return 'attract'
+    }
+  })
+  const [index, setIndex] = useState(() => indexDepuisHash(window.location.hash, GAMES))
+  // On arrive d'un jeu : la moitié manquante de l'insertion, le rideau qui se
+  // rouvre. Mémorisé au premier rendu, sinon le rideau se relèverait à chaque
+  // changement de cartouche puisque l'URL la suit.
+  const sauteLaCeremonie = useRef(idDepuisHash(window.location.hash) !== null)
   // Le réglage de son du paquet : une seule clé, partagée avec la barre du
   // haut et avec les onze jeux. Couper ici coupe partout.
   const { coupe: muted, basculer: basculerSon } = useVolume()
@@ -62,6 +87,39 @@ export function App() {
       vivant = false
     }
   }, [])
+
+  // Le rack affiché n'est pas toujours le catalogue : quand `rack.json`
+  // arrive, l'index se recale sur l'identifiant de l'URL et pas sur un rang.
+  useEffect(() => {
+    setIndex(indexDepuisHash(window.location.hash, rack))
+  }, [rack])
+
+  // L'URL suit la cartouche, sans empiler d'entrées dans l'historique : les
+  // flèches du rack ne sont pas une navigation, et remplir l'historique de
+  // onze crans rendrait le bouton « précédent » inutilisable.
+  useEffect(() => {
+    if (phase !== 'hub') return
+    const jeu = rack[index]
+    if (jeu) window.history.replaceState(null, '', hashDepuisId(jeu.id))
+  }, [phase, index, rack])
+
+  // Le retour arrière du navigateur, et un lien collé dans la barre d'adresse.
+  useEffect(() => {
+    const surHash = () => setIndex(indexDepuisHash(window.location.hash, rack))
+    window.addEventListener('hashchange', surHash)
+    return () => window.removeEventListener('hashchange', surHash)
+  }, [rack])
+
+  // La marque de première visite s'écrit à l'arrivée sur le rack, pas au clic
+  // sur START : quelqu'un qui recharge pendant le boot n'a rien vu.
+  useEffect(() => {
+    if (phase !== 'hub') return
+    try {
+      localStorage.setItem('tombp.deja-venu', '1')
+    } catch {
+      /* tant pis : il reverra la cérémonie, ce n'est pas une faute grave */
+    }
+  }, [phase])
 
   const N = rack.length
   // Une cartouche masquée pendant qu'on la regardait ne doit pas rendre
@@ -257,6 +315,11 @@ export function App() {
       )}
 
       {phase === 'boot' && <BootSequence onDone={() => setPhase('hub')} />}
+
+      {/* L'arrivée, quand on saute la cérémonie : le point se rouvre en ligne,
+          puis en plein écran — l'inverse exact de l'extinction du tube qui a
+          fermé le jeu. */}
+      {phase === 'hub' && sauteLaCeremonie.current && <Rideau sens="ouverture" />}
 
       {searching && live && (
         <SearchPanel
