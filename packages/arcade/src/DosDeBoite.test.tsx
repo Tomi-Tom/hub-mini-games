@@ -46,6 +46,6 @@ describe('le dos de la boîte', () => {
   it("met le numéro dans le titre de l'onglet", () => {
     render(<DosDeBoite id="TBP-011" />)
     expect(document.title).toContain('TBP-011')
-    expect(document.title).toContain('TARTOPOM')
+    expect(document.title).toContain('TARTOTOM')
   })
 })

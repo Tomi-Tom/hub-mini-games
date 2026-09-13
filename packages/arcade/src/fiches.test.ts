@@ -43,7 +43,7 @@ describe('le catalogue', () => {
 
   it('se retrouve par identifiant, et jette sur un identifiant inconnu', () => {
     const t: Fiche = fiche('TBP-011')
-    expect(t.title).toBe('TARTOPOM')
+    expect(t.title).toBe('TARTOTOM')
     expect(() => fiche('TBP-999')).toThrow(/TBP-999/)
   })
 })
