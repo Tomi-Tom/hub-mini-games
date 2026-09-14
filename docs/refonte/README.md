@@ -68,6 +68,81 @@ paquet —, `check` vert de bout en bout ;
 rouvre sur la cartouche de l'adresse ; **dix-sept captures** dans
 [`captures/`](captures/), regardées une à une.
 
+## Vérifié en ligne le 14 septembre au soir
+
+**Le hub est poussé et déployé** : `origin/main` est à `d0b4e1b`, et
+`arcade.tombp.fr` sert bien ce commit — même hachage de CSS de part et d'autre.
+La phrase « rien n'est poussé » de la section précédente datait du 13 ; elle est
+caduque. Deux commits du soir sont en avance sur `origin/main`, tous les deux
+dans le paquet, tous les deux venus d'un jeu (voir plus bas).
+
+### Ce qui a été essayé, et où
+
+Sur la production, avec Playwright, aux trois formats (390×844, 820×1180,
+1280×800) : la première visite (attract → START → rack), les onze cartouches du
+rack, la fiche, la recherche modale et son Échap, l'état du rack dans l'URL
+(flèche droite : `#TBP-001` → `#TBP-002`), l'arrivée directe sur `/#TBP-007`
+**sans attract**, les polices, le débordement horizontal, les erreurs console et
+les requêtes en échec. **Rien de cassé : zéro erreur, zéro requête ≥ 400, aucun
+débordement**, et `document.fonts.size = 14` avec les quatre familles mesurées
+distinctes de leur repli. Le clavier aussi : `scripts/tabcheck.mjs` sur la prod
+donne le focus de départ sur la cartouche active et **deux tabulations** jusqu'à
+« LANCER LE DISQUE ».
+
+### L'étape 5 de la tâche D4 : les onze adresses
+
+Les onze rendent `200`, et **dix des onze renvoient au hub avec leur numéro** —
+vérifié en suivant vraiment le lien, pas en lisant le code : `arcade.tombp.fr`
+rouvre alors le rack sur la bonne cartouche, sans cérémonie.
+
+L'onzième est Tartotom. Son adresse provisoire `tartopom.tombp.fr` sert la v1,
+qui est d'avant le cadre commun : son lien de retour est `arcade.tombp.fr` nu,
+donc le retour repasse par le boot complet et retombe sur Belotom. Ce n'est pas
+un défaut du hub — il disparaît le jour où le CNAME existe et où la v2 est
+déployée. `tartotom.tombp.fr` ne répond toujours pas.
+
+Les palettes ont été comparées à l'œil, cartouche contre accueil, capture contre
+capture. Neuf sur onze disent la vérité. **Lutom ment** : sa cartouche est
+bois et or, son accueil est vert — exactement la faute corrigée le 13 septembre
+sur trois autres cartouches (`4e6dc50`), et Lutom n'était pas de cette passe.
+C'est une ligne de `fiches.ts`, mais c'est un choix de couleur : il revient à
+Tom, pas à un exécutant. Belotom est tiède, dans l'autre sens — son vert de
+cartouche est bien plus clair que son jeu.
+
+Trois défauts relevés chez les jeux sont notés pour leurs agents : Rafalotom
+pose son lien de retour en bas à gauche et Belotom en haut à droite, alors que
+la règle du paquet dit en haut à gauche ; Rythmotom n'affiche aucun lien de
+retour visible sur son accueil à 1280×800, et tombe sur un `404`
+`/cartes-locales/index.json` au chargement.
+
+### Deux défauts du paquet, signalés par deux jeux et réparés ici
+
+- **`<BoutonSon>` coupait le son sans couper le bus** (Yamstom). `deverrouiller()`
+  puis `basculer()`, dans cet ordre : le gain du bus gardait l'ancienne valeur
+  jusqu'au déblocage suivant, donc on coupait et l'on entendait encore le dé
+  tomber. Pire à la remise du son : le bus restait à zéro. Le réglage se diffuse
+  maintenant hors de React (`abonnerVolume`) et le bus s'y abonne. Trois tests,
+  qui tombaient avant. `9fab667`.
+- **Le paquet ne se chargeait pas sous Node** (Bataillotom). `dist/index.js`
+  réexportait depuis `'./fiches'` sans extension : `ERR_MODULE_NOT_FOUND`, que
+  les onze jeux contournaient chacun par un `test.server.deps.inline`. Les
+  sources portent leur `.js`, `moduleResolution` passe en `NodeNext` pour que
+  l'oubli ne revienne pas, et `paquet.test.ts` charge vraiment le fichier livré
+  dans un Node nu. `9a38369`.
+
+Le paquet est en **0.1.1**. L'archive est empaquetée hors du dépôt, dans le
+bac à sable de la session ; **les `vendor/` des onze jeux ne sont pas touchés** :
+la diffusion est une décision du chef d'orchestre.
+
+### Ce qui n'a pas pu être mesuré
+
+`scripts/traversee.mjs` donne le retour à 1 027–1 292 ms sur quatre mesures,
+contre les 236 ms inscrits le 13 et une cible à 600. **La machine portait une
+charge de 16,6 sur douze cœurs** — onze autres agents y travaillaient au même
+moment — et la mesure est un rendu client, donc elle en prend la pleine part.
+Ce chiffre ne dit rien tant qu'il n'est pas repris au calme. Rien n'a été
+touché : ni la cible, ni le script.
+
 ### Ce qui reste, et à qui
 
 Trois choses, et aucune ne peut se faire sans Tom.

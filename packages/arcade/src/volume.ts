@@ -16,6 +16,65 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 
 export const CLE_VOLUME = 'tombp.volume'
 
+/**
+ * Le domaine de la collection, et la raison d'être du cookie.
+ *
+ * `localStorage` est cloisonné par **origine**, et la collection en compte
+ * douze : `arcade.tombp.fr` et onze sous-domaines. Une seule clé ne suffit donc
+ * pas à faire un seul réglage — Rythmotom l'a prouvé en production, en écrivant
+ * `0.123` chez lui et en relisant `null` au hub. Couper le son au hub ne coupait
+ * rien dans les jeux.
+ *
+ * Un cookie posé sur `.tombp.fr`, lui, traverse les douze. Il est la source de
+ * vérité ; `localStorage` reste le repli, pour `localhost` et pour un
+ * navigateur qui refuserait le cookie.
+ */
+const DOMAINE = 'tombp.fr'
+
+/** Un an : le réglage de son est une préférence, pas une session. */
+const UN_AN = 60 * 60 * 24 * 365
+
+/** Le domaine à écrire, ou `null` quand on n'est pas sur `tombp.fr`. */
+function domainePartage(): string | null {
+  const hote = globalThis.location?.hostname
+  if (!hote) return null
+  return hote === DOMAINE || hote.endsWith(`.${DOMAINE}`) ? `.${DOMAINE}` : null
+}
+
+function lireCookie(): string | null {
+  try {
+    const brut = globalThis.document?.cookie
+    if (!brut) return null
+    for (const morceau of brut.split(';')) {
+      const egal = morceau.indexOf('=')
+      if (egal < 0) continue
+      if (morceau.slice(0, egal).trim() !== CLE_VOLUME) continue
+      return decodeURIComponent(morceau.slice(egal + 1).trim())
+    }
+  } catch {
+    /* pas de document, ou cookies refusés : le repli fera l'affaire */
+  }
+  return null
+}
+
+function ecrireCookie(valeur: string): void {
+  try {
+    if (!globalThis.document) return
+    const parts = [
+      `${CLE_VOLUME}=${encodeURIComponent(valeur)}`,
+      'path=/',
+      `max-age=${UN_AN}`,
+      'SameSite=Lax',
+    ]
+    const domaine = domainePartage()
+    if (domaine) parts.push(`domain=${domaine}`)
+    if (globalThis.location?.protocol === 'https:') parts.push('Secure')
+    globalThis.document.cookie = parts.join('; ')
+  } catch {
+    /* idem : on a encore le stockage local */
+  }
+}
+
 /** Les deux clés du hub d'avant, reprises une fois puis oubliées. */
 const ANCIENNE_VOLUME = 'tombp.arcade.volume'
 const ANCIENNE_COUPURE = 'tombp.arcade.coupure'
@@ -35,6 +94,14 @@ function borner(v: number): number {
  * pas pu lire une préférence de son serait un très mauvais échange.
  */
 export function lireVolume(): number {
+  // Le cookie d'abord : c'est le seul des deux que les onze jeux partagent
+  // avec le hub. Le stockage local ne parle que de l'origine où l'on est.
+  const duCookie = lireCookie()
+  if (duCookie !== null && duCookie !== '') {
+    const v = Number.parseFloat(duCookie)
+    if (Number.isFinite(v)) return borner(v)
+  }
+
   try {
     const brut = globalThis.localStorage?.getItem(CLE_VOLUME)
     if (brut !== null && brut !== undefined) {
@@ -62,8 +129,12 @@ export function lireVolume(): number {
 }
 
 export function ecrireVolume(v: number): void {
+  const texte = borner(v).toFixed(3)
+  // Les deux, toujours : le cookie pour les autres sous-domaines, le stockage
+  // pour le cas où le navigateur refuse les cookies.
+  ecrireCookie(texte)
   try {
-    globalThis.localStorage?.setItem(CLE_VOLUME, borner(v).toFixed(3))
+    globalThis.localStorage?.setItem(CLE_VOLUME, texte)
   } catch {
     /* tant pis : le réglage vaudra pour cette visite, et c'est tout ce que
        l'utilisateur a demandé à l'instant. */

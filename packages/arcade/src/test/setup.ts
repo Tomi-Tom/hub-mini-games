@@ -111,6 +111,28 @@ beforeEach(() => {
   // Un réglage de son laissé par le fichier précédent rendrait le suivant
   // muet, et l'échec parlerait d'autre chose que du défaut réel.
   window.localStorage.clear()
+  effacerLesCookies()
 })
+
+/**
+ * Le réglage de son vit aussi dans un cookie de `.tombp.fr` — c'est ce qui lui
+ * permet de traverser les onze sous-domaines. Il faut donc l'effacer entre deux
+ * tests, exactement comme le stockage local, et par les deux chemins : le
+ * cookie d'hôte et celui du domaine partagé.
+ */
+function effacerLesCookies(): void {
+  try {
+    const hote = window.location.hostname
+    const parent = hote.split('.').slice(-2).join('.')
+    for (const morceau of document.cookie.split(';')) {
+      const nom = morceau.split('=')[0]?.trim()
+      if (!nom) continue
+      document.cookie = `${nom}=; path=/; max-age=0`
+      if (parent.includes('.')) document.cookie = `${nom}=; path=/; max-age=0; domain=.${parent}`
+    }
+  } catch {
+    /* pas de document, ou cookies refusés : rien à effacer */
+  }
+}
 
 afterEach(cleanup)
