@@ -147,7 +147,7 @@ export const FICHES: readonly Fiche[] = [
     repo: 'Tomi-Tom/Lutom',
     status: 'live',
     blurb:
-      'Sortez vos chevaux sur un 6, faites le tour du plateau, rentrez-les au centre. Huit variantes à cocher avant de commencer, parce que chaque famille joue avec ses propres règles et que la dispute commence toujours là.',
+      'Sortez vos chevaux sur un 6, faites le tour du plateau, rentrez-les au centre. Trois formules au choix, courte par défaut, et les huit variantes de famille repliées derrière « Régler à la main », parce que chaque maison joue avec ses propres règles et que la dispute commence toujours là.',
     stats: [
       { label: 'VITESSE', value: 54 },
       { label: 'TACTIQUE', value: 47 },
