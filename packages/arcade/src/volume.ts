@@ -79,6 +79,27 @@ export function ecrireVolume(v: number): void {
  */
 const abonnes = new Set<(v: number) => void>()
 
+/** Prévient tout le monde, hooks et bus de son confondus. */
+function diffuser(v: number): void {
+  for (const a of abonnes) a(v)
+}
+
+/**
+ * S'abonner au réglage **hors de React**.
+ *
+ * C'est par là que le bus des bruitages suit le volume : sans abonnement, le
+ * gain du bus ne se remettait à jour qu'au prochain `deverrouiller()`, donc on
+ * coupait le son et l'on entendait encore le bruitage suivant.
+ *
+ * Rend la fonction de désabonnement.
+ */
+export function abonnerVolume(surChangement: (v: number) => void): () => void {
+  abonnes.add(surChangement)
+  return () => {
+    abonnes.delete(surChangement)
+  }
+}
+
 export interface ReglageSon {
   /** Entre 0 et 1. Zéro veut dire coupé. */
   volume: number
@@ -96,8 +117,10 @@ export function useVolume(): ReglageSon {
     const surAbonne = (v: number) => setVolume(v)
     abonnes.add(surAbonne)
 
+    // Un autre onglet a changé le réglage : il faut le rendre au bus de son
+    // comme aux autres boutons, pas seulement à celui-ci.
     const surStockage = (e: StorageEvent) => {
-      if (e.key === CLE_VOLUME) setVolume(lireVolume())
+      if (e.key === CLE_VOLUME) diffuser(lireVolume())
     }
     window.addEventListener('storage', surStockage)
 
@@ -111,7 +134,7 @@ export function useVolume(): ReglageSon {
     const borne = borner(v)
     if (borne > 0) dernierNonNul.current = borne
     ecrireVolume(borne)
-    for (const a of abonnes) a(borne)
+    diffuser(borne)
   }, [])
 
   const basculer = useCallback(() => {
