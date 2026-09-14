@@ -77,7 +77,7 @@ pas concerné : il consomme le paquet par son espace de travail npm.
 | `FICHES`, `fiche(id)` | Le catalogue des onze fiches — titre, sous-titre, pitch, palette. **Le pitch vient d'ici et de nulle part ailleurs.** |
 | `<LienArcade id />` | Le lien de retour au hub, qui rouvre le rack **sur la cartouche du jeu** (`arcade.tombp.fr/#TBP-006`). |
 | `<BoutonSon />` | Le bouton de son, autonome : il pose lui-même l'amorce audio sur le premier geste. `curseur` ajoute la réglette. |
-| `useVolume()` | Le réglage partagé — `{ volume, coupe, regler, basculer }` — sous une seule clé `localStorage`, `tombp.volume`. Zéro veut dire coupé. |
+| `useVolume()` | Le réglage partagé — `{ volume, coupe, regler, basculer }` — sous une seule clé, `tombp.volume`. Zéro veut dire coupé. |
 | `bruitages` | Quatre sons synthétisés : `clic()`, `claque()`, `cloche()`, `verdict('gagne' \| 'perdu' \| 'neutre')`. Zéro fichier. |
 | `deverrouiller()`, `contexte()`, `bus()` | Le contexte audio partagé, et le bus sur lequel un jeu branche ses propres sons pour suivre le même volume. |
 | `abonnerVolume(f)`, `appliquerVolume()` | Suivre le réglage hors de React. Le bus le fait déjà tout seul : un jeu n'en a besoin que pour ses propres gains. |
@@ -192,6 +192,23 @@ const desabonner = abonnerVolume((v) => {
   monGain.gain.setTargetAtTime(v, ctx.currentTime, 0.02)
 })
 ```
+
+## Où vit le réglage de son
+
+Dans un **cookie de `.tombp.fr`**, et non dans `localStorage`.
+
+`localStorage` est cloisonné par origine, et la collection en compte douze : le
+hub et onze sous-domaines. Une seule clé n'y fait pas un seul réglage —
+Rythmotom l'a mesuré en production, en écrivant `0.123` chez lui et en relisant
+`null` au hub. Couper le son au hub ne coupait rien dans les jeux.
+
+Le cookie (`path=/`, `SameSite=Lax`, un an, `Secure` en HTTPS) est la source de
+vérité et traverse les douze origines. `localStorage` est écrit en même temps et
+sert de repli : hors `tombp.fr` — en `localhost`, en préproduction Vercel — et
+dans un navigateur qui refuse les cookies. À la lecture, le cookie l'emporte.
+
+Rien à faire dans un jeu : `useVolume()`, `lireVolume()` et `ecrireVolume()` s'en
+occupent.
 
 ## La règle du placement
 

@@ -26,10 +26,19 @@ describe('le réglage de son partagé', () => {
     expect(result.current.volume).toBe(0.7)
   })
 
-  it("reprend les deux anciennes clés du hub, la coupure l'emportant", () => {
+  /*
+   * Deux visiteurs, donc deux tests, depuis que la reprise écrit aussi le
+   * cookie partagé : les enchaîner dans le même `it` ferait relire au second le
+   * réglage que le premier vient de poser, et l'échec parlerait de la migration
+   * alors qu'il parlerait du cookie.
+   */
+  it("reprend l'ancienne clé de volume du hub", () => {
     window.localStorage.setItem('tombp.arcade.volume', '0.620')
     expect(lireVolume()).toBeCloseTo(0.62, 3)
-    window.localStorage.clear()
+  })
+
+  it("reprend l'ancienne coupure du hub, qui l'emporte sur le volume", () => {
+    window.localStorage.setItem('tombp.arcade.volume', '0.620')
     window.localStorage.setItem('tombp.arcade.coupure', '1')
     expect(lireVolume()).toBe(0)
   })
