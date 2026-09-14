@@ -115,7 +115,7 @@ la règle du paquet dit en haut à gauche ; Rythmotom n'affiche aucun lien de
 retour visible sur son accueil à 1280×800, et tombe sur un `404`
 `/cartes-locales/index.json` au chargement.
 
-### Trois défauts du paquet, signalés par trois jeux et réparés ici
+### Quatre défauts du paquet, signalés par quatre jeux et réparés ici
 
 - **`<BoutonSon>` coupait le son sans couper le bus** (Yamstom). `deverrouiller()`
   puis `basculer()`, dans cet ordre : le gain du bus gardait l'ancienne valeur
@@ -140,8 +140,16 @@ retour visible sur son accueil à 1280×800, et tombe sur un `404`
   adresses : écrit au hub, relu à `0.123` sur `yamstom.tombp.fr` et
   `rythmotom.tombp.fr`, là où `localStorage` rend `null`. `26749b7`.
 
-Le paquet est en **0.1.1**, et `check` est vert : **107 tests** — 45 à la racine,
-62 dans le paquet. L'archive est empaquetée hors du dépôt, dans le bac à sable de
+- **Les cartes de source désignaient le vide** (Motustom). Tous les fichiers de
+  `dist` portent un `sourceMappingURL`, les cartes visent `../src/*.tsx`, et
+  l'archive ne livrait que `dist` : un avertissement par module à chaque
+  `vitest`, chez les onze. L'archive emporte maintenant `src`, tests exclus —
+  une seule mécanique pour les `.js.map` comme pour les `.d.ts.map`, là où
+  `inlineSources` n'aurait couvert que les premières. Elle passe de 37 à 53 ko.
+  `afd8011`.
+
+Le paquet est en **0.1.1**, et `check` est vert : **108 tests** — 45 à la racine,
+63 dans le paquet. L'archive est empaquetée hors du dépôt, dans le bac à sable de
 la session ; **les `vendor/` des onze jeux ne sont pas touchés** : la diffusion
 est une décision du chef d'orchestre.
 
