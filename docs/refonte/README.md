@@ -94,15 +94,20 @@ Trois choses, et aucune ne peut se faire sans Tom.
 ### Avant de pousser : Tartotom
 
 Le jeu s'appelait Tartopom ; il a été renommé **Tartotom** dans le catalogue
-(`7aa6f21`, puis `11e278e` pour le dernier commentaire qui l'ignorait). La
-fiche `TBP-011` pointe donc maintenant sur `https://tartotom.tombp.fr`.
+(`7aa6f21`, puis `11e278e` pour le dernier commentaire qui l'ignorait).
 
-**Ce sous-domaine n'existe pas encore.** Mesuré le 13 septembre :
-`tartotom.tombp.fr` ne répond pas, `tartopom.tombp.fr` rend un `200`. Pousser
-le hub aujourd'hui mettrait donc en production une cartouche qui mène nulle
-part. **Créer le sous-domaine d'abord, pousser ensuite** — et l'étape 5 de la
-tâche D4, qui interroge les onze adresses, est précisément là pour s'en rendre
-compte.
+**Le sous-domaine `tartotom.tombp.fr` n'existe pas encore.** Mesuré le
+13 septembre, puis à nouveau le 14 : il ne répond pas, `tartopom.tombp.fr` rend
+un `200`. Le DNS de `tombp.fr` est chez Scaleway, sans jeton sur cette machine :
+le CNAME est à créer par Tom (`GAMES.md` dit l'ordre : DNS d'abord, Vercel
+ensuite).
+
+**Le 14 septembre, pour pouvoir pousser sans lien mort, la fiche `TBP-011`
+pointe provisoirement sur `https://tartopom.tombp.fr`**, l'adresse qui sert la
+v1. Le commentaire au-dessus de la ligne dans `packages/arcade/src/fiches.ts`
+dit pourquoi. Le jour où le CNAME existe et est attaché au projet Vercel, la
+ligne redevient `https://tartotom.tombp.fr`, et l'étape 5 de la tâche D4, qui
+interroge les onze adresses, le vérifie.
 
 ## Reprendre
 
