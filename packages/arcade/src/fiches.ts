@@ -359,7 +359,11 @@ export const FICHES: readonly Fiche[] = [
     genre: 'ADRESSE / GESTION',
     players: '1 JOUEUR',
     year: '2026',
-    url: 'https://tartotom.tombp.fr',
+    // Provisoire : le jeu s'appelle Tartotom, mais le sous-domaine
+    // tartotom.tombp.fr n'a pas encore son CNAME chez Scaleway (à créer par
+    // Tom, voir GAMES.md). Tant qu'il ne répond pas, la cartouche mène à
+    // l'adresse qui sert la v1 — un lien qui marche vaut mieux qu'un nom juste.
+    url: 'https://tartopom.tombp.fr',
     repo: 'Tomi-Tom/Tartotom',
     status: 'live',
     blurb:
