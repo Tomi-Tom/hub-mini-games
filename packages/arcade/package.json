@@ -35,8 +35,12 @@
     },
     "./test/setup": "./dist/test/setup.js"
   },
+  "_files": "Les sources voyagent avec les cartes qui les désignent. Motustom l'a signalé : dist/*.js et dist/*.d.ts portent un sourceMappingURL, et les cartes visent ../src/*.tsx — absent de l'archive quand on ne livre que dist. Chaque vitest d'un jeu ouvrait donc sur onze avertissements, et le saut vers la définition tombait sur un .d.ts. Les tests, eux, restent chez nous.",
   "files": [
-    "dist"
+    "dist",
+    "src",
+    "!src/**/*.test.ts",
+    "!src/**/*.test.tsx"
   ],
   "scripts": {
     "build": "tsc -p tsconfig.build.json && cp src/arcade.css dist/arcade.css",

@@ -44,6 +44,57 @@ describe('le paquet, vu de Node', () => {
     expect(fautives).toEqual([])
   })
 
+  /**
+   * Motustom l'a signalé : un avertissement par module à chaque `vitest`, chez
+   * les onze. Les `dist/*.js` portent un `//# sourceMappingURL`, la carte
+   * désigne `../src/*.tsx`, et `files: ["dist"]` ne met pas `src` dans
+   * l'archive. Une carte qui désigne un fichier absent n'aide personne et
+   * parle à chaque démarrage.
+   *
+   * Le test porte sur le contrat, pas sur le réglage : peu importe que la
+   * source soit embarquée dans la carte ou livrée à côté, il faut qu'on puisse
+   * la trouver depuis l'archive.
+   */
+  /* Une minute, parce que ce test appelle vraiment `npm pack` : c'est npm qui
+     décide ce que l'archive emporte, et le réimplémenter ici reviendrait à
+     tester notre lecture de `files` plutôt que l'archive. Le budget est celui
+     du sous-processus, pas celui d'une assertion qu'on assouplit. */
+  it('ne promet aucune carte de source que son archive ne tienne', { timeout: 60_000 }, () => {
+    const brut = execFileSync('npm', ['pack', '--dry-run', '--json'], {
+      cwd: RACINE,
+      encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'pipe'],
+    })
+    const livres = new Set<string>(
+      (JSON.parse(brut) as { files: { path: string }[] }[])[0].files.map((f) => f.path),
+    )
+
+    const manquants: string[] = []
+    const porteurs = [...livres].filter(
+      (f) => f.startsWith('dist/') && (f.endsWith('.js') || f.endsWith('.d.ts')),
+    )
+    for (const chemin of porteurs) {
+      const code = readFileSync(join(RACINE, chemin), 'utf8')
+      const m = /\/\/#\s*sourceMappingURL=(.+)\s*$/.exec(code.trimEnd())
+      if (!m) continue
+      const carteChemin = join(chemin, '..', m[1].trim()).replaceAll('\\', '/')
+      if (!livres.has(carteChemin)) {
+        manquants.push(`${chemin} → ${carteChemin} (carte absente de l'archive)`)
+        continue
+      }
+      const carte = JSON.parse(readFileSync(join(RACINE, carteChemin), 'utf8')) as {
+        sources: string[]
+        sourcesContent?: (string | null)[]
+      }
+      carte.sources.forEach((src, i) => {
+        if (carte.sourcesContent?.[i]) return // embarquée : rien à livrer
+        const vise = join(carteChemin, '..', src).replaceAll('\\', '/')
+        if (!livres.has(vise)) manquants.push(`${carteChemin} → ${vise} (source absente de l'archive)`)
+      })
+    }
+    expect(manquants).toEqual([])
+  })
+
   it("se charge sous Node, sans empaqueteur pour rattraper l'adresse", () => {
     // Construit si besoin : le test doit pouvoir répondre tout seul, et c'est
     // précisément le fichier livré qu'il s'agit de charger.

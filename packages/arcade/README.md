@@ -219,6 +219,16 @@ occupent.
 - Rien de tout cela ne fait moins de 44 px de haut, et rien ne se coupe à
   320 px : les classes du paquet le garantissent, le jeu n'a pas à y penser.
 
+## Ce que l'archive emporte
+
+`dist`, et **les sources qu'il désigne** (pas les tests).
+
+Les fichiers de `dist` portent tous un `sourceMappingURL`, et les cartes visent
+`../src/*.tsx`. En ne livrant que `dist`, chaque carte désignait un fichier
+absent : `vitest`, chez un jeu, s'ouvrait sur un avertissement par module, et le
+saut vers la définition tombait sur un `.d.ts`. Les sources voyagent donc avec
+leurs cartes. `paquet.test.ts` le tient en appelant vraiment `npm pack`.
+
 ## Publier une version
 
 ```bash
