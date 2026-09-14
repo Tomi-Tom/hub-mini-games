@@ -1,6 +1,6 @@
 import { useEffect } from 'react'
-import { deverrouiller } from './bruitages'
-import { useVolume } from './volume'
+import { deverrouiller } from './bruitages.js'
+import { useVolume } from './volume.js'
 
 /**
  * Le bouton de son, le même dans les onze jeux et dans le hub.

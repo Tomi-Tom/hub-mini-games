@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
-import { DosDeBoite } from './DosDeBoite'
-import { fiche } from './fiches'
+import { DosDeBoite } from './DosDeBoite.js'
+import { fiche } from './fiches.js'
 
 describe('le dos de la boîte', () => {
   it('affiche le numéro de série, le titre, le sous-titre et le pitch du catalogue', () => {

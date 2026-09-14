@@ -2,8 +2,15 @@
   "compilerOptions": {
     "target": "ES2022",
     "lib": ["ES2022", "DOM", "DOM.Iterable"],
-    "module": "ESNext",
-    "moduleResolution": "bundler",
+    "module": "NodeNext",
+    /* NodeNext et pas "bundler" : le paquet est consommé par Node autant que
+       par Vite, et "bundler" laissait passer les importations relatives sans
+       extension. `dist/index.js` exportait alors depuis './fiches', que Node
+       ne sait pas résoudre — `import('@tombp/arcade')` tombait en
+       ERR_MODULE_NOT_FOUND, et chaque jeu le contournait par un
+       `test.server.deps.inline` dans sa configuration Vite. Le compilateur
+       exige maintenant le `.js`, donc l'oubli ne peut plus revenir. */
+    "moduleResolution": "NodeNext",
     "jsx": "react-jsx",
     "strict": true,
     "noUnusedLocals": true,

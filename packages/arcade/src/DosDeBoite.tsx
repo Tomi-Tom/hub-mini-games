@@ -1,7 +1,7 @@
 import { useEffect, type ReactNode } from 'react'
-import { BoutonSon } from './BoutonSon'
-import { LienArcade } from './LienArcade'
-import { fiche } from './fiches'
+import { BoutonSon } from './BoutonSon.js'
+import { LienArcade } from './LienArcade.js'
+import { fiche } from './fiches.js'
 
 /**
  * L'écran d'accueil type : **le dos de la boîte**.

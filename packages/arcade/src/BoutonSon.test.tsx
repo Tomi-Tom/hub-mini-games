@@ -1,9 +1,9 @@
 import { fireEvent, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
-import { BoutonSon } from './BoutonSon'
-import { bus } from './bruitages'
-import { CLE_VOLUME, ecrireVolume } from './volume'
+import { BoutonSon } from './BoutonSon.js'
+import { bus } from './bruitages.js'
+import { CLE_VOLUME, ecrireVolume } from './volume.js'
 
 /** Le gain du bus commun, c'est-à-dire ce que l'utilisateur entend vraiment. */
 function gainDuBus(): number {

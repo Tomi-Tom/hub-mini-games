@@ -1,4 +1,4 @@
-import { abonnerVolume, lireVolume } from './volume'
+import { abonnerVolume, lireVolume } from './volume.js'
 
 /**
  * Les quatre bruitages du cadre commun, synthétisés — **zéro fichier, zéro

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { FICHES, fiche, type Fiche } from './fiches'
+import { FICHES, fiche, type Fiche } from './fiches.js'
 
 /**
  * L'intégrité du catalogue, que rien ne gardait — le P2 « rien ne garde

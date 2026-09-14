@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import { ContexteAudioFactice } from './test/setup'
-import { bruitages, deverrouiller } from './bruitages'
-import { ecrireVolume } from './volume'
+import { ContexteAudioFactice } from './test/setup.js'
+import { bruitages, deverrouiller } from './bruitages.js'
+import { ecrireVolume } from './volume.js'
 
 /**
  * Ce qu'un test de bruitage peut honnêtement affirmer : qu'un son a été
