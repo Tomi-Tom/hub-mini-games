@@ -4242,7 +4242,7 @@ Les dix-sept captures, regardées une à une :
   étaient noirs en production sans que rien ne le dise.** Une capture locale ne
   vaut pas une capture de l'adresse publique.
 
-- [ ] **Étape 5 : vérifier les onze jeux depuis le hub en ligne**
+- [x] **Étape 5 : vérifier les onze jeux depuis le hub en ligne**
   ```bash
   for u in belotom wolfenstom ludotom mastommind bataillotom yamstom motustom puzzlotom rafalotom rythmotom tartopom; do
     printf "%-14s " "$u"; curl -sI -o /dev/null -w "%{http_code}\n" "https://$u.tombp.fr/"
@@ -4251,6 +4251,35 @@ Les dix-sept captures, regardées une à une :
   Attendu : `200` onze fois. Un `404` ou un `500` ici veut dire qu'un jeu est
   tombé pendant ce palier — le plus probable étant Rythmotom, si la tâche A2 a
   été lancée.
+
+  **Mesuré le 14 septembre au soir : `200` onze fois**, Rythmotom compris.
+  `tartotom.tombp.fr` ne répond toujours pas (`000`, pas de DNS) ; c'est
+  `tartopom.tombp.fr` qui est interrogé, comme la fiche l'indique.
+
+  L'étape a été poussée plus loin que le `curl`, parce qu'un `200` ne dit pas
+  qu'une cartouche mène au bon endroit. Pour chacun des onze, avec un vrai
+  navigateur : l'accueil du jeu a été capturé, le lien de retour lu, **suivi**,
+  et la cartouche rouverte relevée.
+
+  - **Dix sur onze renvoient au hub avec leur numéro** et rouvrent le rack sur
+    leur propre cartouche, sans cérémonie.
+  - **Tartotom (TBP-011) non** : l'adresse provisoire sert la v1, d'avant le
+    cadre commun ; son lien est `arcade.tombp.fr` nu, donc le retour repasse par
+    le boot complet et retombe sur Belotom. Rien à corriger ici : cela disparaît
+    avec le CNAME et le déploiement de la v2.
+  - **Les palettes** ont été comparées cartouche contre accueil, capture contre
+    capture. Neuf sur onze disent la vérité. **Lutom ment** — cartouche bois et
+    or, accueil vert : la faute exacte corrigée sur trois autres cartouches par
+    `4e6dc50`, dont Lutom n'était pas. C'est un choix de couleur, donc une
+    **question pour Tom**, pas une décision d'exécutant. Belotom est tiède, dans
+    l'autre sens : son vert de cartouche est bien plus clair que son jeu.
+  - Trois défauts appartenant aux jeux ont été notés pour leurs agents :
+    Rafalotom pose son lien de retour en bas à gauche, Belotom en haut à droite
+    (la règle du paquet dit en haut à gauche) ; Rythmotom n'affiche aucun lien
+    de retour visible sur son accueil à 1280×800 et tombe sur un `404`
+    `/cartes-locales/index.json`.
+
+  Captures et relevés : `scratchpad/verif/hub-mini-games/`.
 
 ---
 

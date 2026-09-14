@@ -115,7 +115,7 @@ la règle du paquet dit en haut à gauche ; Rythmotom n'affiche aucun lien de
 retour visible sur son accueil à 1280×800, et tombe sur un `404`
 `/cartes-locales/index.json` au chargement.
 
-### Deux défauts du paquet, signalés par deux jeux et réparés ici
+### Trois défauts du paquet, signalés par trois jeux et réparés ici
 
 - **`<BoutonSon>` coupait le son sans couper le bus** (Yamstom). `deverrouiller()`
   puis `basculer()`, dans cet ordre : le gain du bus gardait l'ancienne valeur
@@ -130,9 +130,26 @@ retour visible sur son accueil à 1280×800, et tombe sur un `404`
   l'oubli ne revienne pas, et `paquet.test.ts` charge vraiment le fichier livré
   dans un Node nu. `9a38369`.
 
-Le paquet est en **0.1.1**. L'archive est empaquetée hors du dépôt, dans le
-bac à sable de la session ; **les `vendor/` des onze jeux ne sont pas touchés** :
-la diffusion est une décision du chef d'orchestre.
+- **Le réglage de son ne traversait pas les sous-domaines** (Rythmotom). Il
+  écrivait `0.123` sous `tombp.volume` chez lui, le hub relisait `null` :
+  `localStorage` est cloisonné par origine, et la collection en compte douze.
+  « Une seule clé, partagée par le hub et les jeux » était vrai dans le code et
+  faux dans le navigateur — couper le son au hub ne coupait rien dans les jeux.
+  Le réglage vit maintenant dans un cookie de `.tombp.fr`, `localStorage` restant
+  le repli hors du domaine. Vérifié dans un vrai navigateur sur les vraies
+  adresses : écrit au hub, relu à `0.123` sur `yamstom.tombp.fr` et
+  `rythmotom.tombp.fr`, là où `localStorage` rend `null`. `26749b7`.
+
+Le paquet est en **0.1.1**, et `check` est vert : **107 tests** — 45 à la racine,
+62 dans le paquet. L'archive est empaquetée hors du dépôt, dans le bac à sable de
+la session ; **les `vendor/` des onze jeux ne sont pas touchés** : la diffusion
+est une décision du chef d'orchestre.
+
+Le hub, lui, n'avait aucun des trois : il a son propre moteur audio, qui règle
+son gain dans `reglerVolume()` et non dans `deverrouiller()`, et ses polices
+viennent d'imports JS `@fontsource/*` et non d'un `@import` CSS — la classe de
+défaut signalée par Bataillotom (l'`@import` avalé au build, donc aucune police
+servie) a été cherchée ici et ne s'y trouve pas.
 
 ### Ce qui n'a pas pu être mesuré
 
