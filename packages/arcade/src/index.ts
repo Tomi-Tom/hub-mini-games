@@ -10,8 +10,8 @@
  * quatre variables déclarées dans `arcade.css`, que le jeu redéfinit.
  */
 
-export { FICHES, GAMES, fiche } from './fiches'
-export type { Fiche, Game, Statut, GameStatus } from './fiches'
+export { FICHES, GAMES, fiche } from './fiches.js'
+export type { Fiche, Game, Statut, GameStatus } from './fiches.js'
 
 export {
   CLE_VOLUME,
@@ -20,23 +20,23 @@ export {
   lireVolume,
   ecrireVolume,
   useVolume,
-} from './volume'
-export type { ReglageSon } from './volume'
+} from './volume.js'
+export type { ReglageSon } from './volume.js'
 
-export { bruitages, deverrouiller, appliquerVolume, contexte, bus } from './bruitages'
-export type { Verdict } from './bruitages'
+export { bruitages, deverrouiller, appliquerVolume, contexte, bus } from './bruitages.js'
+export type { Verdict } from './bruitages.js'
 
-export { LienArcade } from './LienArcade'
-export type { LienArcadeProps } from './LienArcade'
+export { LienArcade } from './LienArcade.js'
+export type { LienArcadeProps } from './LienArcade.js'
 
-export { BoutonSon } from './BoutonSon'
-export type { BoutonSonProps } from './BoutonSon'
+export { BoutonSon } from './BoutonSon.js'
+export type { BoutonSonProps } from './BoutonSon.js'
 
-export { Rideau, DUREE_RIDEAU } from './Rideau'
-export type { RideauProps } from './Rideau'
+export { Rideau, DUREE_RIDEAU } from './Rideau.js'
+export type { RideauProps } from './Rideau.js'
 
-export { DosDeBoite } from './DosDeBoite'
-export type { DosDeBoiteProps } from './DosDeBoite'
+export { DosDeBoite } from './DosDeBoite.js'
+export type { DosDeBoiteProps } from './DosDeBoite.js'
 
-export { EcranFin } from './EcranFin'
-export type { EcranFinProps, ActionFin } from './EcranFin'
+export { EcranFin } from './EcranFin.js'
+export type { EcranFinProps, ActionFin } from './EcranFin.js'

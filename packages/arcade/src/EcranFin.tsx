@@ -1,7 +1,7 @@
 import { useEffect, useState, type ReactNode } from 'react'
-import { LienArcade } from './LienArcade'
-import { bruitages, type Verdict as CouleurVerdict } from './bruitages'
-import { fiche } from './fiches'
+import { LienArcade } from './LienArcade.js'
+import { bruitages, type Verdict as CouleurVerdict } from './bruitages.js'
+import { fiche } from './fiches.js'
 
 /**
  * L'écran de fin type, le même dans les onze jeux.

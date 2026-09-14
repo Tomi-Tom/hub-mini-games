@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
-import { LienArcade } from './LienArcade'
+import { LienArcade } from './LienArcade.js'
 
 describe('le lien retour', () => {
   it('pointe sur la cartouche du jeu, pas sur la racine du hub', () => {

@@ -1,4 +1,4 @@
-import { fiche } from './fiches'
+import { fiche } from './fiches.js'
 
 /**
  * Le chemin du retour, un seul pour les onze jeux.

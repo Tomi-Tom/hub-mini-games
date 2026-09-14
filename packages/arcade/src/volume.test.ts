@@ -1,6 +1,6 @@
 import { act, renderHook } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
-import { CLE_VOLUME, VOLUME_DEFAUT, lireVolume, useVolume } from './volume'
+import { CLE_VOLUME, VOLUME_DEFAUT, lireVolume, useVolume } from './volume.js'
 
 describe('le réglage de son partagé', () => {
   it("démarre bas, parce qu'on vient jouer et pas écouter", () => {

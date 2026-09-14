@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
-import { EcranFin } from './EcranFin'
+import { EcranFin } from './EcranFin.js'
 
 describe("l'écran de fin", () => {
   const base = {
