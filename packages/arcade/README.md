@@ -80,6 +80,7 @@ pas concerné : il consomme le paquet par son espace de travail npm.
 | `useVolume()` | Le réglage partagé — `{ volume, coupe, regler, basculer }` — sous une seule clé `localStorage`, `tombp.volume`. Zéro veut dire coupé. |
 | `bruitages` | Quatre sons synthétisés : `clic()`, `claque()`, `cloche()`, `verdict('gagne' \| 'perdu' \| 'neutre')`. Zéro fichier. |
 | `deverrouiller()`, `contexte()`, `bus()` | Le contexte audio partagé, et le bus sur lequel un jeu branche ses propres sons pour suivre le même volume. |
+| `abonnerVolume(f)`, `appliquerVolume()` | Suivre le réglage hors de React. Le bus le fait déjà tout seul : un jeu n'en a besoin que pour ses propres gains. |
 | `<Rideau sens />` | La transition en deux moitiés : `ouverture` à l'arrivée, `fermeture` au départ. 320 ms, la même courbe que l'insertion du hub. |
 | `<DosDeBoite id />` | L'écran d'accueil type, rempli par le catalogue. Ses `children` sont les commandes du jeu. |
 | `<EcranFin … />` | L'écran de fin type : verdict, chiffre, trois lignes, un contenu libre, puis REJOUER · ARCADE · PARTAGER. |
@@ -178,6 +179,18 @@ function monSon() {
   osc.start()
   osc.stop(ctx.currentTime + 0.1)
 }
+```
+
+Le bus suit le réglage **de lui-même**, y compris quand il change en cours de
+route : rien à rappeler après un `basculer()` ou un `regler()`. Un jeu qui
+tient un gain à lui, en dehors du bus, s'abonne pour le suivre :
+
+```ts
+import { abonnerVolume, lireVolume } from '@tombp/arcade'
+
+const desabonner = abonnerVolume((v) => {
+  monGain.gain.setTargetAtTime(v, ctx.currentTime, 0.02)
+})
 ```
 
 ## La règle du placement

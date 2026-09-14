@@ -41,12 +41,15 @@ export class ContexteAudioFactice {
 
   private noeud() {
     ContexteAudioFactice.noeudsCrees += 1
+    /* `value` retient la dernière valeur demandée, par quelque chemin que ce
+       soit. Un `AudioParam` qui oublie ce qu'on lui a demandé rend intestable
+       la seule question qu'on ait sur un bus : est-il au volume voulu ? */
     const param = {
       value: 0,
-      setValueAtTime: () => param,
-      linearRampToValueAtTime: () => param,
-      exponentialRampToValueAtTime: () => param,
-      setTargetAtTime: () => param,
+      setValueAtTime: (v: number) => ((param.value = v), param),
+      linearRampToValueAtTime: (v: number) => ((param.value = v), param),
+      exponentialRampToValueAtTime: (v: number) => ((param.value = v), param),
+      setTargetAtTime: (v: number) => ((param.value = v), param),
       cancelScheduledValues: () => param,
     }
     return {

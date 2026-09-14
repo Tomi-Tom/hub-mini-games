@@ -1,4 +1,4 @@
-import { lireVolume } from './volume'
+import { abonnerVolume, lireVolume } from './volume'
 
 /**
  * Les quatre bruitages du cadre commun, synthétisés — **zéro fichier, zéro
@@ -16,6 +16,8 @@ import { lireVolume } from './volume'
 
 let ctx: AudioContext | null = null
 let maitre: GainNode | null = null
+/** Le bus ne s'abonne au réglage qu'une fois, à l'ouverture du contexte. */
+let busAbonne = false
 
 /** Le plafond du bus des bruitages, sous le volume de l'utilisateur. */
 const PLAFOND = 0.32
@@ -40,10 +42,31 @@ export function deverrouiller(): AudioContext | null {
     ctx = new Ctor()
     maitre = ctx.createGain()
     maitre.connect(ctx.destination)
+    if (!busAbonne) {
+      busAbonne = true
+      abonnerVolume(appliquerVolume)
+    }
   }
   if (ctx.state === 'suspended') void ctx.resume()
-  if (maitre) maitre.gain.setTargetAtTime(PLAFOND * lireVolume(), ctx.currentTime, 0.02)
+  appliquerVolume()
   return ctx
+}
+
+/**
+ * Remet le bus au volume réglé.
+ *
+ * Appelée toute seule à chaque changement de réglage, parce que le déblocage
+ * n'est pas le bon moment pour ça : le bouton de son débloquait puis
+ * basculait, dans cet ordre, et le gain gardait l'ancienne valeur jusqu'au son
+ * suivant — on coupait le son et l'on entendait encore le bruitage d'après.
+ * Yamstom le contournait chez lui ; ça n'était pas à lui de le faire.
+ *
+ * Elle n'ouvre rien : tant que personne n'a touché l'écran, il n'y a pas de
+ * bus, donc rien à régler.
+ */
+export function appliquerVolume(): void {
+  if (!ctx || !maitre) return
+  maitre.gain.setTargetAtTime(PLAFOND * lireVolume(), ctx.currentTime, 0.02)
 }
 
 /** Le contexte partagé, pour un jeu qui veut y brancher son propre atelier. */
