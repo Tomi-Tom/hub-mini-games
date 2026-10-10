@@ -7,10 +7,10 @@ import { FICHES, fiche, type Fiche } from './fiches.js'
  * en toutes lettres : « quand un jeu bouge, il faut mettre à jour les deux ».
  */
 describe('le catalogue', () => {
-  it('compte onze fiches, toutes numérotées TBP-0xx et sans doublon', () => {
-    expect(FICHES).toHaveLength(11)
+  it('compte douze fiches, toutes numérotées TBP-0xx et sans doublon', () => {
+    expect(FICHES).toHaveLength(12)
     const ids = FICHES.map((f) => f.id)
-    expect(new Set(ids).size).toBe(11)
+    expect(new Set(ids).size).toBe(12)
     for (const id of ids) expect(id).toMatch(/^TBP-0\d{2}$/)
   })
 
