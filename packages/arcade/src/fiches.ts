@@ -382,6 +382,37 @@ export const FICHES: readonly Fiche[] = [
     palette: { ink: '#4a2130', base: '#ef8fb4', glow: '#ffe3ee', accent: '#6ed6b0', shell: '#f2ddc0' },
     art: 'gateau',
   },
+  {
+    id: 'TBP-012',
+    title: 'GAROUTOM',
+    subtitle: 'Loup-garou en ligne · 6 à 18 joueurs',
+    genre: 'SOCIAL / DÉDUCTION',
+    players: '6 À 18 JOUEURS',
+    year: '2026',
+    // Le CNAME de garoutom.tombp.fr est posé chez Scaleway, mais le jeu
+    // n'est pas encore jouable : l'adresse viendra avec le premier client
+    // déployé, pas avant. Un bouton « INDISPONIBLE » dit mieux la vérité
+    // qu'un lien vers une page vide.
+    url: null,
+    repo: 'Tomi-Tom/Garoutom',
+    status: 'wip',
+    blurb:
+      "Le village compte ses habitants, la meute compte les siens. Des cartes distribuées en secret, un fil pour se parler le jour, et des nuits où chacun ne voit que ce que son rôle lui permet de savoir : la Voyante sonde, la Sorcière hésite, les loups choisissent. Les skins changent l'habit, jamais les règles — à Thiercelieux on cherche des loups-garous, à Shiganshina des Titans, et la mécanique reste la même.",
+    stats: [
+      { label: 'VITESSE', value: 14 },
+      { label: 'TACTIQUE', value: 88 },
+      { label: 'CHAOS', value: 42 },
+      { label: 'AMITIÉ', value: 96 },
+    ],
+    faits: { duree: '20 à 40 min', ensemble: 'à 6, à 18, tous connectés', commande: 'doigt' },
+    // La place du village, entre chien et loup : étiquette bleu nocturne,
+    // lanterne en halo, sang en accent. La coque prend la lune pâle —
+    // aucune autre cartouche du rack n'est gris-bleu clair, et Tartotom est
+    // la seule claire : Garoutom se reconnaît en vignette à sa lumière
+    // froide, avant même de lire son titre.
+    palette: { ink: '#ece3cd', base: '#131726', glow: '#e6a852', accent: '#dd5f52', shell: '#aab4c8' },
+    art: 'orb',
+  },
 ]
 
 /** L'ancien nom du tableau, pour les vingt imports du hub. */
