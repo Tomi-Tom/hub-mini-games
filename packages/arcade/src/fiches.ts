@@ -389,11 +389,11 @@ export const FICHES: readonly Fiche[] = [
     genre: 'SOCIAL / DÉDUCTION',
     players: '6 À 18 JOUEURS',
     year: '2026',
-    // Le CNAME de garoutom.tombp.fr est posé chez Scaleway, mais le jeu
-    // n'est pas encore jouable : l'adresse viendra avec le premier client
-    // déployé, pas avant. Un bouton « INDISPONIBLE » dit mieux la vérité
-    // qu'un lien vers une page vide.
-    url: null,
+    // Le CNAME de garoutom.tombp.fr répond, et l'accueil du chantier y est
+    // déployé : la table s'y ouvre, le salon s'y règle, la partie elle-même
+    // s'assemble encore. Le statut reste « EN CHANTIER » — l'étiquette dit
+    // l'état, l'adresse dit où aller y voir.
+    url: 'https://garoutom.tombp.fr',
     repo: 'Tomi-Tom/Garoutom',
     status: 'wip',
     blurb:

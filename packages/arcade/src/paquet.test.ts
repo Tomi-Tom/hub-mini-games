@@ -1,7 +1,14 @@
 import { execFileSync } from 'node:child_process'
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
 import { join } from 'node:path'
+import { pathToFileURL } from 'node:url'
 import { describe, expect, it } from 'vitest'
+
+/* Sous Windows, `npm` est un `.cmd` que `execFileSync` ne trouve qu'à travers
+   un shell — et depuis les correctifs de sécurité de Node 20, il l'exige.
+   Ailleurs, le shell ne sert à rien et peut au contraire mélanger les
+   arguments : on ne l'allume que là où il manque. */
+const SHELL_WINDOWS = process.platform === 'win32'
 
 /**
  * Le paquet vu de l'extérieur, c'est-à-dire par Node.
@@ -64,6 +71,7 @@ describe('le paquet, vu de Node', () => {
       cwd: RACINE,
       encoding: 'utf8',
       stdio: ['ignore', 'pipe', 'pipe'],
+      shell: SHELL_WINDOWS,
     })
     const livres = new Set<string>(
       (JSON.parse(brut) as { files: { path: string }[] }[])[0].files.map((f) => f.path),
@@ -99,14 +107,21 @@ describe('le paquet, vu de Node', () => {
     // Construit si besoin : le test doit pouvoir répondre tout seul, et c'est
     // précisément le fichier livré qu'il s'agit de charger.
     if (!existsSync(join(DIST, 'index.js'))) {
-      execFileSync('npm', ['run', 'build'], { cwd: RACINE, stdio: 'pipe' })
+      execFileSync('npm', ['run', 'build'], {
+        cwd: RACINE,
+        stdio: 'pipe',
+        shell: SHELL_WINDOWS,
+      })
     }
+    /* Le chargeur ESM de Node exige une URL, pas un chemin : sous Windows,
+       `D:\…` n'a pas de schéma et est refusé net. `pathToFileURL` rend
+       l'adresse sur n'importe quelle plateforme. */
     const sortie = execFileSync(
       process.execPath,
       [
         '--input-type=module',
         '-e',
-        `const m = await import(${JSON.stringify(join(DIST, 'index.js'))});
+        `const m = await import(${JSON.stringify(pathToFileURL(join(DIST, 'index.js')).href)});
          process.stdout.write([...Object.keys(m)].sort().join(','))`,
       ],
       { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] },
