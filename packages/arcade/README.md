@@ -35,6 +35,20 @@ demande, et c'est ce qui fait qu'il porte la couleur du jeu et pas celle du hub 
 Une cinquième, facultative, règle la couleur du texte posé **sur** l'accent
 (le bouton REJOUER) : `--arcade-fond-sur-accent`, noir par défaut.
 
+Quatre autres, facultatives, que le paquet lit et n'écrit jamais :
+
+| Jeton | Ce qu'il règle | Sans lui |
+|---|---|---|
+| `--arcade-titre-police` | La police du titre de l'accueil | La police héritée du jeu |
+| `--arcade-titre-taille` | La taille du titre de l'accueil | `clamp(1.9rem, 7vw, 3.4rem)` |
+| `--arcade-largeur` | La largeur de la colonne de l'accueil | `62ch` |
+| `--arcade-fin-fond` | Le fond de l'écran de fin | `--arcade-fond` |
+
+`--arcade-titre-police` est lu à spécificité nulle, pour ne jamais passer devant
+une règle déjà posée par le jeu. La contrepartie : un `h1 { font-family }` chez le
+jeu l'emporte sur le jeton, et c'est à retirer (ou à viser sur ses autres titres)
+en le posant.
+
 Pour les tests de rendu, `vitest.config.ts` du client :
 
 ```ts
@@ -58,11 +72,11 @@ Les peers `react` et `react-dom` (18 ou plus) sont à la charge du jeu.
 
 Le paquet n'est pas encore sur npm : `npm i @tombp/arcade` échouera tant que
 Tom n'aura pas créé le compte et lancé l'étape 3 de la tâche B12. D'ici là, les
-dix autres jeux le consomment depuis une archive `npm pack` vendue dans leur
-propre dépôt — `vendor/tombp-arcade-0.1.0.tgz`, déclarée en `file:` :
+autres jeux le consomment depuis une archive `npm pack` vendue dans leur
+propre dépôt — `vendor/tombp-arcade-<version>.tgz`, déclarée en `file:` :
 
 ```json
-"@tombp/arcade": "file:vendor/tombp-arcade-0.1.0.tgz"
+"@tombp/arcade": "file:vendor/tombp-arcade-0.2.0.tgz"
 ```
 
 C'est le seul chemin qui traverse le build Vercel d'un dépôt privé sans jeton :
@@ -82,8 +96,8 @@ pas concerné : il consomme le paquet par son espace de travail npm.
 | `deverrouiller()`, `contexte()`, `bus()` | Le contexte audio partagé, et le bus sur lequel un jeu branche ses propres sons pour suivre le même volume. |
 | `abonnerVolume(f)`, `appliquerVolume()` | Suivre le réglage hors de React. Le bus le fait déjà tout seul : un jeu n'en a besoin que pour ses propres gains. |
 | `<Rideau sens />` | La transition en deux moitiés : `ouverture` à l'arrivée, `fermeture` au départ. 320 ms, la même courbe que l'insertion du hub. |
-| `<DosDeBoite id />` | L'écran d'accueil type, rempli par le catalogue. Ses `children` sont les commandes du jeu. |
-| `<EcranFin … />` | L'écran de fin type : verdict, chiffre, trois lignes, un contenu libre, puis REJOUER · ARCADE · PARTAGER. |
+| `<DosDeBoite id />` | L'écran d'accueil type, rempli par le catalogue. Ses `children` sont les commandes du jeu ; `fond`, `affiche`, `titre`, `ancrage` et `surArrivee` l'habillent. |
+| `<EcranFin … />` | L'écran de fin type : verdict, chiffre, trois lignes, un contenu libre, puis REJOUER · ARCADE · PARTAGER. `className` et `decor` l'habillent. |
 | `configVitestRendu()` | Le socle de test de rendu, en trois lignes (`@tombp/arcade/test`). |
 
 ## L'accueil
@@ -115,6 +129,42 @@ Le dos de boîte affiche le numéro de série, le statut, le titre, le sous-titr
 le pitch, genre / joueurs / année, et signe en bas. Il met aussi le numéro dans
 le titre de l'onglet. Le lien de retour est en haut à gauche, le son en haut à
 droite : le composant les pose lui-même.
+
+### Habiller l'accueil
+
+Cinq fentes facultatives. Sans elles, le rendu est celui de la 0.1.
+
+```tsx
+<DosDeBoite
+  id="TBP-001"
+  fond={<HaloDeLaSuspension />}
+  affiche={<Ardoise />}
+  titre={<TitreALaCraie />}
+  ancrage="bas"
+  surArrivee={jouerLeVerreSurLeZinc}
+>
+  <Commandes />
+</DosDeBoite>
+```
+
+| Fente | Où elle se pose | Ce que le gabarit garantit |
+|---|---|---|
+| `fond` | Premier enfant de `.arcade-dos`, dans `.arcade-dos-fond`, sous tout le reste | Couvre tout l'écran, `aria-hidden`, ne capte jamais le pointeur, ne déborde pas |
+| `affiche` | En tête du corps, avant le numéro, dans `.arcade-dos-affiche` | `aria-hidden` d'office si son texte répète le titre du catalogue. Le texte d'un composant n'est connu qu'au rendu : il pose alors son `aria-hidden` lui-même |
+| `titre` | Dans le `<h1>`, à la place du texte | Le `<h1>` reste, et le titre du catalogue reste son nom accessible (`aria-label`) |
+| `ancrage` | `centre` (défaut), `bas` (`.arcade-dos--bas`), `plein` (`.arcade-dos--plein`) | `plein` étire le corps en colonne flexible, sans marge haute ni basse ; `--arcade-largeur: 100%` lui rend aussi la largeur |
+| `surArrivee` | Appelée une fois par montage, au premier geste du joueur | `deverrouiller()` est déjà fait : le jeu n'a qu'à jouer sa note sur `bus()` |
+
+Le premier geste, c'est celui qui donne au navigateur le droit d'ouvrir le son :
+une touche, un bouton de souris enfoncé, un doigt qui se lève. Un doigt qui fait
+défiler la page n'en est pas un, l'appel attend le suivant. Si le navigateur n'a
+pas d'audio, `surArrivee` est appelée quand même : `bus()` vaut alors `null`, et le
+jeu qui s'en sert pour un son s'arrête là. Un jeu qui démonte et remonte son
+accueil au retour du salon réentend l'arrivée ; pour l'éviter, il retient lui-même
+qu'elle a joué.
+
+Le **cadre reste** : `LienArcade`, `BoutonSon` et la signature sont posés par le
+gabarit, aucune fente ne les remplace.
 
 ## La fin de partie
 
@@ -148,6 +198,16 @@ PARTAGER. C'est le seul point où le paquet impose quelque chose au jeu.
 après les trois. La couleur du son de fin se déduit du verdict (`GAGN…`,
 `PERDU`…) ; `couleur` la force.
 
+Le **skin** appartient au jeu, la structure non :
+
+- `--arcade-fin-fond` donne le fond de l'écran. Sans lui, c'est `--arcade-fond` :
+  un jeu dont ce jeton est très transparent et qui affiche sa fin par-dessus le
+  plateau doit le poser, pour que le plateau ne traverse pas le verdict.
+- `className` s'ajoute à `.arcade-fin`, d'où le jeu vise `.arcade-fin-verdict`,
+  `.arcade-fin-chiffre`, `.arcade-fin-lignes`, `.arcade-fin-action`…
+- `decor` pose un élément derrière tout le reste, dans `.arcade-fin-decor` : couvre
+  tout l'écran, `aria-hidden`, ne capte jamais le pointeur.
+
 ## Le départ
 
 Le lien de retour est un vrai lien. Pour jouer le rideau avant de partir :
@@ -180,6 +240,9 @@ function monSon() {
   osc.stop(ctx.currentTime + 0.1)
 }
 ```
+
+`contexte()` et `bus()` valent `null` tant qu'aucun geste n'a ouvert le son : un
+son d'ambiance attend donc `surArrivee` ou le premier geste du jeu.
 
 Le bus suit le réglage **de lui-même**, y compris quand il change en cours de
 route : rien à rappeler après un `basculer()` ou un `regler()`. Un jeu qui

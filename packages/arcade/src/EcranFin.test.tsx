@@ -84,4 +84,35 @@ describe("l'écran de fin", () => {
     expect(ecrire.mock.calls[0][0]).toContain('YAMSTOM')
     vi.unstubAllGlobals()
   })
+  it("laisse le jeu poser un décor derrière, sans toucher à la structure", () => {
+    const { container } = render(
+      <EcranFin {...base} surRejouer={() => {}} className="fin-du-jeu" decor={<canvas data-testid="decor" />} />,
+    )
+    const fin = container.firstElementChild!
+    const decor = fin.firstElementChild!
+    expect(fin).toHaveClass('arcade-fin', 'fin-du-jeu', 'arcade-fin--avec-decor')
+    expect(decor).toHaveClass('arcade-fin-decor')
+    expect(decor).toHaveAttribute('aria-hidden', 'true')
+    expect(decor).toContainElement(screen.getByTestId('decor'))
+    // Passé le décor, la suite est celle d'un écran de fin sans décor.
+    expect(Array.from(fin.children).slice(1).map((e) => e.className.split(' ').at(-1))).toEqual([
+      'arcade-fin-annonce',
+      'arcade-fin-verdict',
+      'arcade-fin-chiffre',
+      'arcade-fin-lignes',
+      'arcade-fin-actions',
+      'arcade-fin-pied',
+    ])
+    const noms = Array.from(screen.getByRole('navigation').querySelectorAll('a, button')).map((e) =>
+      e.textContent?.replace(/\s+/g, ' ').trim(),
+    )
+    expect(noms.join(' | ')).toMatch(/REJOUER.*ARCADE.*PARTAGER/s)
+  })
+
+  it("n'ajoute rien quand le jeu ne pose pas de décor", () => {
+    const { container } = render(<EcranFin {...base} />)
+    const fin = container.firstElementChild!
+    expect(fin.className).toBe('arcade-fin')
+    expect(fin.querySelector('.arcade-fin-decor')).toBeNull()
+  })
 })
