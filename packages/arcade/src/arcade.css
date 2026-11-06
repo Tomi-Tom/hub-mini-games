@@ -15,6 +15,10 @@
    Les valeurs ci-dessous ne sont que des replis, pour qu'un jeu qui n'a rien
    déclaré affiche quand même quelque chose de lisible. Elles sont posées en
    `:where()` pour ne peser aucune spécificité.
+
+   Quatre jetons de plus, facultatifs, que cette feuille lit et n'écrit jamais :
+   --arcade-titre-police, --arcade-titre-taille, --arcade-largeur et
+   --arcade-fin-fond. Sans eux, le repli est écrit à l'endroit de la lecture.
    ====================================================================== */
 
 :where(:root) {
@@ -241,10 +245,50 @@
 
 .arcade-dos-corps {
   width: 100%;
-  max-width: 62ch;
+  max-width: var(--arcade-largeur, 62ch);
   margin: 0 auto;
   padding: clamp(1.5rem, 6vh, 3.5rem) 0;
   align-self: center;
+}
+
+/* L'ancrage. `bas` pose les commandes au pouce ; `plein` rend toute la hauteur
+   au jeu, qui la distribue dans le corps comme il l'entend. */
+.arcade-dos--bas .arcade-dos-corps {
+  align-self: end;
+}
+
+.arcade-dos--plein .arcade-dos-corps {
+  display: flex;
+  flex-direction: column;
+  align-self: stretch;
+  padding-block: 0;
+}
+
+/* -- Les fentes -----------------------------------------------------------
+   La matière passe sous le contenu sans lui imposer de z-index, grâce au
+   contexte isolé. `position` en `:where()` : un jeu qui place déjà son écran
+   (Puzzlotom le fixe par-dessus la table) garde son placement. Rien de tout
+   cela ne s'applique à un gabarit sans fente. */
+:where(.arcade-dos--avec-fond, .arcade-fin--avec-decor) {
+  position: relative;
+}
+
+.arcade-dos--avec-fond,
+.arcade-fin--avec-decor {
+  isolation: isolate;
+}
+
+.arcade-dos-fond,
+.arcade-fin-decor {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.arcade-dos-affiche {
+  margin: 0 0 1.25rem;
 }
 
 .arcade-dos-meta {
@@ -270,10 +314,16 @@
 
 .arcade-dos-titre {
   margin: 0;
-  font-size: clamp(1.9rem, 7vw, 3.4rem);
+  font-size: var(--arcade-titre-taille, clamp(1.9rem, 7vw, 3.4rem));
   line-height: 1.02;
   letter-spacing: 0.02em;
   overflow-wrap: anywhere;
+}
+
+/* À spécificité nulle : un repli `inherit` en classe passerait devant le
+   `h1 { font-family }` d'un jeu qui n'a rien demandé (Tartotom en a un). */
+:where(.arcade-dos-titre) {
+  font-family: var(--arcade-titre-police, inherit);
 }
 
 .arcade-dos-sous {
@@ -343,7 +393,12 @@
 /* -- L'écran de fin -----------------------------------------------------
    Le verdict en un mot, le chiffre en gros. Le rapport de MastomMind
    reprochait « un verdict de 9 px et 5 px sans chiffre » : c'est ce qu'on
-   corrige ici, une fois pour tous. */
+   corrige ici, une fois pour tous.
+
+   Le fond : posé par-dessus une partie, un écran sans fond laissait le plateau
+   traverser le verdict. `--arcade-fond` en repli ; il reste à peine visible
+   chez un jeu qui l'a voulu très transparent, et ce jeu pose alors
+   `--arcade-fin-fond`. */
 
 .arcade-fin {
   display: flex;
@@ -355,6 +410,7 @@
   min-height: 100dvh;
   padding: max(1.25rem, env(safe-area-inset-top)) max(1rem, env(safe-area-inset-right))
     max(1.25rem, env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left));
+  background: var(--arcade-fin-fond, var(--arcade-fond));
   color: var(--arcade-encre);
   text-align: center;
 }

@@ -18,6 +18,9 @@ import { fiche } from './fiches.js'
  * Entre les trois lignes et les actions, le jeu pose **ce qu'il veut** : un
  * classement à six (Yamstom), un podium (Lutom), une frise des ratés
  * (Rythmotom). Le gabarit tient le haut et le bas ; le milieu lui appartient.
+ *
+ * Le jeu l'habille sans en changer la structure : sa classe, ses jetons, et un
+ * décor posé derrière.
  */
 
 export interface ActionFin {
@@ -42,6 +45,11 @@ export interface EcranFinProps {
   /** Le contenu libre du jeu, sous les trois lignes et avant les actions. */
   children?: ReactNode
   className?: string
+  /**
+   * Le décor, sous tout le reste : le lieu où la partie se termine. Caché aux
+   * lecteurs d'écran, et il ne capte jamais le pointeur.
+   */
+  decor?: ReactNode
 }
 
 function deduire(verdict: string): CouleurVerdict {
@@ -61,6 +69,7 @@ export function EcranFin({
   actions = [],
   children,
   className = '',
+  decor,
 }: EcranFinProps) {
   const f = fiche(id)
   const [partage, setPartage] = useState<'prêt' | 'copié'>('prêt')
@@ -85,7 +94,17 @@ export function EcranFin({
   }
 
   return (
-    <section className={`arcade-fin ${className}`.trim()}>
+    <section
+      className={['arcade-fin', decor != null && 'arcade-fin--avec-decor', className]
+        .filter(Boolean)
+        .join(' ')}
+    >
+      {decor != null && (
+        <div className="arcade-fin-decor" aria-hidden="true">
+          {decor}
+        </div>
+      )}
+
       {/* Sans région live, la fin de partie est silencieuse pour un lecteur
           d'écran : on entend le bouton REJOUER, jamais le résultat. */}
       <div role="status" className="arcade-sr arcade-fin-annonce">

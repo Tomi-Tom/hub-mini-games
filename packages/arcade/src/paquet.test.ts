@@ -131,5 +131,8 @@ describe('le paquet, vu de Node', () => {
     expect(exports).toContain('BoutonSon')
     expect(exports).toContain('deverrouiller')
     expect(exports).toContain('EcranFin')
+    // Le son d'un jeu passe par eux : c'est ce qui lui fait suivre le bouton de son.
+    expect(exports).toContain('contexte')
+    expect(exports).toContain('bus')
   })
 })
