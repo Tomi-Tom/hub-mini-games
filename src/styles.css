@@ -124,341 +124,30 @@ kbd {
   pointer-events: none;
 }
 
-/* Le ciel bascule dans l'herbe d'un coup net à l'horizon : c'est cette cassure
-   franche qui fait le fond d'écran de bureau plutôt que le dégradé mou. */
-.bg-sky {
+/* Le décor PS1 : une image de 320×180, agrandie au pixel près. Elle est
+   cadrée sur son horizon, que la plaque recouvre de toute façon en bas. */
+.bg-decor {
   position: absolute;
   inset: 0;
-  background: linear-gradient(
-    180deg,
-    var(--sky-top) 0%,
-    #1268a8 14%,
-    var(--sky-mid) 30%,
-    #62d9dd 44%,
-    var(--sky-low) 51%,
-    var(--horizon) 55.4%,
-    var(--floor-far) 56.3%,
-    #0a5c37 63%,
-    var(--floor) 100%
-  );
-}
-
-.bg-sun {
-  position: absolute;
-  left: 66%;
-  top: 45%;
-  width: 50vmax;
-  height: 50vmax;
-  transform: translate(-50%, -50%);
-  background: radial-gradient(
-    circle,
-    rgba(255, 255, 255, 0.92) 0%,
-    rgba(238, 255, 200, 0.5) 14%,
-    rgba(150, 255, 210, 0.26) 36%,
-    rgba(140, 255, 210, 0) 64%
-  );
-  animation: sunPulse 11s ease-in-out infinite;
-}
-
-@keyframes sunPulse {
-  0%,
-  100% {
-    opacity: 0.85;
-    transform: translate(-50%, -50%) scale(1);
-  }
-  50% {
-    opacity: 1;
-    transform: translate(-50%, -50%) scale(1.06);
-  }
-}
-
-/* Rayons de lumière depuis le soleil. Le grand classique du fond d'écran. */
-.bg-rays {
-  position: absolute;
-  left: 66%;
-  top: 45%;
-  width: 0;
-  height: 0;
-}
-
-.ray {
-  position: absolute;
-  left: 0;
-  top: 0;
-  width: 120vmax;
-  height: clamp(28px, 4vmax, 90px);
-  transform-origin: 0 50%;
-  transform: rotate(var(--deg)) translateY(-50%);
-  background: linear-gradient(90deg, rgba(255, 255, 255, 0.22), rgba(190, 255, 255, 0.04) 42%, transparent 68%);
-  filter: blur(11px);
-  mix-blend-mode: screen;
-  animation: rayBreathe 9s ease-in-out infinite;
-}
-
-@keyframes rayBreathe {
-  0%,
-  100% {
-    opacity: 0.18;
-  }
-  50% {
-    opacity: 0.46;
-  }
-}
-
-.bg-clouds {
-  position: absolute;
-  inset: 0 -50% 46% -50%;
-  background-image:
-    radial-gradient(ellipse 20% 9% at 22% 34%, rgba(255, 255, 255, 0.55), transparent 70%),
-    radial-gradient(ellipse 15% 7% at 48% 26%, rgba(255, 255, 255, 0.42), transparent 70%),
-    radial-gradient(ellipse 26% 8% at 74% 38%, rgba(255, 255, 255, 0.45), transparent 70%),
-    radial-gradient(ellipse 12% 6% at 88% 22%, rgba(255, 255, 255, 0.38), transparent 70%);
-  filter: blur(2px);
-  animation: drift 96s linear infinite;
-}
-
-@keyframes drift {
-  from {
-    transform: translateX(0);
-  }
-  to {
-    transform: translateX(12%);
-  }
-}
-
-/* Les collines, franchement vertes et plus hautes : la ligne de crête doit se
-   lire avant même l'horizon. */
-.bg-hills {
-  position: absolute;
-  left: -10%;
-  right: -10%;
-  top: 47.5%;
-  height: 9%;
-  background:
-    radial-gradient(ellipse 32% 120% at 14% 108%, #4fd98a 0%, transparent 64%),
-    radial-gradient(ellipse 26% 105% at 40% 112%, #34c273 0%, transparent 64%),
-    radial-gradient(ellipse 38% 130% at 72% 106%, #62e79c 0%, transparent 64%),
-    radial-gradient(ellipse 24% 95% at 94% 112%, #3fce80 0%, transparent 64%);
-  filter: blur(1px);
-  opacity: 0.95;
-}
-
-.bg-horizon {
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 55.6%;
-  height: 2px;
-  background: linear-gradient(90deg, transparent, #ffffff, var(--mint), #ffffff, transparent);
-  box-shadow: 0 0 16px 3px rgba(180, 255, 220, 0.7);
-}
-
-.bg-floor {
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 55.6%;
-  bottom: 0;
-  perspective: 300px;
-  perspective-origin: 50% 0%;
-  overflow: hidden;
-  mask-image: linear-gradient(180deg, transparent 0%, #000 9%, #000 100%);
-}
-
-.bg-floor-grid {
-  position: absolute;
-  left: -34%;
-  right: -34%;
-  top: 0;
-  height: 420%;
-  transform-origin: 50% 0%;
-  transform: rotateX(82deg);
-  background-image:
-    repeating-linear-gradient(90deg, rgba(150, 255, 200, 0.92) 0 2px, transparent 2px 62px),
-    repeating-linear-gradient(0deg, rgba(150, 255, 200, 0.82) 0 2px, transparent 2px 62px);
-  animation: floorRun 1.9s linear infinite;
-}
-
-@keyframes floorRun {
-  from {
-    background-position:
-      0 0,
-      0 0;
-  }
-  to {
-    background-position:
-      0 0,
-      0 62px;
-  }
-}
-
-.bg-floor::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background:
-    linear-gradient(180deg, rgba(190, 255, 225, 0.16) 0%, transparent 30%),
-    radial-gradient(ellipse 60% 90% at 50% 0%, rgba(160, 255, 210, 0.12), transparent 62%);
-}
-
-/* Bulles de savon. L'ingrédient obligatoire. */
-.bg-bubbles {
-  position: absolute;
-  inset: 0;
-  overflow: hidden;
-}
-
-.bubble {
-  position: absolute;
-  bottom: -14vh;
-  border-radius: 50%;
-  background:
-    radial-gradient(circle at 30% 26%, rgba(255, 255, 255, 0.98) 0 7%, rgba(255, 255, 255, 0.2) 20%, transparent 44%),
-    radial-gradient(circle at 72% 76%, rgba(190, 255, 245, 0.42), transparent 56%),
-    radial-gradient(circle at 50% 50%, rgba(130, 225, 255, 0.16), rgba(255, 255, 255, 0.07));
-  border: 1px solid rgba(255, 255, 255, 0.42);
-  box-shadow:
-    inset 0 0 14px rgba(255, 255, 255, 0.3),
-    0 0 14px rgba(170, 240, 255, 0.22);
-  animation-name: rise;
-  animation-timing-function: linear;
-  animation-iteration-count: infinite;
-  opacity: 0;
-}
-
-/* Trois teintes d'irisation, pour que la nuée ne soit pas monotone. */
-.bubble.tint-1 {
-  box-shadow:
-    inset 0 0 16px rgba(255, 225, 255, 0.42),
-    0 0 18px rgba(255, 190, 240, 0.28);
-}
-
-.bubble.tint-2 {
-  box-shadow:
-    inset 0 0 16px rgba(220, 255, 220, 0.42),
-    0 0 18px rgba(180, 255, 200, 0.28);
-}
-
-@keyframes rise {
-  0% {
-    transform: translate3d(0, 0, 0) scale(0.85);
-    opacity: 0;
-  }
-  8% {
-    opacity: 0.6;
-  }
-  88% {
-    opacity: 0.38;
-  }
-  100% {
-    transform: translate3d(var(--drift), -122vh, 0) scale(1.14);
-    opacity: 0;
-  }
-}
-
-.bg-flare {
-  position: absolute;
-  inset: 0;
-  background:
-    radial-gradient(circle 90px at 62% 30%, rgba(255, 255, 255, 0.18), transparent 70%),
-    radial-gradient(circle 40px at 50% 42%, rgba(255, 190, 120, 0.18), transparent 70%),
-    radial-gradient(circle 26px at 40% 52%, rgba(120, 255, 220, 0.16), transparent 70%),
-    radial-gradient(circle 60px at 28% 64%, rgba(255, 255, 255, 0.12), transparent 70%);
-  mix-blend-mode: screen;
+  background: #062038 url('/decor-ps1.webp') 50% 38% / cover no-repeat;
+  image-rendering: pixelated;
 }
 
 /* -- La couche cathodique ------------------------------------------------ */
 
+/* Des lignes noires à demi transparentes, sans mode de fusion : le résultat
+   est le même à l'œil, et la carte graphique n'a plus à mélanger tout l'écran
+   à chaque image. */
 .bg-scanlines {
   position: absolute;
   inset: 0;
-  background: repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.32) 0 1px, transparent 1px 3px);
-  mix-blend-mode: multiply;
-  opacity: 0.7;
-}
-
-/* La bande claire qui descend lentement, comme un écran filmé à la caméra. */
-.bg-roll {
-  position: absolute;
-  left: 0;
-  right: 0;
-  height: 22vh;
-  background: linear-gradient(
-    180deg,
-    transparent 0%,
-    rgba(255, 255, 255, 0.045) 40%,
-    rgba(255, 255, 255, 0.07) 50%,
-    rgba(255, 255, 255, 0.045) 60%,
-    transparent 100%
-  );
-  mix-blend-mode: screen;
-  animation: roll 7s linear infinite;
-}
-
-@keyframes roll {
-  from {
-    top: -24vh;
-  }
-  to {
-    top: 100vh;
-  }
+  background: repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.22) 0 1px, transparent 1px 3px);
 }
 
 .bg-vignette {
   position: absolute;
   inset: 0;
-  background: radial-gradient(ellipse 76% 70% at 50% 46%, transparent 38%, rgba(1, 10, 20, 0.8) 100%);
-}
-
-.bg-grain {
-  position: absolute;
-  inset: -50%;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='0.5'/%3E%3C/svg%3E");
-  opacity: 0.09;
-  animation: grainShift 0.7s steps(4) infinite;
-}
-
-/* Le tramage. Les consoles 32 bits n'avaient pas assez de couleurs pour un
-   dégradé propre, alors elles alternaient deux teintes en damier. C'est ce
-   fourmillement régulier, et pas le bruit, qui date vraiment une image. */
-.bg-dither {
-  position: absolute;
-  inset: 0;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4' height='4' shape-rendering='crispEdges'%3E%3Crect width='4' height='4' fill='%23808080'/%3E%3Crect width='1' height='1' fill='%23ffffff'/%3E%3Crect x='2' y='2' width='1' height='1' fill='%23f0f0f0'/%3E%3Crect x='1' y='1' width='1' height='1' fill='%23202020'/%3E%3Crect x='3' y='3' width='1' height='1' fill='%23303030'/%3E%3C/svg%3E");
-  background-size: 4px 4px;
-  image-rendering: pixelated;
-  mix-blend-mode: overlay;
-  opacity: 0.5;
-}
-
-/* La trame de pixels : une sortie 320x240 étirée sur un écran d'aujourd'hui,
-   ça se voit à ces micro-cloisons entre les points. */
-.bg-pixels {
-  position: absolute;
-  inset: 0;
-  background-image:
-    repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.16) 0 1px, transparent 1px 3px),
-    repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.1) 0 1px, transparent 1px 3px);
-  mix-blend-mode: multiply;
-  opacity: 0.55;
-}
-
-@keyframes grainShift {
-  0% {
-    transform: translate(0, 0);
-  }
-  25% {
-    transform: translate(-3%, 2%);
-  }
-  50% {
-    transform: translate(2%, -3%);
-  }
-  75% {
-    transform: translate(-2%, -2%);
-  }
-  100% {
-    transform: translate(3%, 1%);
-  }
+  background: radial-gradient(ellipse 80% 74% at 50% 44%, transparent 46%, rgba(1, 10, 20, 0.72) 100%);
 }
 
 /* Le bombé du tube : coins arrondis, bords sombres, reflet de vitre. */
@@ -471,7 +160,6 @@ kbd {
     inset 0 0 0 3px rgba(0, 0, 0, 0.92),
     inset 0 0 0 6px rgba(120, 190, 220, 0.12),
     inset 0 0 26px 10px rgba(0, 6, 14, 0.55);
-  background: linear-gradient(122deg, rgba(255, 255, 255, 0.08) 0%, transparent 20%, transparent 74%, rgba(255, 255, 255, 0.06) 100%);
 }
 
 /* Les quatre coins noirs qui débordent du tube, comme sur un vrai moniteur. */
@@ -554,7 +242,7 @@ kbd {
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
-  filter: drop-shadow(0 3px 0 rgba(0, 30, 60, 0.9)) drop-shadow(0 0 34px rgba(93, 255, 176, 0.55));
+  filter: drop-shadow(0 3px 0 rgba(0, 30, 60, 0.9));
   animation: attractIn 0.8s 0.2s ease both;
 }
 
@@ -824,7 +512,7 @@ kbd {
   height: 15px;
   transform: rotate(45deg);
   background: linear-gradient(135deg, #ffffff, var(--mint) 45%, #0c7a52);
-  box-shadow: 0 0 14px rgba(93, 255, 176, 0.9);
+  box-shadow: 1px 1px 0 rgba(0, 30, 20, 0.8);
   animation: markSpin 6s linear infinite;
 }
 
@@ -845,7 +533,7 @@ kbd {
   font-family: var(--font-display);
   font-size: clamp(0.66rem, 1.2vw, 0.86rem);
   letter-spacing: 0.22em;
-  text-shadow: 0 0 14px rgba(93, 255, 176, 0.55);
+  text-shadow: 1px 1px 0 rgba(0, 20, 30, 0.85);
 }
 
 .brand-text em {
@@ -898,21 +586,10 @@ kbd {
      s'y adapte de lui-même. */
   overflow: hidden;
   touch-action: pan-y;
-  /* Le tremblement de sommets des consoles 32 bits, en tout petit. Il vit ici
-     plutôt que sur le rack, qui a besoin de son transform pour l'entrée. */
-  animation: psxJitter 0.14s steps(2) infinite;
-}
-
-@keyframes psxJitter {
-  0% {
-    transform: translate3d(0, 0, 0);
-  }
-  50% {
-    transform: translate3d(0.4px, -0.3px, 0);
-  }
-  100% {
-    transform: translate3d(-0.3px, 0.3px, 0);
-  }
+  /* Le tremblement de sommets des consoles 32 bits vivait ici, en animation
+     permanente de toute la scène : sept fois par seconde, le rack entier était
+     recomposé. Il est maintenant là où il a un sens — dans les jaquettes, où
+     les sommets sont vraiment aimantés. */
 }
 
 .spotlight {
@@ -923,11 +600,16 @@ kbd {
   height: min(78vh, 620px);
   transform: translate(-50%, -52%);
   pointer-events: none;
+  /* Une flaque de lumière au sol en trois anneaux francs, comme un projecteur
+     de menu de console : pas de flou, pas de fusion. */
   background:
-    radial-gradient(ellipse 32% 44% at 50% 46%, color-mix(in srgb, var(--halo) 46%, transparent), transparent 70%),
-    radial-gradient(ellipse 58% 24% at 50% 82%, color-mix(in srgb, var(--halo-2) 28%, transparent), transparent 72%);
-  filter: blur(22px);
-  mix-blend-mode: screen;
+    radial-gradient(
+      ellipse 46% 15% at 50% 84%,
+      color-mix(in srgb, var(--halo-2) 34%, transparent) 0 40%,
+      color-mix(in srgb, var(--halo-2) 20%, transparent) 40% 70%,
+      color-mix(in srgb, var(--halo-2) 9%, transparent) 70% 100%,
+      transparent 100%
+    );
   animation: haloIn 0.75s ease both;
 }
 
@@ -1474,7 +1156,9 @@ kbd {
   z-index: -1;
   border-radius: 30px / 44px;
   border: 1px solid rgba(200, 245, 255, 0.38);
-  backdrop-filter: blur(7px) saturate(1.2);
+  /* Une vitre teintée sans flou d'arrière-plan : le flou se recalculait à
+     chaque pas du rack qui tourne derrière. La teinte est dans les deux règles
+     qui suivent. */
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35);
   transition:
     box-shadow 0.18s ease,
@@ -1526,7 +1210,7 @@ kbd {
     border-color: rgba(168, 255, 216, 0.7);
     box-shadow:
       inset 0 1px 0 var(--glass-hi),
-      0 0 26px rgba(93, 255, 176, 0.35);
+      inset 0 0 0 1px rgba(93, 255, 176, 0.5);
   }
 }
 
@@ -1717,7 +1401,7 @@ kbd {
   color: #06231a;
   background: linear-gradient(180deg, var(--lime), #4fd48a);
   border-color: rgba(255, 255, 255, 0.5);
-  box-shadow: 0 0 14px rgba(168, 255, 122, 0.5);
+  box-shadow: 1px 1px 0 rgba(0, 0, 0, 0.5);
 }
 
 .tag-status.wip {
@@ -1741,7 +1425,7 @@ kbd {
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
-  filter: drop-shadow(0 2px 0 rgba(0, 46, 32, 0.75)) drop-shadow(0 0 22px rgba(93, 255, 176, 0.42));
+  filter: drop-shadow(2px 2px 0 rgba(0, 46, 32, 0.85));
 }
 
 .panel-sub {
@@ -1875,7 +1559,7 @@ kbd {
   inset: 0 auto 0 0;
   width: var(--v);
   background: linear-gradient(90deg, #16c97a, var(--mint) 52%, var(--amber));
-  box-shadow: 0 0 12px rgba(93, 255, 176, 0.8);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35);
   animation: fillIn 0.7s var(--ease-rack) both;
 }
 
@@ -1904,64 +1588,46 @@ kbd {
   font-size: clamp(0.78rem, 1.35vw, 0.95rem);
   letter-spacing: 0.14em;
   color: #042418;
-  border-radius: 2px 12px 2px 12px;
-  background: linear-gradient(180deg, #ffffff 0%, #b4ffd8 38%, #34d68f 39%, #0a8a56 100%);
+  /* Un bouton de menu de console : un aplat, un biseau clair en haut à gauche,
+     un biseau sombre en bas à droite, et une ombre portée d'un bloc. Le reflet
+     qui balayait le bouton en boucle est parti avec le verre. */
+  border-radius: 2px;
+  background: #3ddc94;
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.9),
-    inset 0 -2px 0 rgba(0, 46, 30, 0.5),
-    0 6px 20px rgba(0, 30, 20, 0.5),
-    0 0 0 1px rgba(255, 255, 255, 0.35);
-  overflow: hidden;
+    inset 3px 3px 0 #b4ffd8,
+    inset -3px -3px 0 #0a7a4c,
+    4px 4px 0 rgba(0, 12, 8, 0.6);
   transition:
-    transform 0.14s ease,
-    box-shadow 0.2s ease,
-    filter 0.2s ease;
-}
-
-.launch::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(100deg, transparent 40%, rgba(255, 255, 255, 0.75) 50%, transparent 60%);
-  transform: translateX(-120%);
-  animation: btnSweep 3.4s ease-in-out infinite;
-}
-
-@keyframes btnSweep {
-  0%,
-  60% {
-    transform: translateX(-120%);
-  }
-  100% {
-    transform: translateX(120%);
-  }
+    transform 0.1s steps(2),
+    box-shadow 0.1s steps(2),
+    background-color 0.1s steps(2);
 }
 
 @media (hover: hover) {
   .launch:hover:not(:disabled) {
-    transform: translateY(-2px);
-    filter: saturate(1.15) brightness(1.05);
+    background: #5dffb0;
+    transform: translate(-1px, -1px);
     box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.9),
-      inset 0 -2px 0 rgba(0, 46, 30, 0.5),
-      0 10px 26px rgba(0, 30, 20, 0.55),
-      0 0 26px rgba(93, 255, 176, 0.75);
+      inset 3px 3px 0 #e2fff0,
+      inset -3px -3px 0 #0a7a4c,
+      5px 5px 0 rgba(0, 12, 8, 0.6);
   }
 }
 
+/* Enfoncé, il descend dans son ombre : les biseaux s'inversent. */
 .launch:active:not(:disabled) {
-  transform: translateY(1px);
+  transform: translate(3px, 3px);
+  box-shadow:
+    inset 3px 3px 0 #0a7a4c,
+    inset -3px -3px 0 #b4ffd8,
+    1px 1px 0 rgba(0, 12, 8, 0.6);
 }
 
 .launch:disabled {
   cursor: not-allowed;
   color: #7fa4b8;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0.05));
+  background: rgba(255, 255, 255, 0.1);
   box-shadow: inset 0 0 0 1px var(--glass-line);
-}
-
-.launch:disabled::before {
-  display: none;
 }
 
 .launch-glyph {
@@ -2215,7 +1881,7 @@ kbd {
 
 .boot-mark {
   width: clamp(110px, 18vh, 170px);
-  filter: drop-shadow(0 0 30px rgba(90, 200, 255, 0.85));
+  filter: drop-shadow(2px 2px 0 rgba(0, 20, 40, 0.9));
 }
 
 .boot-mark svg {
@@ -2986,25 +2652,14 @@ kbd {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .stage,
-  .bg-grain,
-  .bg-clouds,
-  .bg-sun,
-  .bg-roll,
-  .ray,
   .brand-mark,
   .boot-skip,
   .attract-cta,
   .attract-coin,
-  .launch::before,
-  .case.is-active .case-gloss,
   .case.is-active .case-3d,
-  .bg-floor-grid {
+  .case-mirror,
+  .spotlight {
     animation: none !important;
-  }
-
-  .bubble {
-    animation-duration: 70s !important;
   }
 
   *:not(.case):not(.case-3d):not(.launch-wipe) {
@@ -3043,7 +2698,7 @@ kbd {
   .search-open:hover {
     color: var(--ink);
     border-color: rgba(168, 255, 216, 0.7);
-    box-shadow: 0 0 18px rgba(93, 255, 176, 0.35);
+    box-shadow: inset 0 0 0 1px rgba(93, 255, 176, 0.5);
   }
 }
 
