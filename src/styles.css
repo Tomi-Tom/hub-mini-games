@@ -1050,49 +1050,67 @@ kbd {
 }
 
 /* -- La coque plastique -------------------------------------------------- */
+/* Du plastique de 1998 : une couleur pleine, des biseaux francs, et pas un
+   reflet vitré qui balaie — c'est ce genre de lustre qui faisait « rendu ». */
 .case-face {
   position: absolute;
   inset: 0;
   transform: translateZ(calc(var(--case-d) / 2));
   clip-path: var(--shell);
   background:
-    linear-gradient(158deg, rgba(255, 255, 255, 0.42) 0%, rgba(255, 255, 255, 0.08) 26%, transparent 46%),
-    linear-gradient(20deg, rgba(0, 0, 0, 0.4) 0%, transparent 34%),
-    color-mix(in srgb, var(--base, #2e4d68) 58%, #072a40 42%);
-  /* Le plastique laisse passer un peu du décor, comme les coques translucides
-     de l'époque. */
-  opacity: 0.97;
-  box-shadow: inset 0 0 30px rgba(0, 0, 0, 0.4);
+    linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--base, #2e4d68) 62%, #ffffff 10%) 0 1.6%,
+      transparent 1.6% 96%,
+      rgba(0, 0, 0, 0.28) 96%
+    ),
+    color-mix(in srgb, var(--base, #2e4d68) 64%, #0a1018 36%);
+  box-shadow:
+    inset 3px 0 0 rgba(255, 255, 255, 0.16),
+    inset -3px 0 0 rgba(0, 0, 0, 0.32);
 }
 
-/* Rainures d'aération, à gauche pour équilibrer le coin tranché de droite. */
-.cart-vents {
+/* L'ombre des cartouches qui ne sont pas au centre. Un calque sombre et pas un
+   `filter` : un filtre sur un objet en 3D l'aplatit en image à chaque pas de
+   la rotation, alors qu'une couleur posée dessus ne coûte rien. */
+.case-face::after {
+  content: '';
   position: absolute;
-  top: 4.4%;
-  left: 10.5%;
-  width: 22%;
-  height: 1.5%;
-  background: repeating-linear-gradient(
-    90deg,
-    rgba(0, 0, 0, 0.45) 0 2px,
-    rgba(255, 255, 255, 0.14) 2px 5px
-  );
-  border-radius: 2px;
+  inset: 0;
+  background: rgba(2, 10, 18, 0.3);
+  opacity: 1;
+  transition: opacity 0.4s ease;
+  pointer-events: none;
+}
+
+.case.is-active .case-face::after {
+  opacity: 0;
 }
 
 /* -- L'étiquette collée -------------------------------------------------- */
+/* Elle occupe 88 % de la largeur et descend jusqu'aux stries : deux tiers de
+   la face, contre un peu plus de deux cinquièmes avant. Ses proportions sont
+   celles de la jaquette (240×256), pour que rien ne soit rogné. */
 .cart-label {
   position: absolute;
-  left: 10.5%;
-  top: 9.5%;
-  width: 79%;
-  height: 60%;
+  left: 6%;
+  top: 5.5%;
+  width: 88%;
+  height: 74.1%;
   overflow: hidden;
-  clip-path: polygon(0 0, calc(100% - var(--cut) * 0.62) 0, 100% calc(var(--cut) * 0.62), 100% 100%, 0 100%);
+  clip-path: polygon(
+    0 0,
+    calc(100% - var(--case-w) * 0.1) 0,
+    100% calc(var(--case-w) * 0.1),
+    100% 100%,
+    0 100%
+  );
   background: var(--ink, #0b1c2c);
+  /* Un liseré sombre et un ressaut d'un pixel : l'étiquette est collée dans un
+     creux de la coque, pas posée dessus. */
   box-shadow:
-    0 2px 10px rgba(0, 0, 0, 0.55),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.4);
+    inset 0 0 0 2px rgba(0, 0, 0, 0.55),
+    inset 0 2px 0 3px rgba(0, 0, 0, 0.18);
 }
 
 .cover-art {
@@ -1101,11 +1119,41 @@ kbd {
   width: 100%;
   height: 100%;
   display: block;
+  object-fit: cover;
+  /* Agrandie, l'image garde ses pixels francs ; réduite sur un écran de
+     densité 1, le lissage évite le moiré du tramage. */
+  image-rendering: auto;
+  user-select: none;
 }
 
-/* Tout ce qui est imprimé sur la cartouche se mesure en fraction de sa largeur :
-   une étiquette dont le texte garde sa taille en pixels pendant que la coque
-   grandit ne ressemble plus à une étiquette. */
+@media (min-resolution: 1.5dppx) {
+  .cover-art {
+    image-rendering: pixelated;
+  }
+}
+
+@container (min-width: 1000px) and (min-height: 420px) {
+  .cover-art {
+    image-rendering: pixelated;
+  }
+}
+
+/* Le repli d'un jeu sans jaquette : son nom, en grand, sur sa couleur. */
+.cover-art--texte {
+  display: grid;
+  place-items: center;
+  padding: 8%;
+  background: var(--base, #2e4d68);
+  font-family: var(--font-display);
+  font-size: calc(var(--case-w) * 0.07);
+  letter-spacing: 0.06em;
+  text-align: center;
+  color: #ffffff;
+  text-shadow: 2px 2px 0 rgba(0, 0, 0, 0.6);
+}
+
+/* Le bandeau de texte ne se montre que sans jaquette : avec, le logo est
+   dans l'image, et le texte n'est plus là que pour les lecteurs d'écran. */
 .cart-label-band {
   position: absolute;
   left: 0;
@@ -1114,8 +1162,15 @@ kbd {
   padding: calc(var(--case-w) * 0.023) calc(var(--case-w) * 0.033) calc(var(--case-w) * 0.027);
   display: grid;
   gap: 0.06rem;
-  background: linear-gradient(180deg, rgba(3, 16, 27, 0) 0%, rgba(3, 16, 27, 0.88) 44%, rgba(3, 16, 27, 0.97) 100%);
-  border-top: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(3, 16, 27, 0.92);
+}
+
+.cart-label.has-cover .cart-label-band {
+  clip-path: inset(50%);
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  white-space: nowrap;
 }
 
 .cart-title {
@@ -1123,7 +1178,6 @@ kbd {
   font-size: calc(var(--case-w) * 0.049);
   letter-spacing: 0.08em;
   line-height: 1.15;
-  text-shadow: 0 0 12px rgba(0, 0, 0, 0.85);
 }
 
 .cart-sub {
@@ -1132,31 +1186,21 @@ kbd {
   letter-spacing: 0.1em;
   color: var(--glow, #9fd8ff);
   text-transform: uppercase;
-  opacity: 0.92;
-}
-
-/* Le vernis de l'étiquette, qui accroche la lumière en diagonale. */
-.cart-label-gloss {
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(126deg, rgba(255, 255, 255, 0.3) 0%, rgba(255, 255, 255, 0.05) 24%, transparent 46%);
-  mix-blend-mode: screen;
-  pointer-events: none;
 }
 
 /* -- Le pied de la cartouche --------------------------------------------- */
 .cart-brand {
   position: absolute;
-  left: 10.5%;
-  right: 10.5%;
-  top: 72%;
+  left: 6%;
+  right: 6%;
+  top: 81.2%;
   display: flex;
   align-items: center;
   gap: 0.36rem;
   font-family: var(--font-display);
   font-size: calc(var(--case-w) * 0.025);
   letter-spacing: 0.2em;
-  color: rgba(235, 250, 255, 0.72);
+  color: rgba(235, 250, 255, 0.78);
 }
 
 .cart-brand em {
@@ -1165,15 +1209,14 @@ kbd {
   font-family: var(--font-mono);
   font-size: calc(var(--case-w) * 0.029);
   letter-spacing: 0.1em;
-  color: rgba(180, 225, 245, 0.6);
+  color: rgba(200, 235, 250, 0.7);
 }
 
 .cart-brand-mark {
   width: calc(var(--case-w) * 0.024);
   height: calc(var(--case-w) * 0.024);
   transform: rotate(45deg);
-  background: linear-gradient(135deg, #ffffff, var(--glow, #9fd8ff));
-  box-shadow: 0 0 6px rgba(255, 255, 255, 0.6);
+  background: var(--glow, #9fd8ff);
 }
 
 /* Les stries de préhension, celles où le pouce se cale. */
@@ -1181,15 +1224,14 @@ kbd {
   position: absolute;
   left: 0;
   right: 0;
-  top: 78%;
-  height: 15%;
+  top: 86.4%;
+  height: 8.6%;
   background: repeating-linear-gradient(
     180deg,
-    rgba(0, 0, 0, 0.38) 0 2px,
-    rgba(255, 255, 255, 0.13) 2px 4px,
-    rgba(0, 0, 0, 0.1) 4px 7px
+    rgba(0, 0, 0, 0.4) 0 2px,
+    rgba(255, 255, 255, 0.12) 2px 4px,
+    rgba(0, 0, 0, 0.08) 4px 6px
   );
-  box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.45), inset 0 -2px 5px rgba(0, 0, 0, 0.45);
 }
 
 /* Le connecteur doré, celui sur lequel on soufflait. */
@@ -1198,7 +1240,7 @@ kbd {
   left: 8%;
   right: 8%;
   bottom: 0;
-  height: 4.6%;
+  height: 4.4%;
   background: repeating-linear-gradient(
     90deg,
     #f5d98a 0 4px,
@@ -1206,52 +1248,7 @@ kbd {
     #ffeeb8 6px 8px,
     #6b4a10 8px 11px
   );
-  box-shadow: inset 0 3px 6px rgba(0, 0, 0, 0.6);
-}
-
-/* Le reflet du plastique, qui balaie la coque. */
-.case-gloss {
-  position: absolute;
-  inset: -30% -60%;
-  background: linear-gradient(
-    104deg,
-    transparent 32%,
-    rgba(255, 255, 255, 0.12) 42%,
-    rgba(255, 255, 255, 0.48) 49%,
-    rgba(255, 255, 255, 0.1) 56%,
-    transparent 66%
-  );
-  transform: translateX(-30%);
-  mix-blend-mode: screen;
-  pointer-events: none;
-}
-
-.case.is-active .case-gloss {
-  animation: glossSweep 5.5s ease-in-out infinite;
-}
-
-@keyframes glossSweep {
-  0%,
-  62% {
-    transform: translateX(-42%);
-  }
-  86%,
-  100% {
-    transform: translateX(42%);
-  }
-}
-
-.case-jewel {
-  position: absolute;
-  top: -18%;
-  left: -10%;
-  width: 74%;
-  height: 52%;
-  border-radius: 50%;
-  background: radial-gradient(ellipse at 50% 60%, rgba(255, 255, 255, 0.34), transparent 66%);
-  transform: rotate(-16deg);
-  mix-blend-mode: screen;
-  pointer-events: none;
+  box-shadow: inset 0 3px 0 rgba(0, 0, 0, 0.5);
 }
 
 /* -- Les faces latérales ------------------------------------------------- */
@@ -1348,38 +1345,42 @@ kbd {
   top: 100%;
   left: 0;
   width: 100%;
-  /* Le reflet ne descend plus que sur 55 % de la hauteur de la cartouche, au
-     lieu de 100 %. Il disait « posé sur un sol brillant » ; sur cent pour
-     cent il disait aussi « ce texte n'a pas de fond », à 1,57:1. */
+  /* Le reflet ne descend que sur 55 % de la hauteur de la cartouche : sur cent
+     pour cent il disait aussi « ce texte n'a pas de fond », à 1,57:1. Pas de
+     flou : un sol de console reflète net, et un flou se recalcule à chaque
+     image tant que la cartouche respire. */
   height: 55%;
   transform: scaleY(-1);
-  opacity: 0;
-  filter: blur(1.6px) saturate(0.8);
+  opacity: 0.2;
   mask-image: linear-gradient(180deg, transparent 0%, rgba(0, 0, 0, 0.4) 70%, #000 100%);
-  transition: opacity 0.5s ease;
+  animation: mirrorIn 0.5s ease both;
   pointer-events: none;
+}
+
+@keyframes mirrorIn {
+  from {
+    opacity: 0;
+  }
 }
 
 .case-mirror-inner {
   position: absolute;
   inset: 0;
   clip-path: var(--shell);
-  background: color-mix(in srgb, var(--base, #2e4d68) 58%, #072a40 42%);
+  background: color-mix(in srgb, var(--base, #2e4d68) 64%, #0a1018 36%);
 }
 
 .case-mirror-inner .cover-art {
   position: absolute;
-  left: 10.5%;
-  top: 9.5%;
-  width: 79%;
-  height: 60%;
+  left: 6%;
+  top: 5.5%;
+  width: 88%;
+  height: 74.1%;
   inset: auto;
 }
 
-.case.is-active .case-mirror {
-  opacity: 0.22;
-}
-
+/* L'ombre portée, en dégradé seul : il est déjà doux, un `filter: blur` par
+   dessus ne faisait que coûter. */
 .case-shadow {
   position: absolute;
   left: 50%;
@@ -1387,33 +1388,24 @@ kbd {
   width: 106%;
   height: calc(var(--case-h) * 0.14);
   transform: translateX(-50%) translateZ(calc(var(--case-d) * -0.6));
-  background: radial-gradient(ellipse at 50% 50%, rgba(1, 14, 24, 0.75), transparent 68%);
-  filter: blur(7px);
+  background: radial-gradient(ellipse at 50% 50%, rgba(1, 14, 24, 0.7), transparent 70%);
   pointer-events: none;
 }
 
-/* L'ombre portée de la cartouche du centre est un élément à part, et surtout
-   pas un filter posé sur .case : un filter regroupe et aplatit son sous-arbre,
-   qui se retrouve rastérisé à la taille de la cartouche avant que la
-   perspective ne l'agrandisse — c'est ce qui rendait l'étiquette floue alors
-   qu'elle est vectorielle. */
 .case.is-active .case-shadow {
   bottom: calc(var(--case-h) * -0.14);
   width: 118%;
   height: calc(var(--case-h) * 0.17);
-  background: radial-gradient(ellipse at 50% 50%, rgba(0, 6, 16, 0.86), transparent 66%);
-  filter: blur(11px);
+  background: radial-gradient(ellipse at 50% 50%, rgba(0, 6, 16, 0.85), transparent 70%);
 }
 
+/* Le centre se signale par un liseré franc de la couleur du jeu, pas par une
+   lueur. */
 .case.is-active .case-face {
   box-shadow:
-    inset 0 0 0 1px rgba(255, 255, 255, 0.45),
-    inset 0 0 34px rgba(0, 0, 0, 0.3),
-    0 0 36px rgba(93, 255, 176, 0.34);
-}
-
-.case:not(.is-active) .case-face {
-  filter: brightness(0.84) saturate(0.85);
+    inset 3px 0 0 rgba(255, 255, 255, 0.2),
+    inset -3px 0 0 rgba(0, 0, 0, 0.32),
+    inset 0 0 0 2px color-mix(in srgb, var(--accent, #5dffb0) 80%, #ffffff 20%);
 }
 
 /*
@@ -1426,17 +1418,17 @@ kbd {
  * clavier, et il vaut partout.
  */
 @media (hover: hover) {
-  .case:not(.is-active):hover .case-face {
-    filter: brightness(1) saturate(1);
+  .case:not(.is-active):hover .case-face::after {
+    opacity: 0;
   }
 }
 
-.case.locked .case-face {
-  filter: brightness(0.76) saturate(0.5);
+.case.locked .case-face::after {
+  background: rgba(2, 10, 18, 0.5);
 }
 
-.case.locked.is-active .case-face {
-  filter: brightness(1) saturate(0.68);
+.case.locked.is-active .case-face::after {
+  opacity: 0.6;
 }
 
 .case:focus-visible {
@@ -1445,8 +1437,8 @@ kbd {
 
 .case:focus-visible .case-face {
   box-shadow:
-    inset 0 0 0 2px var(--amber),
-    0 0 40px rgba(255, 210, 74, 0.5);
+    inset 0 0 0 3px var(--amber),
+    inset 0 0 0 5px rgba(0, 0, 0, 0.6);
 }
 
 /* -- Flèches et pagination ---------------------------------------------- */
