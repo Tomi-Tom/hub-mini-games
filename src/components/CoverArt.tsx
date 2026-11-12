@@ -7,7 +7,7 @@ import type { Game } from '../data/games'
  * scènes 3D low-poly, rendues une fois pour toutes à 240×256 avec les défauts
  * d'une PlayStation (sommets aimantés, textures affines, couleur 15 bits
  * tramée), puis rangées dans `public/covers/` en WebP sans perte — 10 à 17 Ko
- * chacune. Les sources des scènes sont décrites dans `docs/refonte/jaquettes-ps1.md`.
+ * chacune. Elles sortent de l'atelier `scripts/jaquettes-ps1/` (voir son README).
  *
  * Le titre est dessiné dans l'image (c'est le logo du jeu) : le texte que lit
  * un lecteur d'écran est porté par la cartouche, pas par l'image, qui reste
