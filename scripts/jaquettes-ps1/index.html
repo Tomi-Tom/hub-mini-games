@@ -1,0 +1,43 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<!-- L'atelier des jaquettes PS1 : voir README.md à côté. Servi depuis la racine du dépôt. -->
+<style>
+@font-face{font-family:PS2P;src:url(/node_modules/@fontsource/press-start-2p/files/press-start-2p-latin-400-normal.woff2)}
+@font-face{font-family:Michroma;src:url(/node_modules/@fontsource/michroma/files/michroma-latin-400-normal.woff2)}
+@font-face{font-family:BarlowB;src:url(/node_modules/@fontsource/barlow-condensed/files/barlow-condensed-latin-700-normal.woff2)}
+@font-face{font-family:BookmanDI;src:local('URW Bookman Demi Italic'),local('URWBookman-DemiItalic')}
+@font-face{font-family:BookmanD;src:local('URW Bookman Demi'),local('URWBookman-Demi')}
+@font-face{font-family:GothicD;src:local('URW Gothic Demi'),local('URWGothic-Demi')}
+@font-face{font-family:C059BI;src:local('C059 Bold Italic'),local('C059-BdIta')}
+@font-face{font-family:C059B;src:local('C059 Bold'),local('C059-Bold')}
+@font-face{font-family:NarrowB;src:local('Nimbus Sans Narrow Bold'),local('NimbusSansNarrow-Bold')}
+@font-face{font-family:SansB;src:local('Nimbus Sans Bold'),local('NimbusSans-Bold')}
+@font-face{font-family:P052B;src:local('P052 Bold'),local('P052-Bold')}
+@font-face{font-family:Z003;src:local('Z003 Medium Italic'),local('Z003-MediumItalic')}
+body{margin:0;background:#222}
+canvas{image-rendering:pixelated;width:480px;height:512px}
+</style></head>
+<body>
+<canvas id="out" width="240" height="256"></canvas>
+<script type="module">
+import { W, H, render3D, ps1Post, setSize } from './ps1.js'
+import { SCENES } from './scenes.js'
+const q = new URLSearchParams(location.search)
+const name = q.get('scene') || 'belotom', style = q.get('style') || 'A'
+const fams = ['PS2P','Michroma','BarlowB','BookmanDI','BookmanD','GothicD','C059BI','C059B','NarrowB','SansB','P052B','Z003']
+await Promise.all(fams.map((f) => document.fonts.load(`16px ${f}`)))
+try {
+  const sz = q.get('size'); if (sz) { const [w, h] = sz.split('x').map(Number); setSize(w, h); document.getElementById('out').width = w; document.getElementById('out').height = h }
+  const S = SCENES[name](style)
+  const out = document.getElementById('out'), g = out.getContext('2d', { willReadFrequently: true })
+  g.imageSmoothingEnabled = false
+  S.bg(g)
+  g.drawImage(render3D(S.scene, S.camera), 0, 0)
+  S.after3D?.(g)
+  ps1Post(g, S.post || {})
+  S.overlay(g, style)
+  window.__png = out.toDataURL('image/png')
+} catch (e) { window.__err = String(e.stack || e) }
+window.__done = true
+</script>
+</body></html>
