@@ -1,5 +1,5 @@
 import type { Game } from '../data/games'
-import { CoverArt } from './CoverArt'
+import { CoverArt, aUneJaquette } from './CoverArt'
 import { VISIBLES } from '../lib/anneau'
 
 interface Props {
@@ -71,15 +71,15 @@ export function Cartridge({ game, offset, active, onSelect }: Props) {
       <span className="case-3d">
         {/* La coque plastique, coin supérieur droit tranché comme il se doit. */}
         <span className="case-face">
-          <span className="cart-vents" aria-hidden="true" />
-
-          <span className="cart-label">
-            <CoverArt game={game} />
+          {/* L'étiquette prend toute la largeur utile : c'est elle qu'on
+              regarde. Le titre est dessiné dans la jaquette ; le texte reste
+              là pour les lecteurs d'écran et pour un jeu sans jaquette. */}
+          <span className={`cart-label ${aUneJaquette(game) ? 'has-cover' : ''}`}>
+            <CoverArt game={game} prioritaire={active} />
             <span className="cart-label-band">
               <span className="cart-title">{game.title}</span>
               <span className="cart-sub">{game.subtitle}</span>
             </span>
-            <span className="cart-label-gloss" />
           </span>
 
           <span className="cart-brand">
@@ -90,8 +90,6 @@ export function Cartridge({ game, offset, active, onSelect }: Props) {
 
           <span className="cart-grip" aria-hidden="true" />
           <span className="cart-pins" aria-hidden="true" />
-          <span className="case-gloss" aria-hidden="true" />
-          <span className="case-jewel" aria-hidden="true" />
         </span>
 
         <span className="case-spine">
@@ -105,12 +103,16 @@ export function Cartridge({ game, offset, active, onSelect }: Props) {
         <span className="case-back" />
       </span>
 
-      {/* Reflet : la cartouche est posée sur un sol brillant. */}
-      <span className="case-mirror" aria-hidden="true">
-        <span className="case-mirror-inner">
-          <CoverArt game={game} />
+      {/* Reflet : la cartouche est posée sur un sol brillant. Seule celle du
+          centre en a un — les autres n'en montraient qu'un fantôme à 0 %, qui
+          coûtait pourtant une image et un calque chacune. */}
+      {active && (
+        <span className="case-mirror" aria-hidden="true">
+          <span className="case-mirror-inner">
+            <CoverArt game={game} prioritaire />
+          </span>
         </span>
-      </span>
+      )}
 
       <span className="case-shadow" aria-hidden="true" />
     </button>
