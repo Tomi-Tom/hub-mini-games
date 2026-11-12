@@ -181,8 +181,9 @@ kbd {
   z-index: 110;
   background:
     radial-gradient(ellipse 70% 55% at 50% 42%, rgba(12, 90, 78, 0.45), transparent 70%),
-    rgba(1, 14, 16, 0.78);
-  backdrop-filter: blur(3px);
+    rgba(1, 14, 16, 0.66);
+  /* Pas de flou d'arrière-plan : le décor est une image au pixel, et flouté il
+     ne restait qu'une bouillie verte. Le voile seul suffit à poser le titre. */
   transition:
     opacity 0.26s ease,
     filter 0.26s ease;
@@ -190,7 +191,7 @@ kbd {
 
 .attract.is-leaving {
   opacity: 0;
-  filter: brightness(2.6) blur(6px);
+  filter: brightness(2.6);
   pointer-events: none;
 }
 
@@ -282,7 +283,7 @@ kbd {
   font-size: 16px;
   letter-spacing: 0.02em;
   color: var(--amber);
-  text-shadow: 0 0 22px rgba(255, 210, 74, 0.75), 0 2px 0 rgba(90, 50, 0, 0.6);
+  text-shadow: 2px 2px 0 rgba(60, 30, 0, 0.9);
   animation:
     attractIn 0.7s 0.5s ease both,
     pressBlink 1.15s 1.2s steps(2) infinite;
@@ -2709,8 +2710,9 @@ kbd {
   display: grid;
   place-items: start center;
   padding: clamp(1rem, 6vh, 4.5rem) 1rem 1rem;
-  background: rgba(3, 22, 18, 0.72);
-  backdrop-filter: blur(6px);
+  /* Un voile plus dense à la place du flou : la cartouche du centre continue
+     de respirer derrière, et le flou se recalculait à chacune de ses images. */
+  background: rgba(3, 22, 18, 0.86);
   animation: veilIn 180ms ease both;
 }
 
