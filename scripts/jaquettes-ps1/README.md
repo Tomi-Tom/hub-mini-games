@@ -14,7 +14,7 @@ three.js, rendues avec les défauts d'une PlayStation, puis figées en WebP.
 ```sh
 node scripts/jaquettes-ps1/rendre.mjs                  # les neuf jaquettes et le décor
 node scripts/jaquettes-ps1/rendre.mjs lutom,yamstom    # seulement celles-là
-node scripts/jaquettes-ps1/rendre.mjs belotom B        # piste B → public/covers/tbp-001-B.webp
+node scripts/jaquettes-ps1/rendre.mjs belotom A        # piste A → public/covers/tbp-001-A.webp
 ```
 
 Il faut Playwright (déjà dans les dépendances de dev), `python3` avec Pillow
@@ -37,12 +37,14 @@ Debian/Ubuntu) pour les logos.
 
 ## Les deux pistes
 
-- **A, boîtier** (en service) : bandeau noir à gauche avec la marque à la
-  verticale et le numéro de disque, logo en haut.
-- **B, plein cadre** : pas de bandeau, logo en bas, penché.
+- **B, plein cadre** (en service, choisie par Tom le 12 novembre) : pas de
+  bandeau, logo en bas, penché ; le numéro de disque sur une languette noire en
+  haut à gauche, hors du coin coupé de l'étiquette.
+- **A, boîtier** : bandeau noir à gauche avec la marque à la verticale et le
+  numéro de disque, logo en haut.
 
-Passer de l'une à l'autre, c'est rendre la piste B et renommer les fichiers :
-le code du hub ne change pas.
+La piste en service est `EN_SERVICE` dans `rendre.mjs` : c'est elle qui
+s'écrit sans suffixe dans `public/covers/`. Le code du hub ne change pas.
 
 ## Ajouter un jeu
 

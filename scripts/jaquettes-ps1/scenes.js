@@ -41,6 +41,16 @@ function card(face, back, w = 0.64, h = 0.96) {
 function group(...children) { const g = new THREE.Group(); children.forEach((c) => g.add(c)); return g }
 function place(o, pos = [0, 0, 0], rot = [0, 0, 0], s) { o.position.set(...pos); o.rotation.set(...rot); if (s) o.scale.setScalar(s); return o }
 
+// Le numéro de disque en piste B : une languette noire en haut à gauche,
+// comme un morceau du bandeau de boîtier. En haut à droite, le coin coupé
+// de l'étiquette le mangeait.
+function idTab(g, id, color) {
+  const w = id.length * 8 + 8
+  g.fillStyle = '#0b0b0d'; g.fillRect(0, 0, w, 13)
+  g.fillStyle = color; g.fillRect(0, 13, w, 1); g.fillRect(w, 0, 1, 14)
+  pixelText(g, id, 4, 11, color)
+}
+
 // Les deux pistes : A = boîtier (bandeau noir à gauche, logo en haut),
 // B = plein cadre (logo en bas, penché, pas de bandeau).
 function frame(g, style, { id, band, logoA, logoB }) {
@@ -112,7 +122,7 @@ function belotom() {
       logoB: (g) => {
         const m = textMask('Belotom', '50px BookmanDI', 12, 236, { skew: 0.1 })
         logo(g, m, { fill: [[0, '#fff6d6'], [0.45, '#f0c64a'], [0.62, '#c98a1c']], outline: '#1a0a06', extrude: { dx: 1, dy: 1, n: 4, color: '#7d1d2b', dark: '#3d0a12' }, inline: '#ffffff' })
-        pixelText(g, 'TBP-001', 228, 14, '#f3dfa8', { align: 'right' })
+        idTab(g, 'TBP-001', '#f3dfa8')
       },
     }),
   }
@@ -194,7 +204,7 @@ function wolfenstom() {
       } else {
         logo(g, textMask('WOLFENSTOM', '31px SansB', 8, 236, { scaleX: 0.8, skew: 0.08 }), ink)
         logo(g, textMask('3D', '30px SansB', 232, 236, { align: 'right', skew: 0.2 }), { fill: [[0, '#ff8a6a'], [0.5, '#d0201a']], outline: '#120802', extrude: { dx: 1, dy: 1, n: 3, color: '#4a0a06' } })
-        pixelText(g, 'TBP-002', 232, 14, '#e8b84b', { align: 'right' })
+        idTab(g, 'TBP-002', '#e8b84b')
       }
     },
   }
@@ -250,7 +260,7 @@ function lutom() {
       const cols = ['#e83a3a', '#f8c838', '#3aaa4a', '#3a68d8', '#e83a3a']
       const draw = (font, x, y, skew = 0) => { const ms = lettersMasks('LUTOM', font, x, y, { tracking: -1, skew }); ms.forEach((m, i) => logo(g, m, { fill: [[0, shade(cols[i], 1.25)], [0.5, cols[i]]], outline: '#1a0c04', outlineR: 2, extrude: { dx: 1, dy: 2, n: 3, color: '#fff2d0', dark: '#1a0c04' }, inline: '#ffffff' })) }
       if (style === 'A') { spineBand(g, { id: 'TBP-003', accent: '#f8c838' }); draw('48px GothicD', 40, 60, 0); pixelText(g, 'LES PETITS CHEVAUX', 132, 78, '#fff2d0', { align: 'center' }) }
-      else { draw('54px GothicD', 10, 238, 0.12); pixelText(g, 'TBP-003', 232, 14, '#fff2d0', { align: 'right' }) }
+      else { draw('54px GothicD', 10, 238, 0.12); idTab(g, 'TBP-003', '#fff2d0') }
     },
   }
 }
@@ -282,7 +292,7 @@ function mastommind() {
     overlay: (g, style) => {
       const ink = { fill: [[0, '#ffffff'], [0.45, '#7ff4ff'], [0.55, '#1aa8c8']], outline: '#020610', extrude: { dx: 1, dy: 1, n: 4, color: '#c8207a', dark: '#40062a' } }
       if (style === 'A') { spineBand(g, { id: 'TBP-004', accent: '#ff45a8' }); logo(g, textMask('MASTOM', '26px Michroma', 28, 38, { scaleX: 0.92 }), ink); logo(g, textMask('MIND', '26px Michroma', 228, 68, { align: 'right', scaleX: 0.92 }), ink); pixelText(g, 'DUEL DE CODES', 30, 64, '#ffd23a') }
-      else { logo(g, textMask('MASTOM', '24px Michroma', 10, 214, { skew: 0.15 }), ink); logo(g, textMask('MIND', '24px Michroma', 70, 242, { skew: 0.15 }), ink); pixelText(g, 'TBP-004', 232, 14, '#ffd23a', { align: 'right' }) }
+      else { logo(g, textMask('MASTOM', '24px Michroma', 10, 214, { skew: 0.15 }), ink); logo(g, textMask('MIND', '24px Michroma', 70, 242, { skew: 0.15 }), ink); idTab(g, 'TBP-004', '#ffd23a') }
     },
   }
 }
@@ -328,7 +338,7 @@ function bataillotom() {
     overlay: (g, style) => {
       const ink = { fill: [[0, '#fffbe8'], [0.5, '#f3ca70'], [0.7, '#c8902a']], outline: '#0c0806', extrude: { dx: 2, dy: 1, n: 3, color: '#7a1414', dark: '#2a0404' }, inline: '#ffffff' }
       if (style === 'A') { spineBand(g, { id: 'TBP-005', accent: '#f3ca70' }); logo(g, textMask('BATAILLOTOM', '34px NarrowB', 128, 40, { align: 'center', scaleX: 0.92 }), ink); pixelText(g, 'BATAILLE CORSE', 128, 58, '#f6f2e8', { align: 'center' }) }
-      else { logo(g, textMask('BATAILLOTOM', '40px NarrowB', 10, 240, { skew: 0.14, scaleX: 0.84 }), ink); pixelText(g, 'TBP-005', 232, 14, '#f6f2e8', { align: 'right' }) }
+      else { logo(g, textMask('BATAILLOTOM', '40px NarrowB', 10, 240, { skew: 0.14, scaleX: 0.84 }), ink); idTab(g, 'TBP-005', '#f6f2e8') }
     },
   }
 }
@@ -357,7 +367,7 @@ function yamstom() {
     overlay: (g, style) => {
       const ink = { fill: [[0, '#ffffff'], [0.4, '#fff3d8'], [0.6, '#e0c890']], outline: '#1a140c', outlineR: 2, extrude: { dx: 2, dy: 2, n: 3, color: '#2f6b52', dark: '#0a2418' }, inline: false }
       if (style === 'A') { spineBand(g, { id: 'TBP-006', accent: '#e0c890' }); logo(g, textMask('Yamstom', '44px C059BI', 132, 52, { align: 'center' }), ink); pixelText(g, '5 DÉS · 3 LANCERS', 130, 72, '#fff3d8', { align: 'center' }) }
-      else { logo(g, textMask('Yamstom', '50px C059BI', 10, 238, { skew: 0.05 }), ink); pixelText(g, 'TBP-006', 232, 14, '#fff3d8', { align: 'right' }) }
+      else { logo(g, textMask('Yamstom', '45px C059BI', 10, 238, { skew: 0.05 }), ink); idTab(g, 'TBP-006', '#fff3d8') }
     },
   }
 }
@@ -397,7 +407,7 @@ function motustom() {
     overlay: (g, style) => {
       const ink = { fill: [[0, '#fff6b0'], [0.5, '#f2c230'], [0.75, '#d8901a']], outline: '#08102e', outlineR: 2, extrude: { dx: 0, dy: 2, n: 3, color: '#c8202a', dark: '#4a0606' } }
       if (style === 'A') { spineBand(g, { id: 'TBP-007', accent: '#f2c230' }); logo(g, textMask('MOTUSTOM', '30px SansB', 130, 36, { align: 'center', scaleX: 0.92, skew: 0.1 }), ink) }
-      else { logo(g, textMask('MOTUSTOM', '36px SansB', 10, 240, { scaleX: 0.88, skew: 0.12 }), ink); pixelText(g, 'TBP-007', 232, 14, '#f2c230', { align: 'right' }) }
+      else { logo(g, textMask('MOTUSTOM', '36px SansB', 10, 240, { scaleX: 0.88, skew: 0.12 }), ink); idTab(g, 'TBP-007', '#f2c230') }
     },
   }
 }
@@ -459,7 +469,7 @@ function puzzlotom() {
       const cols = ['#f2d9a8', '#d98d3a']
       const draw = (font, x, y, skew) => lettersMasks('Puzzlotom', font, x, y, { tracking: -1, skew }).forEach((m, i) => logo(g, m, { fill: [[0, '#ffffff'], [0.4, cols[i % 2]], [0.7, shade(cols[i % 2], 0.8)]], outline: '#24180e', outlineR: 2, extrude: { dx: 1, dy: 2, n: 3, color: '#6b4b2a', dark: '#24180e' } }))
       if (style === 'A') { spineBand(g, { id: 'TBP-008', accent: '#d98d3a' }); draw('38px GothicD', 30, 48, 0); pixelText(g, 'VOS IMAGES', 130, 66, '#f4ece1', { align: 'center' }) }
-      else { draw('44px GothicD', 10, 240, 0.1); pixelText(g, 'TBP-008', 232, 14, '#f4ece1', { align: 'right' }) }
+      else { draw('44px GothicD', 10, 240, 0.1); idTab(g, 'TBP-008', '#f4ece1') }
     },
   }
 }
@@ -516,7 +526,7 @@ function garoutom() {
       const ink = { fill: [[0, '#fbf3dc'], [0.5, '#ece3cd'], [0.75, '#b8a888']], outline: '#05060f', outlineR: 1, extrude: { dx: 1, dy: 2, n: 3, color: '#8a1a14', dark: '#2a0404' } }
       const gouttes = (y, xs) => { g.fillStyle = '#b8201a'; xs.forEach(([x, l]) => { g.fillRect(x, y, 2, l); g.fillRect(x - 1, y + l, 4, 2) }) }
       if (style === 'A') { spineBand(g, { id: 'TBP-012', accent: '#dd5f52' }); logo(g, textMask('GAROUTOM', '34px P052B', 130, 40, { align: 'center', scaleX: 0.9 }), ink); gouttes(44, [[70, 6], [118, 10], [171, 4]]); pixelText(g, 'LOUP-GAROU', 130, 62, '#e6a852', { align: 'center' }) }
-      else { logo(g, textMask('GAROUTOM', '40px P052B', 10, 236, { scaleX: 0.84 }), ink); gouttes(240, [[40, 6], [104, 9], [150, 4]]); pixelText(g, 'TBP-012', 232, 14, '#e6a852', { align: 'right' }) }
+      else { logo(g, textMask('GAROUTOM', '40px P052B', 10, 236, { scaleX: 0.84 }), ink); gouttes(240, [[40, 6], [104, 9], [150, 4]]); idTab(g, 'TBP-012', '#e6a852') }
     },
   }
 }

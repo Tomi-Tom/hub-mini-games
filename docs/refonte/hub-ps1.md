@@ -24,6 +24,15 @@ point de vue, le titre en police système sur un bandeau dégradé.
 | `85690aa` | Plus de flou d'arrière-plan sur l'accueil ni sous la recherche |
 | `16a7da4` | L'atelier qui fabrique les jaquettes, dans `scripts/jaquettes-ps1/` |
 
+**Piste B, plein cadre, choisie par Tom le 12 novembre.** Les jaquettes n'ont
+plus de bandeau de boîtier : le logo est en bas, penché, et le numéro de
+disque sur une languette noire en haut à gauche, hors du coin coupé de
+l'étiquette. Comme le logo vit en bas à gauche, le rack s'écarte un peu plus
+à partir de la deuxième voisine : la tranche de la première en masquait les
+23 premiers pixels (le L de LUTOM). Mesuré par points en 1920×1080 et
+1440×810, sur trois positions du rack, la zone du logo est maintenant visible
+à 100 % sur les cinq cartouches de devant.
+
 Rafalotom, Rythmotom et Tartotom, retirés du rack par `rack.json`, n'ont pas
 de jaquette : leurs fiches restent dans `@tombp/arcade`, et s'ils revenaient
 leur cartouche montrerait leur nom en clair.

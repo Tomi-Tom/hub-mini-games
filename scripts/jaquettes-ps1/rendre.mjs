@@ -4,7 +4,7 @@
  *
  *     node scripts/jaquettes-ps1/rendre.mjs                 # tout
  *     node scripts/jaquettes-ps1/rendre.mjs belotom,lutom   # quelques-unes
- *     node scripts/jaquettes-ps1/rendre.mjs belotom B       # la piste B (plein cadre)
+ *     node scripts/jaquettes-ps1/rendre.mjs belotom A       # l'ancienne piste A (boîtier)
  *
  * Il sert la racine du dépôt (pour `node_modules/three` et les polices),
  * ouvre `index.html` dans Chromium headless, récupère le PNG de chaque scène,
@@ -26,7 +26,9 @@ const JEUX = {
   yamstom: 'TBP-006', motustom: 'TBP-007', puzzlotom: 'TBP-008', garoutom: 'TBP-012',
 }
 const choix = process.argv[2] ? process.argv[2].split(',') : [...Object.keys(JEUX), 'decor']
-const piste = process.argv[3] ?? 'A'
+/** La piste en service : B, plein cadre, choisie par Tom le 12 novembre. */
+const EN_SERVICE = 'B'
+const piste = process.argv[3] ?? EN_SERVICE
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.woff2': 'font/woff2' }
 
 const serveur = createServer(async (req, res) => {
@@ -50,7 +52,7 @@ for (const nom of choix) {
   if (err) { console.error(nom, err); process.exitCode = 1; continue }
   const brut = join(tmp, `${nom}.png`)
   await writeFile(brut, Buffer.from(png.split(',')[1], 'base64'))
-  const cible = nom === 'decor' ? join(SORTIE, 'decor-ps1.webp') : join(SORTIE, 'covers', `${JEUX[nom].toLowerCase()}${piste === 'A' ? '' : '-' + piste}.webp`)
+  const cible = nom === 'decor' ? join(SORTIE, 'decor-ps1.webp') : join(SORTIE, 'covers', `${JEUX[nom].toLowerCase()}${piste === EN_SERVICE ? '' : '-' + piste}.webp`)
   execFileSync('python3', ['-I', '-c', 'import sys; from PIL import Image; Image.open(sys.argv[1]).convert("RGB").save(sys.argv[2], lossless=True, quality=100, method=6)', brut, cible])
   console.log(`${nom} → ${cible.replace(RACINE + '/', '')}`)
 }

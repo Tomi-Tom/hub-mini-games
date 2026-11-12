@@ -19,6 +19,10 @@ interface Props {
 const STEP_X = 96
 const GAP_X = 26
 const STEP_ROT = 38
+/* Un supplément d'écart à partir de la deuxième voisine. Le logo des jaquettes
+   est en bas à gauche : à droite du centre, la tranche de la première voisine
+   en couvrait les 23 premiers pixels sur la deuxième — le L de LUTOM. */
+const SPREAD_X = 10
 
 export function Cartridge({ game, offset, active, onSelect }: Props) {
   const dist = Math.abs(offset)
@@ -30,7 +34,7 @@ export function Cartridge({ game, offset, active, onSelect }: Props) {
   // le transform de .case se transitionne, donc la cartouche n'est jamais prise
   // à plat entre deux états.
   const transform = [
-    `translateX(${offset * STEP_X + side * GAP_X}%)`,
+    `translateX(${offset * STEP_X + side * (GAP_X + Math.max(0, dist - 1) * SPREAD_X)}%)`,
     `translateZ(${active ? 'var(--z-lift)' : `calc(var(--z-step) * ${-dist})`})`,
     `rotateY(${active ? -12 : -side * STEP_ROT}deg)`,
     `scale(${active ? 1 : Math.max(0.68, 1 - dist * 0.11)})`,
