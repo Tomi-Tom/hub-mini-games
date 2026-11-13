@@ -668,7 +668,12 @@ kbd {
    unités de conteneur sur la même scène, donc à la même valeur. */
 .rack,
 .nav {
-  --case-w: clamp(180px, min(27cqw, 65cqh), 440px);
+  /* 55 % de la scène et non plus 65 : la plaque v2 rend 70 px de haut à la
+     scène, et la cartouche n'en prend qu'une partie. En rendu logiciel, le
+     coût d'une image suit la surface des faces en 3D — à 65 %, elles
+     grandissaient de 27 % et le repos perdait un tiers de ses images par
+     seconde. Le reste est de l'air au-dessus et au-dessous du rack. */
+  --case-w: clamp(180px, min(27cqw, 55cqh), 440px);
   --case-h: calc(var(--case-w) * 1.267);
 }
 
@@ -1350,7 +1355,7 @@ kbd {
   background: linear-gradient(180deg, var(--acier) 0%, var(--nuit-tube) 100%);
   border-top: 3px solid var(--u-accent, var(--menthe));
   border-radius: 4px 14px 0 0;
-  animation: plaqueIn 0.5s var(--ease-rack) both;
+  animation: plaqueIn 0.5s var(--ease-rack) backwards;
 }
 
 /* Le liseré de l'univers ne recouvre pas toute la largeur : une vis à chaque
@@ -1389,7 +1394,7 @@ kbd {
 .panel-id,
 .panel-console,
 .panel-blurb {
-  animation: ficheIn 0.32s var(--ease-rack) both;
+  animation: ficheIn 0.32s var(--ease-rack) backwards;
 }
 
 .panel-blurb {
@@ -1749,7 +1754,6 @@ kbd {
      phosphore de la plaque le monte au-dessus. */
   color: var(--phosphore, #d5edf8);
   transition: transform 0.7s cubic-bezier(0.45, 0, 0.2, 1);
-  will-change: transform;
 }
 
 /* La flèche de suite, qui clignote au pas d'un menu de console. */
@@ -1836,7 +1840,7 @@ kbd {
   transform: scaleX(var(--v));
   transform-origin: 0 50%;
   background: linear-gradient(90deg, #16c97a, var(--mint) 52%, var(--amber));
-  animation: fillIn 0.6s 0.12s var(--ease-rack) both;
+  animation: fillIn 0.6s 0.12s var(--ease-rack) backwards;
 }
 
 @keyframes fillIn {
@@ -3502,6 +3506,7 @@ kbd {
 }
 
 /* L'écran coupé : plus de lignes, plus de bombé, plus d'aberration. */
+[data-balayage='off'] .crt-scan,
 [data-crt='off'] .crt-scan,
 [data-crt='off'] .bg-scanlines,
 [data-crt='off'] .bg-tube {
