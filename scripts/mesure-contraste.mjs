@@ -64,7 +64,20 @@ const rgb = (chaine) => {
  * pixels dans la page même, par un canvas — pas besoin de décodeur côté Node.
  */
 async function fondSous(page, element) {
-  const boite = await element.boundingBox()
+  // Seulement la partie visible : un texte replié sous un fondu dépasse de sa
+  // fenêtre, et ce qui est en dessous n'est pas son fond.
+  const boite = await element.evaluate((el) => {
+    let { left, top, right, bottom } = el.getBoundingClientRect()
+    for (let a = el.parentElement; a; a = a.parentElement) {
+      if (getComputedStyle(a).overflow === 'visible') continue
+      const r = a.getBoundingClientRect()
+      left = Math.max(left, r.left)
+      top = Math.max(top, r.top)
+      right = Math.min(right, r.right)
+      bottom = Math.min(bottom, r.bottom)
+    }
+    return { x: left, y: top, width: right - left, height: bottom - top }
+  })
   if (!boite || boite.width < 1 || boite.height < 1) return null
   await element.evaluate((el) => (el.style.visibility = 'hidden'))
   const png = await page.screenshot({ clip: boite })
