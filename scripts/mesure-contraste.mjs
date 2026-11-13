@@ -29,7 +29,8 @@ const CIBLES = tous
       ['légende', '.stats-caption'],
       ['sous-titre', '.panel-sub'],
       ['pitch', '[data-testid=panel-blurb]'],
-      ['clé', '.spec dt'],
+      ['pied de notice', '.spec dd'],
+      ['clé', '.fait-cle'],
     ]
   : [['pitch', '[data-testid=panel-blurb]']]
 
