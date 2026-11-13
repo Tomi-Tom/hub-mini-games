@@ -8,6 +8,9 @@ import { Background } from './components/Background'
 import { BootSequence } from './components/BootSequence'
 import { Cartridge } from './components/Cartridge'
 import { InfoPanel } from './components/InfoPanel'
+import { Chargement } from './components/Chargement'
+import { OptionsMenu } from './components/OptionsMenu'
+import { lireOptions, useOptions } from './lib/options'
 import { Rideau, useVolume } from '@tombp/arcade'
 import { hashDepuisId, idDepuisHash, indexDepuisHash } from './lib/hash'
 import { ecartAnneau } from './lib/anneau'
@@ -15,6 +18,10 @@ import { VolumeBar } from './components/VolumeBar'
 import {
   sfxBoot,
   sfxCartridge,
+  sfxDisque,
+  sfxCurseur,
+  sfxFerme,
+  sfxOuvre,
   sfxConfirm,
   sfxDeny,
   sfxLaunch,
@@ -40,6 +47,7 @@ export function App() {
    */
   const [phase, setPhase] = useState<Phase>(() => {
     if (idDepuisHash(window.location.hash) !== null) return 'hub'
+    if (!lireOptions().intro) return 'hub'
     try {
       return localStorage.getItem('tombp.deja-venu') === '1' ? 'hub' : 'attract'
     } catch {
@@ -55,12 +63,24 @@ export function App() {
   // haut et avec les onze jeux. Couper ici coupe partout.
   const { coupe: muted, basculer: basculerSon } = useVolume()
   const [launching, setLaunching] = useState(false)
+  const [chargement, setChargement] = useState(false)
   const [clock, setClock] = useState('--:--')
-  const [searching, setSearching] = useState(false)
+  const [searching, setSearchingBrut] = useState(false)
+  const [optionsOuvertes, setOptionsOuvertes] = useState(false)
+  const { options, changer: changerOption } = useOptions()
+  // Ouvrir et fermer la recherche font leur petit bruit de menu.
+  const setSearching = useCallback((v: boolean) => {
+    setSearchingBrut(v)
+    if (v) sfxOuvre()
+    else sfxFerme()
+  }, [])
   const stageRef = useRef<HTMLDivElement>(null)
   const rackRef = useRef<HTMLDivElement>(null)
   const slotRef = useRef<HTMLDivElement>(null)
   const wheelLock = useRef(0)
+  const [tirage, setTirage] = useState(0)
+  const tireRecent = useRef(0)
+  const tirageRef = useRef(0)
 
   /*
    * Le rack part complet et se réduit si `public/rack.json` le demande.
@@ -168,16 +188,55 @@ export function App() {
     }
 
     setLaunching(true)
+    const partir = () => {
+      window.location.href = target.url as string
+    }
+    // Sans mouvement : pas d'insertion ni d'extinction, l'écran de chargement
+    // tout de suite, et le départ.
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
+      setChargement(true)
+      sfxLaunch()
+      window.setTimeout(partir, 420)
+      return
+    }
     // Le son est calé sur l'animation : le frottement pendant la descente, le
-    // claquement du connecteur quand la cartouche touche le fond, puis le
-    // souffle du tube qui s'éteint.
+    // claquement du connecteur quand la cartouche touche le fond, le souffle
+    // du tube qui s'éteint, puis le disque qui prend sa vitesse.
     window.setTimeout(sfxCartridge, 560)
     window.setTimeout(sfxLaunch, 1230)
     window.setTimeout(sfxPowerDown, 1360)
     window.setTimeout(() => {
-      window.location.href = target.url as string
-    }, 2060)
-  }, [index, launching])
+      setChargement(true)
+      sfxDisque()
+    }, 1900)
+    window.setTimeout(partir, 2150)
+  }, [index, launching, rack])
+
+  // Le curseur de menu : un tic à chaque fois que le focus clavier change de
+  // commande. Rien à la souris — le survol n'a pas à faire de bruit.
+  useEffect(() => {
+    const surFocus = (e: FocusEvent) => {
+      const el = e.target
+      if (!(el instanceof HTMLElement) || !el.matches(':focus-visible')) return
+      if (el.closest('.options-menu, .search-panel')) return
+      sfxCurseur()
+    }
+    document.addEventListener('focusin', surFocus)
+    return () => document.removeEventListener('focusin', surFocus)
+  }, [])
+
+  // Le retour arrière depuis un jeu peut ressortir la page du cache du
+  // navigateur telle qu'on l'a quittée : tube éteint, écran de chargement.
+  // On rallume.
+  useEffect(() => {
+    const surRetour = (e: PageTransitionEvent) => {
+      if (!e.persisted) return
+      setLaunching(false)
+      setChargement(false)
+    }
+    window.addEventListener('pageshow', surRetour)
+    return () => window.removeEventListener('pageshow', surRetour)
+  }, [])
 
   useEffect(() => {
     const tick = () => {
@@ -196,7 +255,8 @@ export function App() {
       // en vivent : le curseur de volume se règle aux flèches, et son bouton de
       // coupure s'active à la barre d'espace — deux touches qui, sans ce
       // garde-fou, feraient tourner le rack et lancer le jeu par-dessus.
-      if (e.target instanceof HTMLElement && e.target.closest('.volume-bar')) return
+      if (e.target instanceof HTMLElement && e.target.closest('.volume-bar, .options-menu')) return
+      if (optionsOuvertes) return
 
       switch (e.key) {
         // « / » est le raccourci de recherche partout où il en existe un, et
@@ -225,11 +285,15 @@ export function App() {
         case 'm':
           basculerSon()
           break
+        case 'o':
+          setOptionsOuvertes(true)
+          sfxOuvre()
+          break
       }
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [live, searching, move, launch])
+  }, [live, searching, move, launch, optionsOuvertes, setSearching])
 
   // Molette et trackpad, avec un verrou de 320 ms pour que le rack ne parte pas
   // en toupie au moindre coup de doigt.
@@ -241,34 +305,70 @@ export function App() {
       if (Math.abs(delta) < 12) return
       const now = performance.now()
       if (now < wheelLock.current) return
-      wheelLock.current = now + 320
+      wheelLock.current = now + 240
       move(delta > 0 ? 1 : -1)
     }
     el.addEventListener('wheel', onWheel, { passive: true })
     return () => el.removeEventListener('wheel', onWheel)
   }, [live, searching, move])
 
-  // Glisser au doigt ou à la souris.
+  /*
+   * Tirer le rack au doigt ou à la souris.
+   *
+   * Le rack suit le geste en continu (`tirage`, en crans : 0,4 veut dire « à
+   * 40 % du chemin vers la suivante »), sans transition. Au lâcher, la vitesse
+   * du geste décide du nombre de crans — un coup sec en fait passer deux ou
+   * trois — et la transition reprend, avec la courbe à léger rebond : le rack
+   * a du poids, il dépasse un peu sa cible et s'y pose.
+   */
   useEffect(() => {
     const el = stageRef.current
     if (!el || !live || searching) return
-    let startX: number | null = null
-    let fired = false
+    let depart: number | null = null
+    let largeur = 1
+    let tire = false
+    let echantillons: { x: number; t: number }[] = []
 
     const down = (e: PointerEvent) => {
-      startX = e.clientX
-      fired = false
+      if (e.button !== 0) return
+      if (e.target instanceof HTMLElement && e.target.closest('.nav')) return
+      depart = e.clientX
+      largeur = rackRef.current?.getBoundingClientRect().width || 300
+      tire = false
+      echantillons = [{ x: e.clientX, t: performance.now() }]
     }
     const moveP = (e: PointerEvent) => {
-      if (startX === null || fired) return
-      const dx = e.clientX - startX
-      if (Math.abs(dx) > 55) {
-        fired = true
-        move(dx < 0 ? 1 : -1)
-      }
+      if (depart === null) return
+      const dx = e.clientX - depart
+      if (!tire && Math.abs(dx) < 8) return
+      tire = true
+      echantillons.push({ x: e.clientX, t: performance.now() })
+      if (echantillons.length > 6) echantillons.shift()
+      // Au-delà de deux crans, le rack résiste : il s'étire de moins en moins.
+      const brut = -dx / (largeur * 0.95)
+      const borne = Math.sign(brut) * (Math.abs(brut) <= 2 ? Math.abs(brut) : 2 + (Math.abs(brut) - 2) * 0.35)
+      tirageRef.current = borne
+      setTirage(borne)
     }
     const up = () => {
-      startX = null
+      if (depart === null) return
+      depart = null
+      if (!tire) return
+      tireRecent.current = performance.now()
+      // La vitesse se lit sur le dernier dixième de seconde du geste : un
+      // glissé lent qu'on relâche n'a pas d'élan, même s'il a été long.
+      const b = echantillons[echantillons.length - 1]
+      const a = echantillons.find((e) => e.t >= b.t - 100) ?? echantillons[0]
+      const dt = Math.max(16, b.t - a.t)
+      // Vitesse en crans par seconde, puis un quart de seconde d'élan.
+      const vitesse = (-(b.x - a.x) / (largeur * 0.95)) * (1000 / dt)
+      const crans = Math.max(-3, Math.min(3, Math.round(tirageRef.current + vitesse * 0.22)))
+      tirageRef.current = 0
+      setTirage(0)
+      if (crans !== 0) {
+        setIndex((i) => (((i + crans) % N) + N) % N)
+        sfxMove()
+      }
     }
 
     el.addEventListener('pointerdown', down)
@@ -281,10 +381,12 @@ export function App() {
       window.removeEventListener('pointerup', up)
       window.removeEventListener('pointercancel', up)
     }
-  }, [live, searching, move])
+  }, [live, searching, N])
 
   const selectAt = (i: number) => {
     if (launching) return
+    // Le clic qui termine un glissé n'est pas un choix.
+    if (performance.now() - tireRecent.current < 250) return
     if (i === index) {
       sfxConfirm()
       launch()
@@ -296,7 +398,8 @@ export function App() {
 
   return (
     <div
-      className={`app phase-${phase} ${launching ? 'is-launching' : ''}`}
+      className={`app phase-${phase} ${launching ? 'is-launching' : ''} ${searching ? 'is-searching' : ''}`}
+      data-crt={options.crt ? 'on' : 'off'}
       data-status={game.status}
     >
       <Background />
@@ -375,6 +478,9 @@ export function App() {
         </header>
 
         <main className="stage" ref={stageRef}>
+          {/* Les lignes de balayage du tube, sur le rack seulement : la plaque,
+              où l'on lit, reste nette. */}
+          <span className="crt-scan" aria-hidden="true" />
           {/* Un projecteur derrière la cartouche sélectionnée, à sa couleur. */}
           <span
             className="spotlight"
@@ -392,14 +498,19 @@ export function App() {
             </span>
           </button>
 
-          <div className="rack" ref={rackRef} role="listbox" aria-label="Mini-jeux disponibles">
+          <div
+            className={`rack ${tirage !== 0 ? 'is-dragging' : ''}`}
+            ref={rackRef}
+            role="listbox"
+            aria-label="Mini-jeux disponibles"
+          >
             {rack.map((g, i) => {
               const offset = ecartAnneau(i, index, N)
               return (
                 <Cartridge
                   key={g.id}
                   game={g}
-                  offset={offset}
+                  offset={offset - tirage}
                   active={offset === 0}
                   onSelect={() => selectAt(i)}
                 />
@@ -476,6 +587,25 @@ export function App() {
               un crédit, pas une commande, et il ne doit pas se lire comme une
               touche de plus. Le renvoi vers ToMaiMai la rejoint pour la même
               raison — c'est un lien, pas une touche. */}
+          <span className="options-ancre">
+            <button
+              type="button"
+              className="hint hint-btn options-open"
+              aria-expanded={optionsOuvertes}
+              aria-haspopup="menu"
+              onClick={() => {
+                setOptionsOuvertes((o) => !o)
+                if (optionsOuvertes) sfxFerme()
+                else sfxOuvre()
+              }}
+            >
+              <kbd>O</kbd> options
+            </button>
+            {optionsOuvertes && (
+              <OptionsMenu options={options} changer={changerOption} onClose={() => setOptionsOuvertes(false)} />
+            )}
+          </span>
+
           <div className="hints-fin">
             <ToMaiMaiLink />
             <span className="signature">
@@ -503,6 +633,8 @@ export function App() {
       </div>
 
       <div className="launch-wipe" aria-hidden="true" />
+      <div className="crt-eclair" aria-hidden="true" />
+      {chargement && <Chargement game={game} />}
     </div>
   )
 }

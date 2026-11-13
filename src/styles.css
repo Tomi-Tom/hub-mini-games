@@ -48,6 +48,9 @@
 
   --plug-dist: 320px;
   --ease-rack: cubic-bezier(0.19, 0.92, 0.24, 1);
+  /* Le rack a du poids : il dépasse sa cible de quelques pour cent et s'y pose.
+     Le second point de contrôle au-dessus de 1 fait le rebond, rien d'autre. */
+  --ease-rebond: cubic-bezier(0.25, 1.24, 0.42, 1);
 }
 
 * {
@@ -186,12 +189,13 @@ kbd {
      ne restait qu'une bouillie verte. Le voile seul suffit à poser le titre. */
   transition:
     opacity 0.26s ease,
-    filter 0.26s ease;
+    transform 0.26s cubic-bezier(0.6, 0, 0.9, 0.4);
 }
 
+/* L'écran d'attente se referme comme un tube : il s'écrase en une ligne. */
 .attract.is-leaving {
   opacity: 0;
-  filter: brightness(2.6);
+  transform: scale(1.02, 0.02);
   pointer-events: none;
 }
 
@@ -699,9 +703,18 @@ kbd {
   padding: 0;
   transform-style: preserve-3d;
   transition:
-    transform 0.62s var(--ease-rack),
+    transform 0.66s var(--ease-rebond),
     opacity 0.4s ease;
   will-change: transform;
+}
+
+/* Pendant qu'on tire le rack, il suit le geste sans retard. */
+.rack.is-dragging .case {
+  transition: opacity 0.4s ease;
+}
+
+.rack.is-dragging {
+  cursor: grabbing;
 }
 
 /* Ce calque ne porte que le balancement, jamais la pose de repos : celle-ci est
@@ -2145,57 +2158,102 @@ kbd {
   place-items: center;
   background: #010a12;
   transition:
-    opacity 0.28s ease,
-    filter 0.28s ease;
+    opacity 0.26s ease,
+    transform 0.26s ease-in;
 }
 
+/* La sortie : l'image se gonfle un peu et s'efface dans l'éclair. */
 .boot.is-leaving {
   opacity: 0;
-  filter: brightness(2.4);
+  transform: scale(1.04);
   pointer-events: none;
 }
 
 .boot-inner {
   display: grid;
   justify-items: center;
-  gap: 1.4rem;
+  gap: 1.2rem;
   text-align: center;
 }
 
 .boot-mark {
   width: clamp(110px, 18vh, 170px);
-  filter: drop-shadow(2px 2px 0 rgba(0, 20, 40, 0.9));
 }
 
 .boot-mark svg {
+  display: block;
   width: 100%;
   height: auto;
+  overflow: visible;
 }
 
-.bp {
-  stroke-dasharray: 500;
-  stroke-dashoffset: 500;
+/* Les facettes arrivent chacune de son coin, en tournant, et se posent d'un
+   coup sec : la courbe dépasse un peu, comme un polygone qui s'aimante. */
+.facette,
+.facette-coeur {
+  transform-box: view-box;
+  transform-origin: 100px 100px;
+  opacity: 0;
 }
 
-.boot[data-phase='0'] .bp {
-  stroke-dashoffset: 500;
+.boot:not([data-phase='0']) .facette {
+  animation: facetteIn 0.46s cubic-bezier(0.3, 1.4, 0.5, 1) both;
 }
 
-.boot:not([data-phase='0']) .bp1 {
-  animation: draw 0.44s ease-out forwards;
+.f1 {
+  --dx: -120px;
+  --dy: -90px;
+  --r: -70deg;
+}
+.f2 {
+  --dx: 120px;
+  --dy: -90px;
+  --r: 60deg;
+  animation-delay: 0.05s !important;
+}
+.f3 {
+  --dx: -120px;
+  --dy: 90px;
+  --r: 50deg;
+  animation-delay: 0.1s !important;
+}
+.f4 {
+  --dx: 120px;
+  --dy: 90px;
+  --r: -60deg;
+  animation-delay: 0.15s !important;
 }
 
-.boot:not([data-phase='0']) .bp2 {
-  animation: draw 0.44s 0.09s ease-out forwards;
-}
-
-.boot:not([data-phase='0']) .bp3 {
-  animation: draw 0.4s 0.2s ease-out forwards;
-}
-
-@keyframes draw {
+@keyframes facetteIn {
+  from {
+    opacity: 0;
+    transform: translate(var(--dx), var(--dy)) rotate(var(--r)) scale(0.4);
+  }
+  40% {
+    opacity: 1;
+  }
   to {
-    stroke-dashoffset: 0;
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.boot:not([data-phase='0']):not([data-phase='1']) .facette-coeur {
+  animation: coeurIn 0.3s cubic-bezier(0.3, 1.5, 0.5, 1) both;
+}
+
+.boot:not([data-phase='0']):not([data-phase='1']) .facette-coeur + .facette-coeur {
+  animation-delay: 0.08s;
+}
+
+@keyframes coeurIn {
+  from {
+    opacity: 0;
+    transform: scale(0.2) rotate(-45deg);
+  }
+  to {
+    opacity: 1;
+    transform: none;
   }
 }
 
@@ -2205,20 +2263,38 @@ kbd {
   gap: 0.4rem;
   font-family: var(--font-display);
   font-weight: 400;
+}
+
+.boot-nom {
+  display: flex;
+  justify-content: center;
+  gap: 0.3em;
+  font-size: clamp(1.1rem, 4vw, 2.1rem);
+  color: #eafaff;
+  text-shadow:
+    2px 2px 0 rgba(0, 30, 50, 0.9),
+    -1px 0 0 rgba(255, 70, 110, 0.55),
+    1px 0 0 rgba(80, 220, 255, 0.55);
+}
+
+/* Les lettres s'allument une à une, au pas de l'horloge de la console. */
+.boot-nom span {
   opacity: 0;
 }
 
-.boot[data-phase='1'] .boot-title,
-.boot[data-phase='2'] .boot-title,
-.boot[data-phase='3'] .boot-title {
-  animation: bootFade 0.34s 0.06s ease forwards;
+.boot:not([data-phase='0']):not([data-phase='1']) .boot-nom span {
+  animation: lettreIn 0.12s calc(var(--i) * 55ms) steps(2, jump-none) both;
 }
 
-.boot-title span {
-  font-size: clamp(1.1rem, 4vw, 2.1rem);
-  letter-spacing: 0.3em;
-  color: #eafaff;
-  text-shadow: 0 0 26px rgba(120, 220, 255, 0.8);
+@keyframes lettreIn {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }
 
 .boot-title em {
@@ -2226,20 +2302,38 @@ kbd {
   font-size: clamp(0.52rem, 1.5vw, 0.78rem);
   letter-spacing: 0.5em;
   color: #6fc9ec;
+  opacity: 0;
 }
 
-.boot-legal {
+.boot[data-phase='3'] .boot-title em,
+.boot[data-phase='4'] .boot-title em,
+.boot[data-phase='3'] .boot-legal,
+.boot[data-phase='4'] .boot-legal {
+  animation: bootFade 0.28s ease forwards;
+}
+
+.boot-legal,
+.boot-carte {
   margin: 0;
   font-family: var(--font-mono);
   font-size: 0.62rem;
   letter-spacing: 0.22em;
-  color: #4d7f96;
+  color: #6d9bb0;
   opacity: 0;
 }
 
-.boot[data-phase='2'] .boot-legal,
-.boot[data-phase='3'] .boot-legal {
-  animation: bootFade 0.28s ease forwards;
+.boot-carte {
+  margin-top: 0.6rem;
+  color: #4d7f96;
+}
+
+.boot-carte b {
+  font-weight: 400;
+  color: var(--mint);
+}
+
+.boot[data-phase='4'] .boot-carte {
+  animation: bootFade 0.2s steps(2, jump-none) forwards;
 }
 
 @keyframes bootFade {
@@ -2256,8 +2350,22 @@ kbd {
   pointer-events: none;
 }
 
-.boot[data-phase='3'] .boot-flash {
-  animation: flash 0.4s ease-out forwards;
+/* Deux éclairs : un petit quand le losange se ferme, un grand à la sortie. */
+.boot[data-phase='2'] .boot-flash {
+  animation: flashPetit 0.3s ease-out forwards;
+}
+
+.boot.is-leaving .boot-flash {
+  animation: flash 0.3s ease-out forwards;
+}
+
+@keyframes flashPetit {
+  30% {
+    opacity: 0.18;
+  }
+  100% {
+    opacity: 0;
+  }
 }
 
 @keyframes flash {
@@ -2265,7 +2373,7 @@ kbd {
     opacity: 0;
   }
   40% {
-    opacity: 0.9;
+    opacity: 0.85;
   }
   100% {
     opacity: 0;
@@ -2343,22 +2451,25 @@ kbd {
     0 0 0 1px rgba(150, 225, 255, 0.28);
 }
 
-.is-launching .deck-slot-mouth {
+.deck-slot-mouth::after {
+  content: '';
+  position: absolute;
+  inset: -6px -10px;
+  border-radius: 6px;
+  background: radial-gradient(ellipse at 50% 50%, rgba(170, 255, 215, 0.9), rgba(120, 255, 200, 0) 70%);
+  opacity: 0;
+}
+
+.is-launching .deck-slot-mouth::after {
   animation: mouthFlash 0.6s 1.15s ease-out;
 }
 
 @keyframes mouthFlash {
-  0% {
-    box-shadow: inset 0 3px 8px rgba(0, 0, 0, 0.95), 0 0 0 1px rgba(150, 225, 255, 0.28);
-  }
   22% {
-    box-shadow:
-      inset 0 3px 8px rgba(0, 0, 0, 0.9),
-      0 0 0 2px rgba(200, 250, 255, 0.95),
-      0 0 40px 6px rgba(120, 255, 200, 0.85);
+    opacity: 1;
   }
   100% {
-    box-shadow: inset 0 3px 8px rgba(0, 0, 0, 0.95), 0 0 0 1px rgba(150, 225, 255, 0.28);
+    opacity: 0;
   }
 }
 
@@ -2444,28 +2555,29 @@ kbd {
   }
 }
 
-/* La coque s'illumine au moment où elle vise, puis prend le flash de l'impact. */
-.is-launching .case.is-active .case-face {
-  animation: plugGlow 1.6s ease-out forwards;
+/* Le flash de l'impact ne passe plus par `filter: brightness` sur la coque —
+   un filtre recalcule toute la cartouche à chaque image. C'est un voile blanc
+   posé sur l'étiquette, dont seule l'opacité bouge. */
+.is-launching .case.is-active .cart-label::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: #f4fff9;
+  opacity: 0;
+  animation: plugFlash 1.6s ease-out forwards;
 }
 
-@keyframes plugGlow {
+@keyframes plugFlash {
   0%,
-  10% {
-    filter: brightness(1);
-  }
-  26% {
-    filter: brightness(1.25) saturate(1.2);
-  }
   68% {
-    filter: brightness(1.1);
+    opacity: 0;
   }
   74% {
-    filter: brightness(2.6) saturate(0.5);
+    opacity: 0.85;
   }
-  86%,
+  90%,
   100% {
-    filter: brightness(1);
+    opacity: 0;
   }
 }
 
@@ -2536,18 +2648,7 @@ kbd {
 
 /* La LED du lecteur s'affole une fois la cartouche en place : ça charge. */
 .is-launching .deck-led {
-  animation: ledBlink 0.9s steps(2) infinite, ledBusy 0.7s 1.2s steps(2) infinite;
-}
-
-@keyframes ledBusy {
-  0% {
-    background: radial-gradient(circle at 35% 30%, #ffffff, #ffb020 45%, #7a4200);
-    box-shadow: 0 0 16px rgba(255, 176, 32, 0.95);
-  }
-  50% {
-    background: radial-gradient(circle at 35% 30%, #ffffff, #23d47a 45%, #0a6b3c);
-    box-shadow: 0 0 8px rgba(46, 230, 140, 0.5);
-  }
+  animation: ledBlink 0.18s 1.2s steps(2) infinite;
 }
 
 /* L'extinction du tube : l'image s'écrase en une ligne, la ligne devient un
@@ -2581,24 +2682,163 @@ kbd {
 @keyframes crtOff {
   0% {
     transform: scale(1, 1);
-    filter: brightness(1) contrast(1);
   }
   34% {
     transform: scale(1.01, 0.72);
-    filter: brightness(1.7) contrast(1.2);
   }
   58% {
     transform: scale(1.03, 0.0055);
-    filter: brightness(6) contrast(1.6);
   }
   74% {
     transform: scale(1.03, 0.0055);
-    filter: brightness(6) contrast(1.6);
   }
   100% {
     transform: scale(0.0012, 0.0012);
-    filter: brightness(10) contrast(2);
   }
+}
+
+/* La surbrillance du tube qui s'éteint : un voile blanc qui monte pendant que
+   l'image s'écrase en ligne. Elle remplace le `filter: brightness` d'avant,
+   qui faisait recalculer tout l'écran à chaque image. */
+.crt-eclair {
+  position: fixed;
+  inset: 0;
+  z-index: 94;
+  background: radial-gradient(ellipse 60% 6% at 50% 50%, #ffffff 0%, #c9fff0 40%, rgba(160, 255, 220, 0) 100%);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.is-launching .crt-eclair {
+  animation: eclair 0.6s 1.42s ease-in forwards;
+}
+
+@keyframes eclair {
+  40% {
+    opacity: 0.9;
+  }
+  80% {
+    opacity: 1;
+    transform: scaleX(0.04);
+  }
+  100% {
+    opacity: 0;
+    transform: scaleX(0.002);
+  }
+}
+
+/* ============================ CHARGEMENT ===============================
+   Le disque tourne, le titre attend, et l'écran reste là jusqu'à ce que la
+   page du jeu s'affiche. Hors de `.app` : l'extinction ne l'écrase pas. */
+.chargement {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 1.1rem;
+  background: #000000;
+  color: var(--phosphore);
+  animation: chargementIn 0.25s ease-out both;
+}
+
+@keyframes chargementIn {
+  from {
+    opacity: 0;
+  }
+}
+
+.chargement-disque {
+  position: relative;
+  width: 112px;
+  height: 112px;
+}
+
+/* Le disque : un anneau irisé fait d'un dégradé conique figé, qui tourne d'un
+   bloc. Seul `transform` bouge. */
+.disque-face {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle, transparent 0 17%, #0c0c10 17% 19%, transparent 19% 31%, rgba(0, 0, 0, 0.35) 31% 32%, transparent 32%),
+    conic-gradient(
+      from 0deg,
+      #b9c3cf,
+      #f4f7fb 8%,
+      var(--c-accent) 14%,
+      #9fb0c4 22%,
+      #e8eef5 38%,
+      #8fd8ff 46%,
+      #c3cbd6 56%,
+      #ffffff 64%,
+      var(--c-accent) 72%,
+      #a6b4c4 84%,
+      #b9c3cf
+    );
+  box-shadow: 0 0 0 2px #1c2430;
+  animation: disqueTourne 0.9s linear infinite;
+}
+
+.disque-trou {
+  position: absolute;
+  inset: 41%;
+  border-radius: 50%;
+  background: #000000;
+  box-shadow: 0 0 0 3px #2a3442;
+}
+
+@keyframes disqueTourne {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.chargement-titre {
+  margin: 0.4rem 0 0;
+  font-family: var(--font-display);
+  font-size: clamp(1.2rem, 3vw, 2rem);
+  letter-spacing: 0.12em;
+  color: #ffffff;
+  text-shadow: 2px 2px 0 color-mix(in srgb, var(--c-accent) 60%, #000000);
+}
+
+.chargement-texte {
+  margin: 0;
+  font-family: var(--font-pixel);
+  font-size: 10px;
+  letter-spacing: 0.2em;
+  color: var(--c-accent);
+}
+
+.chargement-points span {
+  animation: point 0.9s steps(1) infinite both;
+}
+
+.chargement-points span:nth-child(2) {
+  animation-delay: 0.3s;
+}
+
+.chargement-points span:nth-child(3) {
+  animation-delay: 0.6s;
+}
+
+@keyframes point {
+  0% {
+    opacity: 0;
+  }
+  33% {
+    opacity: 1;
+  }
+}
+
+.chargement-id {
+  margin: 1.6rem 0 0;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.3em;
+  color: var(--ink-dim);
 }
 
 /* ============================ LE POUCE =================================
@@ -3242,4 +3482,282 @@ kbd {
   border-radius: 4px;
   font-family: var(--font-mono);
   font-size: 0.6rem;
+}
+
+/* ======================================================================
+   L'ÉCRAN CATHODIQUE, LE CURSEUR, LES OPTIONS
+   ----------------------------------------------------------------------
+   Tout ce qui suit est optionnel ou décoratif, et rien ne s'y anime
+   autrement que par `transform` et `opacity`.
+   ====================================================================== */
+
+/* Les lignes de balayage sur le rack : fines, sombres, immobiles. Elles ne
+   couvrent que la scène — la plaque, où l'on lit, reste nette. */
+.crt-scan {
+  position: absolute;
+  inset: 0;
+  z-index: 55;
+  pointer-events: none;
+  background: repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.16) 0 1px, transparent 1px 3px);
+}
+
+/* L'écran coupé : plus de lignes, plus de bombé, plus d'aberration. */
+[data-crt='off'] .crt-scan,
+[data-crt='off'] .bg-scanlines,
+[data-crt='off'] .bg-tube {
+  display: none;
+}
+
+[data-crt='off'] .panel-title {
+  text-shadow: 2px 2px 0 rgba(0, 46, 32, 0.9);
+}
+
+[data-crt='off'] .attract-title::before,
+[data-crt='off'] .attract-title::after {
+  display: none;
+}
+
+/* La recherche ouverte : le rack recule d'un pas dans la pénombre, au lieu
+   de rester planté derrière le voile. */
+.stage > .rack,
+.stage > .spotlight {
+  transition: opacity 0.3s ease;
+}
+
+.is-searching .stage {
+  transform: scale(0.955);
+  opacity: 0.55;
+}
+
+.stage {
+  transition:
+    transform 0.34s var(--ease-rack),
+    opacity 0.3s ease;
+}
+
+/* -- Le menu d'options ------------------------------------------------- */
+
+.hints {
+  position: relative;
+  /* L'animation d'entrée fait de la barre un contexte d'empilement : sans
+     rang propre, le menu qui en sort passait sous la plaque (40). */
+  z-index: 45;
+}
+
+.options-ancre {
+  position: relative;
+  display: inline-flex;
+}
+
+.options-menu {
+  position: absolute;
+  bottom: calc(100% + 0.8rem);
+  left: -0.6rem;
+  z-index: 80;
+  display: grid;
+  gap: 0.2rem;
+  min-width: 21rem;
+  padding: 0.7rem 0.6rem 0.6rem;
+  background: #06192a;
+  border: 1px solid rgba(168, 255, 216, 0.36);
+  border-top: 3px solid var(--menthe);
+  border-radius: 2px 10px 2px 2px;
+  box-shadow:
+    inset 0 0 0 2px #06192a,
+    inset 0 0 0 3px rgba(168, 255, 216, 0.1),
+    4px 4px 0 rgba(0, 8, 14, 0.7);
+  text-transform: none;
+  animation: optionsIn 0.18s var(--ease-rack) both;
+  transform-origin: 1.5rem 100%;
+}
+
+@keyframes optionsIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scaleY(0.9);
+  }
+}
+
+.options-titre {
+  margin: 0 0 0.3rem 0.4rem;
+  font-family: var(--font-pixel);
+  font-size: 8px;
+  letter-spacing: 0.2em;
+  color: var(--ink-dim);
+}
+
+.options-ligne {
+  display: grid;
+  grid-template-columns: 1.1rem 1fr auto;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.45rem 0.5rem;
+  min-height: 44px;
+  text-align: left;
+  border-radius: 2px;
+  color: var(--phosphore);
+}
+
+.options-libelle {
+  display: grid;
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  letter-spacing: 0.14em;
+}
+
+.options-libelle small {
+  font-size: 0.66rem;
+  letter-spacing: 0.04em;
+  color: var(--ink-dim);
+}
+
+.options-valeur {
+  font-family: var(--font-pixel);
+  font-size: 9px;
+  padding: 0.4em 0.6em 0.3em;
+  border: 1px solid var(--glass-line);
+  color: var(--ink-dim);
+}
+
+.options-valeur.on {
+  color: #06231a;
+  background: var(--mint);
+}
+
+.options-curseur {
+  font-size: 0.7rem;
+  color: var(--ambre);
+  opacity: 0;
+}
+
+.options-ligne:focus-visible,
+.options-ligne:hover {
+  outline: none;
+  background: rgba(127, 233, 200, 0.1);
+}
+
+.options-ligne:focus-visible .options-curseur,
+.options-ligne:hover .options-curseur {
+  opacity: 1;
+  animation: curseurPointe 0.6s steps(2, jump-none) infinite;
+}
+
+/* -- Le curseur de menu ------------------------------------------------- */
+
+/* Au clavier, la commande choisie porte le curseur des menus de console : un
+   cadre ambré à coins francs, et une main-flèche ▶ qui pointe par à-coups.
+   Le cadre est une bordure fixe ; seule la flèche bouge, par `transform`. */
+.launch:focus-visible,
+.search-open:focus-visible,
+.hint-btn:focus-visible,
+.notice-suite:focus-visible,
+.repo:focus-visible {
+  outline: 2px solid var(--ambre);
+  outline-offset: 3px;
+}
+
+.launch:focus-visible::after,
+.search-open:focus-visible::after,
+.hint-btn:focus-visible::after {
+  content: '▶';
+  position: absolute;
+  top: 50%;
+  left: -1.35rem;
+  margin-top: -0.5em;
+  font-family: var(--font-body);
+  font-size: 0.9rem;
+  line-height: 1;
+  letter-spacing: 0;
+  color: var(--ambre);
+  text-shadow: 1px 1px 0 #000000;
+  animation: curseurPointe 0.6s steps(2, jump-none) infinite;
+  pointer-events: none;
+}
+
+.search-open,
+.hint-btn {
+  position: relative;
+}
+
+@keyframes curseurPointe {
+  50% {
+    transform: translateX(4px);
+  }
+}
+
+/* La cartouche choisie au clavier : le même ambre que le reste des curseurs. */
+.case:focus-visible .case-face {
+  outline-color: var(--ambre);
+}
+
+/* La souris : une flèche au pixel, et une main pour ce qui se clique. Deux
+   petites images en ligne, rien à charger. */
+@media (hover: hover) and (pointer: fine) {
+  .app {
+    cursor:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' shape-rendering='crispEdges'%3E%3Cpath d='M1 1h2v1h1v1h1v1h1v1h1v1h1v1h1v1h1v1h1v1h1v2H9v1h1v1h1v2h-2v-1H8v-1H7v-1H6v1H5v1H3v1H1z' fill='%23061826'/%3E%3Cpath d='M2 3h1v1h1v1h1v1h1v1h1v1h1v1h1v1h1v1H8v1h1v1h1v1H9v-1H8v-1H7v-1H5v1H4v1H2z' fill='%23eefff4'/%3E%3Cpath d='M2 3h1v10H2z' fill='%237fe9c8'/%3E%3C/svg%3E")
+        1 1,
+      default;
+  }
+
+  .app button:not(:disabled),
+  .app a,
+  .app .case {
+    cursor:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' shape-rendering='crispEdges'%3E%3Cpath d='M5 0h3v6h6v1h2v1h1v7h-1v2H6v-2H5v-1H4v-1H3v-1H2V9h1V8h2z' fill='%23061826'/%3E%3Cpath d='M6 1h1v7h1V7h2v1h1V8h2v1h1V9h1v5h-1v2H7v-2H6v-1H5v-1H4v-1H3v-1h1V9h2z' fill='%23ffcf4a'/%3E%3C/svg%3E")
+        6 1,
+      pointer;
+  }
+
+  .app .rack.is-dragging,
+  .app .rack.is-dragging .case {
+    cursor: grabbing;
+  }
+}
+
+/* -- Sans mouvement ----------------------------------------------------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .panel,
+  .panel-id,
+  .panel-console,
+  .panel-blurb,
+  .stat-fill,
+  .notice-suite[data-visible='true'],
+  .options-menu,
+  .options-ligne .options-curseur,
+  .launch::after,
+  .search-open::after,
+  .hint-btn::after,
+  .facette,
+  .facette-coeur,
+  .boot-nom span,
+  .disque-face,
+  .chargement-points span,
+  .is-searching .stage {
+    animation: none !important;
+  }
+
+  .facette,
+  .facette-coeur,
+  .boot-nom span,
+  .boot-title em,
+  .boot-legal,
+  .boot-carte {
+    opacity: 1 !important;
+  }
+
+  .panel-blurb {
+    transition: none;
+  }
+
+  /* Le rack change de cartouche sans rebond ni élan : un glissé court. */
+  .case {
+    transition-duration: 0.2s;
+    transition-timing-function: ease-out;
+  }
+
+  .is-searching .stage {
+    transform: none;
+  }
 }

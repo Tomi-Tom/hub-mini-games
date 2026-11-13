@@ -24,21 +24,41 @@ const STEP_ROT = 38
    en couvrait les 23 premiers pixels sur la deuxième — le L de LUTOM. */
 const SPREAD_X = 10
 
+/**
+ * La pose d'une cartouche à une distance `o` du centre, **continue** : le rack
+ * se tire au doigt et à la souris, donc la distance passe par toutes les
+ * valeurs entre deux crans. Pour une distance entière, la pose est exactement
+ * celle d'avant ; entre le centre et la première voisine, elle se fond de
+ * l'une à l'autre au lieu de sauter.
+ */
+export function poseCartouche(o: number): string {
+  const dist = Math.abs(o)
+  const side = Math.sign(o)
+  const t = Math.min(1, dist) // 0 au centre, 1 dès la première voisine
+  const x = o * STEP_X + side * (GAP_X * t + Math.max(0, dist - 1) * SPREAD_X)
+  const z =
+    dist < 1
+      ? `calc(var(--z-lift) * ${(1 - t).toFixed(4)} - var(--z-step) * ${t.toFixed(4)})`
+      : `calc(var(--z-step) * ${(-dist).toFixed(4)})`
+  const rot = -12 * (1 - t) + -side * STEP_ROT * t
+  const scale = dist < 1 ? 1 - 0.11 * t : Math.max(0.68, 1 - dist * 0.11)
+  return [
+    `translateX(${x.toFixed(3)}%)`,
+    `translateZ(${z})`,
+    `rotateY(${rot.toFixed(3)}deg)`,
+    `scale(${scale.toFixed(4)})`,
+  ].join(' ')
+}
+
 export function Cartridge({ game, offset, active, onSelect }: Props) {
   const dist = Math.abs(offset)
-  const side = Math.sign(offset)
 
   // La cartouche du centre s'avance et se tourne de trois quarts, les autres
   // partent en biais comme un rack de jeux qu'on feuillette. Ces -12 degrés sont
   // la pose de repos, et ils vivent ici — pas dans l'animation de balancement :
   // le transform de .case se transitionne, donc la cartouche n'est jamais prise
   // à plat entre deux états.
-  const transform = [
-    `translateX(${offset * STEP_X + side * (GAP_X + Math.max(0, dist - 1) * SPREAD_X)}%)`,
-    `translateZ(${active ? 'var(--z-lift)' : `calc(var(--z-step) * ${-dist})`})`,
-    `rotateY(${active ? -12 : -side * STEP_ROT}deg)`,
-    `scale(${active ? 1 : Math.max(0.68, 1 - dist * 0.11)})`,
-  ].join(' ')
+  const transform = poseCartouche(offset)
 
   return (
     <button
@@ -48,7 +68,7 @@ export function Cartridge({ game, offset, active, onSelect }: Props) {
          au doigt, seules la cartouche du centre et ses deux voisines prennent le
          tap — au-delà, leur milieu passe sous un montant de navigation et le
          geste tourne le rack d'un cran au lieu d'aller où l'on visait. */
-      data-dist={dist}
+      data-dist={Math.round(dist)}
       style={{
         transform,
         zIndex: 50 - Math.round(dist * 10),

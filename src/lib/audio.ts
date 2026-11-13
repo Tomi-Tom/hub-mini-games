@@ -4,7 +4,7 @@
  * ou triangulaires, enveloppe courte, un poil de réverb via un delay.
  */
 
-import { lireVolume } from '@tombp/arcade'
+import { bus, deverrouiller, lireVolume } from '@tombp/arcade'
 
 let ctx: AudioContext | null = null
 let master: GainNode | null = null
@@ -22,17 +22,25 @@ function coupe(): boolean {
   return lireVolume() <= 0
 }
 
+/**
+ * Le hub joue sur **le bus du paquet** : un seul contexte audio pour la page,
+ * et le niveau réglé dans la barre du haut s'applique aux bips comme à la
+ * musique. Avant, le hub ouvrait son propre contexte, qui ne connaissait que
+ * « coupé » ou « pas coupé ». Le contexte n'existe qu'après le premier geste :
+ * `deverrouiller()` est appelé depuis le son lui-même, donc depuis le geste.
+ */
 function ensure(): AudioContext | null {
   if (typeof window === 'undefined') return null
-  if (!ctx) {
-    const Ctor = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext
-    if (!Ctor) return null
-    ctx = new Ctor()
-    master = ctx.createGain()
-    master.gain.value = 0.32
-    master.connect(ctx.destination)
+  const ac = deverrouiller()
+  if (!ac) return null
+  if (ctx !== ac) {
+    ctx = ac
+    master = ac.createGain()
+    // Le bus porte déjà le plafond et le volume ; on rehausse un peu les bips,
+    // qui sont plus courts que les bruitages des jeux.
+    master.gain.value = 1.6
+    master.connect(bus() ?? ac.destination)
   }
-  if (ctx.state === 'suspended') void ctx.resume()
   return ctx
 }
 
@@ -84,10 +92,17 @@ export function sfxConfirm() {
   tone({ freq: 1046, duration: 0.18, type: 'triangle', gain: 0.3, delay: 0.12 })
 }
 
-/** Le "whoosh" de fin de boot, quand le logo se déchire. */
+/**
+ * Le démarrage : une nappe grave qui gonfle, puis un accord cristallin qui
+ * s'ouvre au moment où le logo se forme — le souvenir d'une console qu'on
+ * allume, sans en copier une.
+ */
 export function sfxBoot() {
-  tone({ freq: 90, to: 1200, duration: 0.9, type: 'sine', gain: 0.3 })
-  tone({ freq: 1400, to: 300, duration: 1.1, type: 'triangle', gain: 0.12, delay: 0.1 })
+  tone({ freq: 55, to: 110, duration: 1.1, type: 'sine', gain: 0.32 })
+  tone({ freq: 110, to: 220, duration: 1.0, type: 'triangle', gain: 0.1, delay: 0.05 })
+  for (const [i, f] of [523.25, 783.99, 987.77, 1318.5].entries()) {
+    tone({ freq: f, duration: 1.3 - i * 0.12, type: 'triangle', gain: 0.13, delay: 0.62 + i * 0.045 })
+  }
 }
 
 /** Le lancement du jeu : on quitte le hub. */
@@ -118,3 +133,29 @@ export function sfxCartridge() {
   tone({ freq: 140, to: 55, duration: 0.2, type: 'square', gain: 0.34, delay: 0.44 })
   tone({ freq: 70, to: 40, duration: 0.3, type: 'sine', gain: 0.4, delay: 0.46 })
 }
+
+/** Le disque qui prend sa vitesse dans le lecteur : un ronronnement qui monte, deux tics de tête. */
+export function sfxDisque() {
+  tone({ freq: 70, to: 210, duration: 0.7, type: 'triangle', gain: 0.18 })
+  tone({ freq: 2400, duration: 0.02, type: 'square', gain: 0.08, delay: 0.18 })
+  tone({ freq: 2100, duration: 0.02, type: 'square', gain: 0.08, delay: 0.32 })
+}
+
+/** Le curseur qui passe d'une ligne de menu à l'autre : un tic sec et bas. */
+export const sfxCurseur = () => tone({ freq: 1320, duration: 0.025, type: 'square', gain: 0.12 })
+
+/** Un voile qui s'ouvre (recherche, options) : deux notes qui montent. */
+export function sfxOuvre() {
+  tone({ freq: 440, to: 660, duration: 0.07, type: 'triangle', gain: 0.22 })
+  tone({ freq: 880, duration: 0.08, type: 'square', gain: 0.12, delay: 0.05 })
+}
+
+/** Et qui se referme : les mêmes, qui descendent. */
+export function sfxFerme() {
+  tone({ freq: 660, to: 440, duration: 0.07, type: 'triangle', gain: 0.2 })
+  tone({ freq: 330, duration: 0.06, type: 'square', gain: 0.1, delay: 0.05 })
+}
+
+/** Une option basculée : aiguë pour « oui », grave pour « non ». */
+export const sfxOption = (oui: boolean) =>
+  tone({ freq: oui ? 988 : 494, duration: 0.07, type: 'square', gain: 0.2 })
