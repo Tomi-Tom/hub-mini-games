@@ -77,7 +77,8 @@ export function OptionsMenu({
       <p className="options-titre" aria-hidden="true">
         OPTIONS
       </p>
-      {ligne('crt', 'ÉCRAN CATHODIQUE', 'lignes de balayage, bombé du tube')}
+      {ligne('crt', 'ÉCRAN CATHODIQUE', 'lignes du décor, bombé du tube')}
+      {ligne('balayage', 'LIGNES SUR LE RACK', 'plus rétro, plus gourmand')}
       {ligne('intro', 'DÉMARRAGE DE CONSOLE', 'à la première visite')}
     </div>
   )

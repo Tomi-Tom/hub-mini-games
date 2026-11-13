@@ -400,6 +400,7 @@ export function App() {
     <div
       className={`app phase-${phase} ${launching ? 'is-launching' : ''} ${searching ? 'is-searching' : ''}`}
       data-crt={options.crt ? 'on' : 'off'}
+      data-balayage={options.balayage ? 'on' : 'off'}
       data-status={game.status}
     >
       <Background />
