@@ -24,6 +24,7 @@ const SORTIE = join(RACINE, 'public')
 const JEUX = {
   belotom: 'TBP-001', wolfenstom: 'TBP-002', lutom: 'TBP-003', mastommind: 'TBP-004', bataillotom: 'TBP-005',
   yamstom: 'TBP-006', motustom: 'TBP-007', puzzlotom: 'TBP-008', garoutom: 'TBP-012',
+  rythmotom: 'TBP-010', undertom: 'TBP-013',
 }
 const choix = process.argv[2] ? process.argv[2].split(',') : [...Object.keys(JEUX), 'decor']
 /** La piste en service : B, plein cadre, choisie par Tom le 12 novembre. */

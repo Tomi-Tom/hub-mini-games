@@ -12,7 +12,7 @@ three.js, rendues avec les défauts d'une PlayStation, puis figées en WebP.
 | `rendre.mjs` | Rend tout (ou une liste) dans `public/` |
 
 ```sh
-node scripts/jaquettes-ps1/rendre.mjs                  # les neuf jaquettes et le décor
+node scripts/jaquettes-ps1/rendre.mjs                  # toutes les jaquettes et le décor
 node scripts/jaquettes-ps1/rendre.mjs lutom,yamstom    # seulement celles-là
 node scripts/jaquettes-ps1/rendre.mjs belotom A        # piste A → public/covers/tbp-001-A.webp
 ```
