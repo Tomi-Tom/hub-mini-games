@@ -420,12 +420,11 @@ export const FICHES: readonly Fiche[] = [
     genre: 'SOCIAL / DÉDUCTION',
     players: '3 À 20 JOUEURS',
     year: '2026',
-    // Le jeu se construit en local : pas encore d'adresse ni de dépôt en
-    // ligne, donc rien à lancer. Le rack montre la cartouche « EN CHANTIER » ;
-    // l'adresse prévue est undertom.tombp.fr, à brancher quand elle répondra.
-    url: null,
-    repo: null,
-    status: 'wip',
+    // Provisoire : l'adresse Vercel tant que le CNAME de undertom.tombp.fr
+    // n'est pas posé chez Scaleway. À remplacer par https://undertom.tombp.fr.
+    url: 'https://undertom.vercel.app',
+    repo: 'Tomi-Tom/Undertom',
+    status: 'live',
     blurb:
       "Un bar clandestin, 1927. Chacun lit son mot de passe au judas : les civils ont tous le même, la taupe en a un presque bon et ne le sait pas, l'Ardoise n'en a aucun et entre au culot. Un mot chacun au comptoir, puis la table désigne qui n'a rien à faire ici — le videur le raccompagne, et sa carte de membre est révoquée au poinçon.",
     stats: [
