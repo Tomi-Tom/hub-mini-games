@@ -413,6 +413,36 @@ export const FICHES: readonly Fiche[] = [
     palette: { ink: '#ece3cd', base: '#131726', glow: '#e6a852', accent: '#dd5f52', shell: '#aab4c8' },
     art: 'orb',
   },
+  {
+    id: 'TBP-013',
+    title: 'UNDERTOM',
+    subtitle: 'Undercover · 3 à 20 joueurs, un seul téléphone',
+    genre: 'SOCIAL / DÉDUCTION',
+    players: '3 À 20 JOUEURS',
+    year: '2026',
+    // Le jeu se construit en local : pas encore d'adresse ni de dépôt en
+    // ligne, donc rien à lancer. Le rack montre la cartouche « EN CHANTIER » ;
+    // l'adresse prévue est undertom.tombp.fr, à brancher quand elle répondra.
+    url: null,
+    repo: null,
+    status: 'wip',
+    blurb:
+      "Un bar clandestin, 1927. Chacun lit son mot de passe au judas : les civils ont tous le même, la taupe en a un presque bon et ne le sait pas, l'Ardoise n'en a aucun et entre au culot. Un mot chacun au comptoir, puis la table désigne qui n'a rien à faire ici — le videur le raccompagne, et sa carte de membre est révoquée au poinçon.",
+    stats: [
+      { label: 'VITESSE', value: 38 },
+      { label: 'TACTIQUE', value: 72 },
+      { label: 'CHAOS', value: 64 },
+      { label: 'AMITIÉ', value: 98 },
+    ],
+    faits: { duree: '10 à 20 min', ensemble: 'à 3, à 20, un seul téléphone', commande: 'doigt' },
+    // Le speakeasy : étiquette en laque noire, lueur ambrée du judas, laiton en
+    // accent. La coque prend le velours vert bouteille de la banquette — aucune
+    // autre cartouche du rack n'est de ce vert profond, et Belotom, l'autre
+    // jeu de bar, garde son bordeaux et son tapis clair.
+    palette: { ink: '#efe5cc', base: '#0c0b0a', glow: '#ffc773', accent: '#c9a24a', shell: '#0f3a2d' },
+    // Le carré dans le carré : la plaque de laiton du judas, vue de la rue.
+    art: 'grid',
+  },
 ]
 
 /** L'ancien nom du tableau, pour les vingt imports du hub. */
