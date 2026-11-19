@@ -416,7 +416,7 @@ export const FICHES: readonly Fiche[] = [
   {
     id: 'TBP-013',
     title: 'UNDERTOM',
-    subtitle: 'Undercover · 3 à 20 joueurs, un seul téléphone',
+    subtitle: 'Undercover · 3 à 20 joueurs, un téléphone ou en ligne',
     genre: 'SOCIAL / DÉDUCTION',
     players: '3 À 20 JOUEURS',
     year: '2026',
@@ -433,7 +433,7 @@ export const FICHES: readonly Fiche[] = [
       { label: 'CHAOS', value: 64 },
       { label: 'AMITIÉ', value: 98 },
     ],
-    faits: { duree: '10 à 20 min', ensemble: 'à 3, à 20, un seul téléphone', commande: 'doigt' },
+    faits: { duree: '10 à 20 min', ensemble: 'à 3, à 20, un téléphone ou tous connectés', commande: 'doigt' },
     // Le speakeasy : étiquette en laque noire, lueur ambrée du judas, laiton en
     // accent. La coque prend le velours vert bouteille de la banquette — aucune
     // autre cartouche du rack n'est de ce vert profond, et Belotom, l'autre
