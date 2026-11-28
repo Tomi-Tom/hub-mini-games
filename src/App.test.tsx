@@ -8,7 +8,7 @@ describe('le rack, pour qui ne le voit pas', () => {
     window.location.hash = '#TBP-001'
     render(<App />)
     const options = screen.getAllByRole('option')
-    expect(options).toHaveLength(13)
+    expect(options).toHaveLength(12)
     expect(options.filter((o) => o.getAttribute('aria-selected') === 'true')).toHaveLength(1)
   })
 
@@ -19,7 +19,7 @@ describe('le rack, pour qui ne le voit pas', () => {
     expect(annonce).toHaveTextContent(/BELOTOM/i)
     await userEvent.keyboard('{ArrowRight}')
     expect(annonce).toHaveTextContent(/WOLFENSTOM/i)
-    expect(annonce).toHaveTextContent(/2 sur 13/i)
+    expect(annonce).toHaveTextContent(/2 sur 12/i)
   })
 })
 

@@ -531,60 +531,6 @@ function garoutom() {
   }
 }
 
-// ===================================================================== RYTHMOTOM
-// Le Clocher : la chambre des cloches au couchant. Trois cloches de bronze à
-// leur poutre de chêne, les abat-sons découpent le ciel orange, la corde
-// descend à droite. Le jeu se joue sur ces cloches : la jaquette les montre.
-function cloche(r = 1) {
-  const pts = [[0, 1.05], [0.2, 1.05], [0.34, 0.98], [0.4, 0.82], [0.42, 0.55], [0.47, 0.3], [0.58, 0.12], [0.72, 0.02], [0.74, -0.04], [0.66, -0.02], [0.5, 0.12]]
-  return new THREE.LatheGeometry(pts.reverse().map(([x, y]) => new THREE.Vector2(x * r, y * r)), 10)
-}
-function rythmotom() {
-  const scene = new THREE.Scene()
-  setFog(8, 18, '#2a1a10')
-  setLight({ dir: [0.3, 0.2, 1], col: '#f2b070', amb: '#4a3828', point: [0.4, 2.2, 2.2], pcol: '#ffe0a0', range: 6 })
-  const pierre = tex(32, 32, (g) => { noisePaint(['#5e4f3d', '#57493a', '#665642', '#4f4234'], 21)(g, 32, 32); g.fillStyle = '#2e241a'; for (const y of [0, 10, 21]) g.fillRect(0, y, 32, 1); for (const [x, y] of [[6, 0], [22, 0], [13, 10], [29, 10], [4, 21], [20, 21]]) g.fillRect(x, y, 1, y === 21 ? 11 : 10) })
-  const chene = tex(16, 32, (g) => { const r = rng(4); for (let x = 0; x < 16; x++) { g.fillStyle = ['#5a3a1e', '#4c3018', '#634224'][(x + Math.floor(r() * 2)) % 3]; g.fillRect(x, 0, 1, 32) } g.fillStyle = '#2e1c0c'; for (let i = 0; i < 6; i++) g.fillRect(Math.floor(r() * 16), Math.floor(r() * 32), 1, 3) })
-  const murM = mat({ map: pierre, repeat: [3, 3] })
-  // le mur percé d'une baie : deux jambages et un linteau, le ciel passe au milieu
-  scene.add(mesh(G.box(4, 9, 0.6), murM, [-3.6, 2.5, -4]))
-  scene.add(mesh(G.box(4, 9, 0.6), murM, [3.6, 2.5, -4]))
-  scene.add(mesh(G.box(3.4, 3, 0.6), murM, [0, 6.2, -4]))
-  scene.add(mesh(G.box(3.4, 1.2, 0.6), murM, [0, -1.4, -4]))
-  // les abat-sons : lames de chêne penchées dans la baie
-  for (let i = 0; i < 6; i++) scene.add(mesh(G.box(3.3, 0.14, 0.5), mat({ map: chene, color: '#8a6a4a' }), [0, -0.5 + i * 0.72, -4.05], [0.7, 0, 0]))
-  // la poutre et les jougs
-  scene.add(mesh(G.box(7, 0.42, 0.5), mat({ map: chene, repeat: [6, 1] }), [0, 3.35, -1.2]))
-  for (const x of [-2.6, 2.6]) scene.add(mesh(G.box(0.4, 5, 0.4), mat({ map: chene }), [x, 0.9, -1.2], [0, 0, x > 0 ? 0.18 : -0.18]))
-  const bronze = mat({ color: '#b98a44', side: THREE.DoubleSide }), bronzeC = mat({ color: '#f0cf86' }), fer = mat({ color: '#241a12' })
-  for (const [x, y, s, a] of [[-1.55, 2.0, 0.95, 0.12], [0.15, 1.85, 1.15, -0.22], [1.75, 2.15, 0.8, 0.05]]) {
-    const c = new THREE.Group()
-    c.add(mesh(cloche(s), bronze, [0, -1.05 * s, 0]))
-    c.add(mesh(G.cyl(0.62 * s, 0.62 * s, 0.05, 10, true), bronzeC, [0, -0.62 * s, 0]))
-    c.add(mesh(G.box(0.36 * s, 0.24, 0.22), fer, [0, 0.1, 0]))
-    c.add(mesh(G.cyl(0.03, 0.03, 0.85 * s, 4), fer, [0, -0.6 * s, 0]))
-    c.add(mesh(G.ball(0.1 * s, 5, 4), fer, [0, -1.05 * s, 0]))
-    scene.add(place(c, [x, y + 1.15, -1.2], [0, 0, a]))
-  }
-  // la corde, tressée, qui descend devant à droite, et sa poignée
-  const tresse = tex(4, 16, (g) => { for (let y = 0; y < 16; y++) { g.fillStyle = y % 4 < 2 ? '#e6d9bc' : '#b49a6a'; g.fillRect(0, y, 4, 1) } })
-  scene.add(mesh(G.cyl(0.05, 0.05, 6, 5), mat({ map: tresse, repeat: [1, 14] }), [2.3, 2.2, 0.8]))
-  scene.add(mesh(G.cyl(0.12, 0.12, 0.7, 6), mat({ color: '#c9a44c' }), [2.3, -0.9, 0.8]))
-  // le plancher de la chambre des cloches
-  scene.add(mesh(new THREE.PlaneGeometry(12, 10, 12, 10), mat({ map: chene, repeat: [10, 1], color: '#7a5a3c' }), [0, -1.3, -1], [-Math.PI / 2, 0, Math.PI / 2]))
-  const camera = cam(54, [-0.3, 0.6, 6.4], [0.1, 2.4, -2], 0.04)
-  return {
-    scene, camera,
-    // le couchant : aplats du rose au jaune derrière les abat-sons
-    bg: (g) => bands(g, ['#3a2a4a', '#7a3e52', '#c8604a', '#f2a65a', '#ffe3a0', '#f2b54a'], 0, 200),
-    overlay: (g, style) => {
-      const ink = { fill: [[0, '#fff3cc'], [0.45, '#f0cf86'], [0.7, '#b98a44']], outline: '#17110b', outlineR: 1, extrude: { dx: 1, dy: 2, n: 3, color: '#5a2e22', dark: '#241a12' }, inline: '#ffffff' }
-      if (style === 'A') { spineBand(g, { id: 'TBP-010', accent: '#f2b54a' }); logo(g, textMask('Rythmotom', '36px C059B', 130, 44, { align: 'center', scaleX: 0.86 }), ink); pixelText(g, 'LE CLOCHER', 130, 62, '#ffe3a0', { align: 'center' }) }
-      else { logo(g, textMask('Rythmotom', '42px C059B', 10, 238, { scaleX: 0.8, skew: 0.08 }), ink); idTab(g, 'TBP-010', '#f2b54a') }
-    },
-  }
-}
-
 // ====================================================================== UNDERTOM
 // Le Mot de passe : la porte laquée du bar clandestin, dans sa ruelle de
 // briques, la nuit. Une seule lumière : le rai ambré du judas, deux yeux dedans.
@@ -640,7 +586,7 @@ function undertom() {
   }
 }
 
-export const SCENES = { belotom, wolfenstom, lutom, mastommind, bataillotom, yamstom, motustom, puzzlotom, garoutom, rythmotom, undertom }
+export const SCENES = { belotom, wolfenstom, lutom, mastommind, bataillotom, yamstom, motustom, puzzlotom, garoutom, undertom }
 
 // ============================================================ DÉCOR DU HUB (320×180)
 function decor() {

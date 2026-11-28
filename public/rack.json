@@ -29,7 +29,6 @@
     "TBP-007": { "actif": true, "ordre": 7 },
     "TBP-008": { "actif": true, "ordre": 8 },
     "TBP-009": { "actif": false, "ordre": 9 },
-    "TBP-010": { "actif": true, "ordre": 10 },
     "TBP-011": { "actif": false, "ordre": 11 },
     "TBP-012": { "actif": true, "ordre": 12 },
     "TBP-013": { "actif": true, "ordre": 13 }

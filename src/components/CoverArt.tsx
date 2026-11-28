@@ -26,7 +26,6 @@ export const JAQUETTES: ReadonlySet<string> = new Set([
   'TBP-006',
   'TBP-007',
   'TBP-008',
-  'TBP-010',
   'TBP-012',
   'TBP-013',
 ])

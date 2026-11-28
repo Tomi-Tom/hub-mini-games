@@ -71,7 +71,6 @@ export interface Fiche {
     | 'motus'
     | 'puzzle'
     | 'runner'
-    | 'onde'
     | 'gateau'
     | 'none'
 }
@@ -325,32 +324,6 @@ export const FICHES: readonly Fiche[] = [
     // reste identifiable sans mentir.
     palette: { ink: '#f4f4f4', base: '#101820', glow: '#8fd0ff', accent: '#41a6f6', shell: '#0b0a10' },
     art: 'runner',
-  },
-  {
-    id: 'TBP-010',
-    title: 'RYTHMOTOM',
-    subtitle: 'Rythme · Vous jouez la mélodie',
-    genre: 'MUSIQUE / RYTHME',
-    players: '1 JOUEUR',
-    year: '2026',
-    url: 'https://rythmotom.tombp.fr',
-    repo: 'Tomi-Tom/Rythmotom',
-    status: 'live',
-    blurb:
-      'L’accompagnement tourne tout seul ; la mélodie, elle, n’existe que si vous la jouez. Une note ratée ne sonne pas — il reste un trou, à l’endroit exact où vous avez manqué, et l’on n’a plus besoin d’un compteur pour savoir qu’on est mauvais. Quatre morceaux, cent quatre-vingt-treize secondes de musique, et pas un octet d’audio : tout est synthétisé. Trente-sept bandes libres complètent le répertoire.',
-    stats: [
-      { label: 'VITESSE', value: 88 },
-      { label: 'TACTIQUE', value: 34 },
-      { label: 'CHAOS', value: 24 },
-      { label: 'AMITIÉ', value: 0 },
-    ],
-    faits: { duree: '3 min', ensemble: 'seul', commande: 'les deux' },
-    // Cyan sur noir d'encre : c'est la couleur d'un oscilloscope, et le fond de
-    // l'écran du jeu en est un. Le rack n'a aucun cyan franc — les bleus
-    // existants tirent tous vers le marine — donc la cartouche se reconnaît en
-    // vignette sans qu'on lise son titre.
-    palette: { ink: '#03060e', base: '#0e6f96', glow: '#6fd3ff', accent: '#ff5d7e', shell: '#062231' },
-    art: 'onde',
   },
   {
     id: 'TBP-011',
