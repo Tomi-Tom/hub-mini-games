@@ -1,7 +1,7 @@
 import { fiche } from './fiches.js'
 
 /**
- * Le chemin du retour, un seul pour les onze jeux.
+ * Le chemin du retour, un seul pour tous les jeux.
  *
  * Il remplace neuf implémentations d'un même lien : trois symboles, deux
  * libellés, des tailles de vingt-six à quarante-quatre pixels, et onze

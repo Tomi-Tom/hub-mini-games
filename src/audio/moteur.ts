@@ -103,18 +103,10 @@ export function analyseur(): AnalyserNode | null {
   return analyseurNoeud
 }
 
-export function maintenant(): number {
-  return ctx ? ctx.currentTime : 0
-}
-
 // ─── Le volume, et sa mémoire ───────────────────────────────────────────────
 
 export function volume(): number {
   return volumeCourant
-}
-
-export function estCoupe(): boolean {
-  return volumeCourant <= 0
 }
 
 /**

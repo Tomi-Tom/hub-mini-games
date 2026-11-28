@@ -1,6 +1,6 @@
 # `@tombp/arcade`
 
-Le cadre commun des onze jeux de la collection, et du hub qui les range.
+Le cadre commun des jeux de la collection, et du hub qui les range.
 
 **Le contrat tient en une phrase : le cadre est commun, l'intérieur est
 libre.** Même gabarit d'accueil, même lien de retour, même bouton de son, même
@@ -88,7 +88,7 @@ pas concerné : il consomme le paquet par son espace de travail npm.
 
 | Export | Rôle |
 |---|---|
-| `FICHES`, `fiche(id)` | Le catalogue des onze fiches — titre, sous-titre, pitch, palette. **Le pitch vient d'ici et de nulle part ailleurs.** |
+| `FICHES`, `fiche(id)` | Le catalogue des fiches — titre, sous-titre, pitch, palette. **Le pitch vient d'ici et de nulle part ailleurs.** |
 | `<LienArcade id />` | Le lien de retour au hub, qui rouvre le rack **sur la cartouche du jeu** (`arcade.tombp.fr/#TBP-006`). |
 | `<BoutonSon />` | Le bouton de son, autonome : il pose lui-même l'amorce audio sur le premier geste. `curseur` ajoute la réglette. |
 | `useVolume()` | Le réglage partagé — `{ volume, coupe, regler, basculer }` — sous une seule clé, `tombp.volume`. Zéro veut dire coupé. |
@@ -261,8 +261,8 @@ const desabonner = abonnerVolume((v) => {
 
 Dans un **cookie de `.tombp.fr`**, et non dans `localStorage`.
 
-`localStorage` est cloisonné par origine, et la collection en compte douze : le
-hub et onze sous-domaines. Une seule clé n'y fait pas un seul réglage —
+`localStorage` est cloisonné par origine, et la collection en compte une par jeu, plus le
+hub. Une seule clé n'y fait pas un seul réglage —
 Rythmotom l'a mesuré en production, en écrivant `0.123` chez lui et en relisant
 `null` au hub. Couper le son au hub ne coupait rien dans les jeux.
 
@@ -302,7 +302,7 @@ npm publish         # `prepare` construit dist/ ; l'accès public est déclaré 
 ```
 
 Le paquet ne contient aucun secret : cinq composants d'interface et un
-catalogue, déjà publics dans les bundles servis par les onze sous-domaines.
+catalogue, déjà publics dans les bundles servis par les sous-domaines des jeux.
 
 ## Ce que le paquet ne fait pas
 

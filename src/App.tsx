@@ -36,7 +36,7 @@ export function App() {
    * Le rite d'entrée devient un rite de **première visite**.
    *
    * Mesuré : 2 182 ms entre le clic sur START et un rack utilisable, à chaque
-   * chargement, alors que les onze jeux ramènent ici par un lien. La cérémonie
+   * chargement, alors que tous les jeux ramènent ici par un lien. La cérémonie
    * qui rend la première visite mémorable devenait un péage à chaque
    * aller-retour. On la garde entière la première fois, et une seule.
    *
@@ -60,7 +60,7 @@ export function App() {
   // changement de cartouche puisque l'URL la suit.
   const sauteLaCeremonie = useRef(idDepuisHash(window.location.hash) !== null)
   // Le réglage de son du paquet : une seule clé, partagée avec la barre du
-  // haut et avec les onze jeux. Couper ici coupe partout.
+  // haut et avec tous les jeux. Couper ici coupe partout.
   const { coupe: muted, basculer: basculerSon } = useVolume()
   const [launching, setLaunching] = useState(false)
   const [chargement, setChargement] = useState(false)
@@ -110,7 +110,7 @@ export function App() {
 
   // L'URL suit la cartouche, sans empiler d'entrées dans l'historique : les
   // flèches du rack ne sont pas une navigation, et remplir l'historique de
-  // onze crans rendrait le bouton « précédent » inutilisable.
+  // crans rendrait le bouton « précédent » inutilisable.
   useEffect(() => {
     if (phase !== 'hub') return
     const jeu = rack[index]
@@ -541,7 +541,7 @@ export function App() {
             de la coque, le seul endroit où la cartouche porte son numéro. */}
         <div className="pager">
           {/* Les pastilles ne sont pas dans l'ordre de tabulation : les flèches
-              font déjà le travail, elles, et onze arrêts sur des cibles de
+              font déjà le travail, elles, et une dizaine d'arrêts sur des cibles de
               treize pixels avant l'action principale est une taxe, pas une
               aide. Elles restent cliquables. */}
           {rack.map((g, i) => (

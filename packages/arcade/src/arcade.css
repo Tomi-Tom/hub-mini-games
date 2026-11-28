@@ -18,7 +18,8 @@
 
    Quatre jetons de plus, facultatifs, que cette feuille lit et n'écrit jamais :
    --arcade-titre-police, --arcade-titre-taille, --arcade-largeur et
-   --arcade-fin-fond. Sans eux, le repli est écrit à l'endroit de la lecture.
+   --arcade-fin-fond. Sans eux, le repli est écrit à l'endroit de la lecture ;
+   le dernier n'en a pas : sans lui, la fin reste transparente, comme en 0.1.
    ====================================================================== */
 
 :where(:root) {
@@ -28,7 +29,7 @@
   --arcade-accent: #5dffb0;
 }
 
-/* Ce que les onze jeux ne doivent jamais réécrire : le texte que seul un
+/* Ce que les jeux ne doivent jamais réécrire : le texte que seul un
    lecteur d'écran lit. Il vit ici parce que chaque composant du cadre en a
    besoin et qu'aucun ne peut supposer que le jeu l'a déjà. */
 .arcade-sr {

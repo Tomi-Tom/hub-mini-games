@@ -20,12 +20,12 @@ export const CLE_VOLUME = 'tombp.volume'
  * Le domaine de la collection, et la raison d'être du cookie.
  *
  * `localStorage` est cloisonné par **origine**, et la collection en compte
- * douze : `arcade.tombp.fr` et onze sous-domaines. Une seule clé ne suffit donc
+ * une par jeu, plus `arcade.tombp.fr`. Une seule clé ne suffit donc
  * pas à faire un seul réglage — Rythmotom l'a prouvé en production, en écrivant
  * `0.123` chez lui et en relisant `null` au hub. Couper le son au hub ne coupait
  * rien dans les jeux.
  *
- * Un cookie posé sur `.tombp.fr`, lui, traverse les douze. Il est la source de
+ * Un cookie posé sur `.tombp.fr`, lui, les traverse toutes. Il est la source de
  * vérité ; `localStorage` reste le repli, pour `localhost` et pour un
  * navigateur qui refuserait le cookie.
  */
@@ -94,7 +94,7 @@ function borner(v: number): number {
  * pas pu lire une préférence de son serait un très mauvais échange.
  */
 export function lireVolume(): number {
-  // Le cookie d'abord : c'est le seul des deux que les onze jeux partagent
+  // Le cookie d'abord : c'est le seul des deux que les jeux partagent
   // avec le hub. Le stockage local ne parle que de l'origine où l'on est.
   const duCookie = lireCookie()
   if (duCookie !== null && duCookie !== '') {

@@ -3,7 +3,7 @@ import { deverrouiller } from './bruitages.js'
 import { useVolume } from './volume.js'
 
 /**
- * Le bouton de son, le même dans les onze jeux et dans le hub.
+ * Le bouton de son, le même dans tous les jeux et dans le hub.
  *
  * Il est **autonome** : il pose lui-même l'amorce sur le premier geste de
  * l'utilisateur, donc il suffit de le monter quelque part pour que le son
