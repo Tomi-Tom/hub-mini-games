@@ -395,10 +395,9 @@
    reprochait « un verdict de 9 px et 5 px sans chiffre » : c'est ce qu'on
    corrige ici, une fois pour tous.
 
-   Le fond : posé par-dessus une partie, un écran sans fond laissait le plateau
-   traverser le verdict. `--arcade-fond` en repli ; il reste à peine visible
-   chez un jeu qui l'a voulu très transparent, et ce jeu pose alors
-   `--arcade-fin-fond`. */
+   Le fond : posé par-dessus une partie, un écran sans fond laisse le plateau
+   traverser le verdict. Le jeu qui en a besoin pose `--arcade-fin-fond` ; sans
+   repli, l'écran reste transparent, comme en 0.1. */
 
 .arcade-fin {
   display: flex;
@@ -410,7 +409,7 @@
   min-height: 100dvh;
   padding: max(1.25rem, env(safe-area-inset-top)) max(1rem, env(safe-area-inset-right))
     max(1.25rem, env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left));
-  background: var(--arcade-fin-fond, var(--arcade-fond));
+  background: var(--arcade-fin-fond);
   color: var(--arcade-encre);
   text-align: center;
 }

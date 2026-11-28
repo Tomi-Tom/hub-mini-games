@@ -42,7 +42,7 @@ Quatre autres, facultatives, que le paquet lit et n'écrit jamais :
 | `--arcade-titre-police` | La police du titre de l'accueil | La police héritée du jeu |
 | `--arcade-titre-taille` | La taille du titre de l'accueil | `clamp(1.9rem, 7vw, 3.4rem)` |
 | `--arcade-largeur` | La largeur de la colonne de l'accueil | `62ch` |
-| `--arcade-fin-fond` | Le fond de l'écran de fin | `--arcade-fond` |
+| `--arcade-fin-fond` | Le fond de l'écran de fin | Aucun : transparent, comme en 0.1 |
 
 `--arcade-titre-police` est lu à spécificité nulle, pour ne jamais passer devant
 une règle déjà posée par le jeu. La contrepartie : un `h1 { font-family }` chez le
@@ -200,9 +200,10 @@ après les trois. La couleur du son de fin se déduit du verdict (`GAGN…`,
 
 Le **skin** appartient au jeu, la structure non :
 
-- `--arcade-fin-fond` donne le fond de l'écran. Sans lui, c'est `--arcade-fond` :
-  un jeu dont ce jeton est très transparent et qui affiche sa fin par-dessus le
-  plateau doit le poser, pour que le plateau ne traverse pas le verdict.
+- `--arcade-fin-fond` donne le fond de l'écran. Sans lui, l'écran reste
+  transparent, comme en 0.1 : un jeu qui affiche sa fin par-dessus le plateau le
+  pose (`var(--arcade-fond)` suffit souvent), pour que le plateau ne traverse pas
+  le verdict.
 - `className` s'ajoute à `.arcade-fin`, d'où le jeu vise `.arcade-fin-verdict`,
   `.arcade-fin-chiffre`, `.arcade-fin-lignes`, `.arcade-fin-action`…
 - `decor` pose un élément derrière tout le reste, dans `.arcade-fin-decor` : couvre

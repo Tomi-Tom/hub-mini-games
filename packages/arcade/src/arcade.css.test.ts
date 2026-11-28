@@ -47,7 +47,13 @@ describe('les jetons que le paquet lit', () => {
 
 describe('le fond de la fin', () => {
   it("se lit dans un jeton, sans aucune couleur écrite ici", () => {
-    expect(regle('.arcade-fin')).toContain('background: var(--arcade-fin-fond, var(--arcade-fond));')
+    expect(regle('.arcade-fin')).toContain('background: var(--arcade-fin-fond);')
+  })
+
+  /* Sans repli, un jeton absent laisse le fond transparent : le jeu passé en 0.2
+     sans rien déclarer garde la fin qu'il avait en 0.1. */
+  it("reste transparent chez le jeu qui n'a rien déclaré", () => {
+    expect(regle('.arcade-fin')).not.toMatch(/background:\s*var\(--arcade-fin-fond,/)
   })
 })
 
