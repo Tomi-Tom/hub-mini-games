@@ -1,10 +1,10 @@
 /**
- * `@tombp/arcade` — le catalogue des onze fiches.
+ * `@tombp/arcade` — le catalogue des fiches.
  *
  * Il a déménagé de `hub/src/data/games.ts` pour une raison simple : le pitch
  * vivait au hub et se réécrivait à la main dans chaque jeu, donc le hub pouvait
  * mentir sur ce qu'il annonçait sans que rien ne le dise. Une source unique n'a
- * de sens que si elle est vraiment unique — c'est-à-dire si les onze jeux la
+ * de sens que si elle est vraiment unique — c'est-à-dire si tous les jeux la
  * lisent, et pas seulement le rack.
  */
 

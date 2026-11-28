@@ -4,7 +4,7 @@ import type { Game } from '../data/games'
  * L'état du hub dans l'URL.
  *
  * `arcade.tombp.fr/#TBP-005` ouvre sur Bataillotom, sans cérémonie. C'est
- * partageable, rechargeable, et c'est ce que les onze jeux renvoient dans leur
+ * partageable, rechargeable, et c'est ce que tous les jeux renvoient dans leur
  * lien retour : le parcours réel de quelqu'un qui essaie la collection est
  * hub → jeu → hub → jeu, et il coûtait 2 182 ms d'attract et de boot à chaque
  * retour, plus l'oubli systématique de la cartouche qu'on regardait.
