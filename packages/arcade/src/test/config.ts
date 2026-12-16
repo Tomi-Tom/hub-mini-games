@@ -1,5 +1,5 @@
 import { fileURLToPath } from 'node:url'
-import type { UserConfig } from 'vitest/config'
+import type { ViteUserConfig as UserConfig } from 'vitest/config'
 
 /**
  * La configuration de test de rendu de la maison, en trois lignes chez
