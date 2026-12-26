@@ -6,7 +6,10 @@ import { describe, expect, it } from 'vitest'
  * Ce que la feuille promet au jeu. jsdom ne calcule ni `var()`, ni `clamp()` :
  * on lit donc le texte de la règle, et le rendu réel se vérifie au navigateur.
  */
-const CSS = readFileSync(join(process.cwd(), 'src/arcade.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '')
+const CSS = readFileSync(join(process.cwd(), 'src/arcade.css'), 'utf8')
+  // Sous Windows, git rend le fichier en CRLF et la recherche par lignes échouait.
+  .replace(/\r\n/g, '\n')
+  .replace(/\/\*[\s\S]*?\*\//g, '')
 
 /** Le corps de la seule règle qui porte exactement ce sélecteur. */
 function regle(selecteur: string): string {

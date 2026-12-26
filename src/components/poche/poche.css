@@ -1,0 +1,717 @@
+/* ======================================================================
+   La console de poche — le hub au téléphone
+   ----------------------------------------------------------------------
+   En haut, la nuit du hub et une cartouche. En bas, une machine en
+   plastique gris de 1995, avec son petit écran et ses touches. La fente est
+   la frontière entre les deux : tout ce qui se lit est au-dessus, tout ce
+   qui se touche est sous le pouce.
+   ====================================================================== */
+
+.poche {
+  --gris: #c8c6bf;
+  --gris-clair: #dcdad3;
+  --gris-ombre: #97958d;
+  --encre: #24262b;
+  --lcd: #b7c69a;
+  --lcd-encre: #18230f;
+  --t: 0;
+  --y: 0px;
+  --prise: 0;
+
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: grid;
+  grid-template: minmax(0, 1fr) auto / minmax(0, 1fr);
+  /* Le tirer-pour-rafraîchir d'Android volerait la descente de la cartouche. */
+  overscroll-behavior: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.poche-halo {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(62% 40% at 50% 36%, color-mix(in srgb, var(--lueur) 46%, transparent), transparent);
+  animation: pocheHalo 0.5s ease-out both;
+  pointer-events: none;
+}
+
+@keyframes pocheHalo {
+  from {
+    opacity: 0;
+  }
+}
+
+/* -- La scène ------------------------------------------------------------ */
+
+.poche-scene {
+  position: relative;
+  container-type: size;
+  overflow: hidden;
+  perspective: 1100px;
+  /* La scène entière est à nous : côté, bas, toucher. */
+  touch-action: none;
+}
+
+.poche-cart {
+  /* 80 % de la largeur laisse voir la tranche des deux voisines ; sur un écran
+     court, c'est la hauteur qui décide. */
+  --l: min(80cqw, calc((100cqh - 74px - var(--place-lecon, 0px) - env(safe-area-inset-top)) / 1.24), 420px);
+  --d: calc(var(--o) - var(--t));
+  --loin: max(var(--d), calc(-1 * var(--d)));
+
+  position: absolute;
+  left: 50%;
+  top: calc(50% - 8px - var(--place-lecon, 0px) / 2 + env(safe-area-inset-top) / 2);
+  width: var(--l);
+  height: calc(var(--l) * 1.24);
+  margin: calc(var(--l) * -0.62) 0 0 calc(var(--l) * -0.5);
+  transform-style: preserve-3d;
+  transform: translate3d(calc(var(--d) * (var(--l) + 16px)), 0, calc(var(--loin) * -70px))
+    rotateY(calc(var(--d) * -16deg));
+  transition: transform 0.42s cubic-bezier(0.22, 1.16, 0.4, 1);
+  will-change: transform;
+}
+
+.poche-cart.est-active {
+  z-index: 1;
+  transform: translate3d(calc(var(--d) * (var(--l) + 16px)), var(--y), calc(var(--loin) * -70px))
+    rotateY(calc(var(--d) * -16deg));
+}
+
+.est-tenue .poche-cart {
+  transition: none;
+}
+
+.est-inseree .poche-cart {
+  transition: transform 0.34s cubic-bezier(0.5, 0, 0.9, 0.6);
+}
+
+.poche-corps {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  transition: transform 0.5s cubic-bezier(0.3, 1.2, 0.4, 1);
+}
+
+.est-retournee .poche-corps {
+  transform: rotateY(180deg);
+}
+
+.poche-face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  clip-path: polygon(0 0, 88% 0, 100% 9.7%, 100% 94%, 94% 94%, 94% 100%, 6% 100%, 6% 94%, 0 94%);
+  background:
+    linear-gradient(90deg, rgba(255, 255, 255, 0.2) 0 3px, transparent 3px calc(100% - 3px), rgba(0, 0, 0, 0.35) calc(100% - 3px)),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.22) 0 3px, transparent 3px),
+    color-mix(in srgb, var(--coque) 80%, #59616b);
+}
+
+.poche-dos {
+  transform: rotateY(180deg);
+  clip-path: polygon(12% 0, 100% 0, 100% 94%, 94% 94%, 94% 100%, 6% 100%, 6% 94%, 0 94%, 0 9.7%);
+}
+
+.poche-etiquette {
+  position: absolute;
+  left: 5%;
+  right: 5%;
+  top: 4%;
+  /* Les proportions exactes de la jaquette : rien n'est rogné. */
+  aspect-ratio: 240 / 256;
+  overflow: hidden;
+  background: #0b1c2c;
+  clip-path: polygon(0 0, 88% 0, 100% 11.2%, 100% 100%, 0 100%);
+}
+
+.poche-chantier {
+  position: absolute;
+  left: 0;
+  top: 13%;
+  padding: 0.3rem 0.7rem 0.25rem;
+  background: #ffcf4a;
+  color: #241a00;
+  font: 700 0.95rem/1 var(--font-body);
+}
+
+/* Le pied de la coque est le bouton : une seule grande prise, sans rien poser
+   sur la jaquette. */
+.poche-retourner {
+  position: absolute;
+  left: 5%;
+  right: 5%;
+  bottom: 6%;
+  height: 12%;
+  min-height: 48px;
+  padding: 0;
+  color: #ffffff;
+  font: 600 1.05rem/1 var(--font-body);
+  letter-spacing: 0.02em;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9);
+  background: repeating-linear-gradient(180deg, rgba(0, 0, 0, 0.34) 0 2px, rgba(0, 0, 0, 0.2) 2px 5px);
+}
+
+.poche-broches {
+  position: absolute;
+  left: 8%;
+  right: 8%;
+  bottom: 0;
+  height: 4.6%;
+  background: repeating-linear-gradient(90deg, #f5d98a 0 5px, #a8791f 5px 7px, #6b4a10 7px 11px);
+  box-shadow: inset 0 3px 0 rgba(0, 0, 0, 0.5);
+}
+
+/* Le dos : du papier, pour lire. */
+.poche-notice {
+  position: absolute;
+  inset: 4% 5% auto;
+  height: 76%;
+  padding: 1rem 1.1rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+  background: #efe9da;
+  color: #24231f;
+  clip-path: polygon(12% 0, 100% 0, 100% 100%, 0 100%, 0 11.6%);
+  font: 400 1.16rem/1.36 var(--font-body);
+}
+
+.poche-notice h2 {
+  margin: 0 0 0.15rem;
+  padding-left: 9%;
+  font: 400 1.05rem/1.2 var(--font-display);
+}
+
+.poche-notice p {
+  margin: 0;
+}
+
+.poche-notice .poche-genre {
+  margin-bottom: 0.7rem;
+  padding: 0 0 0.6rem 9%;
+  border-bottom: 2px solid var(--teinte);
+  color: #5b564a;
+}
+
+.poche-bord {
+  position: absolute;
+  z-index: 2;
+  top: 18%;
+  bottom: 22%;
+  width: max(44px, 10cqw);
+  padding: 0;
+}
+
+.poche-bord--gauche {
+  left: 0;
+}
+
+.poche-bord--droite {
+  right: 0;
+}
+
+/* -- La fente ------------------------------------------------------------ */
+
+/* La gueule est derrière la cartouche, la lèvre devant : c'est ce sandwich, et
+   le bord de la scène qui coupe, qui font qu'elle entre dans la machine. */
+.poche-gueule,
+.poche-levre {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  pointer-events: none;
+}
+
+.poche-gueule {
+  height: 34px;
+  background: linear-gradient(180deg, var(--gris-clair) 0 12px, #0a0b0d 12px);
+  border-radius: 14px 14px 0 0;
+}
+
+.poche-gueule::after {
+  content: '';
+  position: absolute;
+  inset: 12px 0 0;
+  background: radial-gradient(60% 100% at 50% 50%, var(--lueur), transparent);
+  opacity: calc(0.15 + var(--prise) * 0.85);
+}
+
+.poche-levre {
+  z-index: 3;
+  height: 14px;
+  background: linear-gradient(180deg, #f1efe9 0 2px, var(--gris) 2px);
+}
+
+.poche-voyant {
+  position: absolute;
+  right: 22px;
+  top: 5px;
+  width: 22px;
+  height: 5px;
+  border-radius: 2px;
+  background: color-mix(in srgb, #1fd37d calc(30% + var(--prise) * 70%), #3b4a41);
+}
+
+.poche-lecon {
+  position: absolute;
+  z-index: 2;
+  left: 0;
+  right: 0;
+  bottom: 40px;
+  margin: 0;
+  text-align: center;
+  color: #ffffff;
+  font: 600 1.05rem/1 var(--font-body);
+  text-shadow: 0 1px 4px #000000, 0 0 12px #000000;
+  opacity: calc(1 - var(--prise));
+  pointer-events: none;
+}
+
+/* Tant que la leçon est affichée, la cartouche lui laisse sa ligne. */
+.poche.novice {
+  --place-lecon: 26px;
+}
+
+/* La leçon : la cartouche plonge d'elle-même vers la fente, deux fois. */
+.apprend:not(.est-tenue) .est-active .poche-corps {
+  animation: pocheLecon 2.6s 1s ease-in-out 2;
+}
+
+@keyframes pocheLecon {
+  0%,
+  60%,
+  100% {
+    transform: none;
+  }
+  25% {
+    transform: translateY(26px);
+  }
+  40% {
+    transform: translateY(-4px);
+  }
+}
+
+/* -- La machine ---------------------------------------------------------- */
+
+.poche-machine {
+  position: relative;
+  z-index: 3;
+  display: grid;
+  gap: 12px;
+  padding: 10px max(16px, env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom))
+    max(16px, env(safe-area-inset-left));
+  background: linear-gradient(180deg, var(--gris), #b9b7af);
+  color: var(--encre);
+}
+
+.est-inseree .poche-machine {
+  animation: pocheChoc 0.22s 0.32s ease-out;
+}
+
+@keyframes pocheChoc {
+  40% {
+    transform: translateY(5px);
+  }
+}
+
+.poche-lcd {
+  position: relative;
+  display: grid;
+  gap: 5px;
+  padding: 10px 12px 11px;
+  border-radius: 5px;
+  background: repeating-linear-gradient(180deg, transparent 0 2px, rgba(24, 35, 15, 0.05) 2px 3px), var(--lcd);
+  color: var(--lcd-encre);
+  box-shadow:
+    inset 0 3px 5px rgba(0, 0, 0, 0.38),
+    0 0 0 5px #4b4d52;
+  margin: 5px;
+}
+
+.poche-lcd p {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 1rem;
+  margin: 0;
+}
+
+.poche-lcd-titre {
+  font: 400 1.02rem/1.15 var(--font-display);
+}
+
+.poche-lcd-titre strong {
+  font-weight: 400;
+}
+
+.poche-lcd-titre span,
+.poche-lcd-faits {
+  font: 400 1rem/1.2 var(--font-mono);
+}
+
+.poche-lcd-rang {
+  display: flex;
+  gap: 3px;
+  margin-top: 2px;
+}
+
+.poche-lcd-rang i {
+  flex: 1;
+  height: 4px;
+  background: rgba(24, 35, 15, 0.2);
+}
+
+.poche-lcd-rang i.on {
+  background: var(--lcd-encre);
+}
+
+.poche-touches {
+  display: grid;
+  grid-template-columns: 68px minmax(0, 1fr) 68px;
+  gap: 12px;
+}
+
+.poche-touche,
+.poche-jouer {
+  height: 64px;
+  border-radius: 12px;
+  transition: transform 0.08s, box-shadow 0.08s;
+}
+
+.poche-touche {
+  position: relative;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 3px;
+  padding: 0;
+  background: #54575e;
+  color: #ffffff;
+  font: 600 0.95rem/1 var(--font-body);
+  box-shadow: 0 4px 0 #2d2f34, inset 0 1px 0 rgba(255, 255, 255, 0.3);
+}
+
+.poche-touche svg {
+  width: 26px;
+  height: 24px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+}
+
+.poche-jouer {
+  padding: 0 0.5rem;
+  background: #2fd98b;
+  color: #03291a;
+  font: 700 1.6rem/1 var(--font-body);
+  box-shadow: 0 4px 0 #0f7a4b, inset 0 2px 0 rgba(255, 255, 255, 0.5);
+}
+
+.poche-jouer:disabled {
+  background: #a9a79f;
+  color: #3b3b38;
+  box-shadow: 0 4px 0 #7d7b74;
+}
+
+.poche-touche:active,
+.poche-jouer:active,
+.est-inseree .poche-jouer {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 #2d2f34;
+}
+
+.est-inseree .poche-jouer:disabled {
+  background: #2fd98b;
+  color: #03291a;
+}
+
+/* La barre de son du hub, réduite à sa touche : elle couvre tout le carré, et
+   le volume fin se règle avec les boutons du téléphone. */
+.poche .volume-bar {
+  position: static;
+  display: grid;
+  width: auto;
+  height: 24px;
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+
+.poche .volume-bar-curseur,
+.poche .volume-bar-valeur {
+  display: none;
+}
+
+.poche .volume-bar-coupe {
+  width: 26px;
+  height: 24px;
+  min-width: 0;
+  min-height: 0;
+  border: 0;
+  background: none;
+}
+
+.poche .volume-bar-coupe::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+
+.poche-marque {
+  margin: 0;
+  text-align: center;
+  color: #55534c;
+  font: 400 0.62rem/1 var(--font-display);
+  letter-spacing: 0.16em;
+}
+
+.poche button:focus-visible,
+.poche a:focus-visible {
+  outline: 3px solid #ffcf4a;
+  outline-offset: -3px;
+}
+
+/* -- Téléphone couché : la machine passe sous le pouce droit --------------- */
+
+@media (orientation: landscape) {
+  .poche {
+    grid-template: minmax(0, 1fr) / minmax(0, 1fr) clamp(280px, 40vw, 360px);
+  }
+
+  .poche-halo {
+    right: 40vw;
+  }
+
+  .poche-machine {
+    align-content: center;
+    padding-block: 14px;
+    border-left: 2px solid #f1efe9;
+  }
+
+  .poche-gueule {
+    border-radius: 0;
+  }
+
+  .poche-bord {
+    width: 22cqw;
+  }
+
+  .poche-notice {
+    padding: 0.6rem 0.8rem;
+    font-size: 1.02rem;
+  }
+}
+
+@media (max-height: 600px) and (orientation: portrait) {
+  .poche-marque {
+    display: none;
+  }
+
+  .poche-machine {
+    gap: 8px;
+  }
+}
+
+/* -- Le rayon ------------------------------------------------------------ */
+
+.rayon-voile {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  align-items: flex-end;
+  background: rgba(2, 10, 18, 0.72);
+  animation: pocheHalo 0.18s ease-out both;
+}
+
+.rayon-dehors {
+  position: absolute;
+  inset: 0;
+}
+
+.rayon {
+  position: relative;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  width: 100%;
+  height: calc(100% - 28px - env(safe-area-inset-top));
+  padding: 0 env(safe-area-inset-right) 0 env(safe-area-inset-left);
+  border-radius: 16px 16px 0 0;
+  background: #0b2230;
+  color: #f2f7f8;
+  animation: rayonMonte 0.3s cubic-bezier(0.2, 0.9, 0.3, 1) both;
+}
+
+@keyframes rayonMonte {
+  from {
+    transform: translateY(60%);
+  }
+}
+
+.rayon-tete {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 8px 4px 18px;
+}
+
+.rayon-tete h2 {
+  margin: 0;
+  font: 400 1.15rem/1 var(--font-display);
+}
+
+.rayon-fermer {
+  min-height: 44px;
+  padding: 0 12px;
+  font: 600 1.1rem/1 var(--font-body);
+}
+
+.rayon-defile {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 6px 16px 16px;
+}
+
+.rayon-grille {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.rayon-jeu {
+  display: grid;
+  gap: 6px;
+  width: 100%;
+  padding: 0;
+  text-align: center;
+}
+
+.rayon-image {
+  position: relative;
+  display: block;
+  aspect-ratio: 240 / 256;
+  overflow: hidden;
+  border: 4px solid color-mix(in srgb, var(--coque) 80%, #59616b);
+  clip-path: polygon(0 0, 86% 0, 100% 13%, 100% 100%, 0 100%);
+}
+
+.rayon-jeu[aria-current='true'] .rayon-image {
+  border-color: #ffcf4a;
+}
+
+.rayon-jeu:active {
+  transform: scale(0.96);
+}
+
+.rayon-places {
+  font: 400 1rem/1.15 var(--font-body);
+  color: #cfe3e6;
+}
+
+.rayon-pied {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 1.6rem;
+  margin: 14px 0 0;
+}
+
+.rayon-pied a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: #cfe3e6;
+  font: 400 1rem/1 var(--font-body);
+}
+
+.rayon-clavier {
+  display: grid;
+  gap: 10px;
+  padding: 12px 12px calc(12px + env(safe-area-inset-bottom));
+  background: linear-gradient(180deg, var(--gris), #b9b7af);
+  color: var(--encre);
+}
+
+.rayon-clavier p {
+  display: flex;
+  justify-content: space-between;
+  margin: 0;
+  font: 600 1.15rem/1.1 var(--font-body);
+}
+
+.rayon-clavier p span {
+  font-weight: 400;
+}
+
+.rayon-nombres {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 5px;
+}
+
+.rayon-nombres button {
+  height: 52px;
+  padding: 0;
+  border-radius: 10px;
+  background: #54575e;
+  color: #ffffff;
+  font: 700 1.35rem/1 var(--font-body);
+  box-shadow: 0 3px 0 #2d2f34;
+}
+
+.rayon-nombres button[aria-pressed='true'] {
+  background: #ffcf4a;
+  color: #241a00;
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 #8c6a0c;
+}
+
+.rayon-hasard {
+  min-height: 48px;
+  border-radius: 10px;
+  background: #efede6;
+  font: 700 1.15rem/1 var(--font-body);
+  box-shadow: 0 3px 0 #8d8b83;
+}
+
+@media (orientation: landscape) {
+  .rayon {
+    grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) 280px;
+    height: calc(100% - 10px);
+  }
+
+  .rayon-grille {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .rayon-clavier {
+    grid-area: 1 / 2 / 3 / 3;
+    align-content: center;
+    border-radius: 0 16px 0 0;
+  }
+
+  .rayon-nombres {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .poche *,
+  .poche-halo {
+    animation: none !important;
+    transition-duration: 0.01ms !important;
+  }
+}

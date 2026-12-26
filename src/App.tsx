@@ -15,6 +15,9 @@ import { Rideau, useVolume } from '@tombp/arcade'
 import { hashDepuisId, idDepuisHash, indexDepuisHash } from './lib/hash'
 import { ecartAnneau } from './lib/anneau'
 import { VolumeBar } from './components/VolumeBar'
+import { ConsolePoche } from './components/poche/ConsolePoche'
+import { estTelephone, useTelephone } from './lib/telephone'
+import { toucherClac } from './lib/toucher'
 import {
   sfxBoot,
   sfxCartridge,
@@ -45,7 +48,11 @@ export function App() {
    * précédente. Le premier geste, qui débloque le son, se capte aussi bien sur
    * le rack lui-même.
    */
+  const telephone = useTelephone()
   const [phase, setPhase] = useState<Phase>(() => {
+    // Au téléphone, pas de cérémonie : la machine est déjà allumée dans la main,
+    // et le premier geste sur la cartouche débloque le son tout aussi bien.
+    if (estTelephone()) return 'hub'
     if (idDepuisHash(window.location.hash) !== null) return 'hub'
     if (!lireOptions().intro) return 'hub'
     try {
@@ -212,6 +219,44 @@ export function App() {
     window.setTimeout(partir, 2150)
   }, [index, launching, rack])
 
+  /**
+   * Le lancement au téléphone. La cartouche est déjà dans la main : la console
+   * mesure et joue l'insertion elle-même, sans extinction du tube derrière. Une
+   * seconde au lieu de deux.
+   */
+  const lancerPoche = useCallback(() => {
+    if (launching) return
+    const url = rack[index]?.url
+    if (!url) {
+      sfxDeny()
+      return
+    }
+    setLaunching(true)
+    const calme = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches === true
+    const partir = () => {
+      window.location.href = url
+    }
+    if (calme) {
+      setChargement(true)
+      sfxLaunch()
+      window.setTimeout(partir, 420)
+      return
+    }
+    sfxCartridge()
+    window.setTimeout(toucherClac, 320)
+    window.setTimeout(sfxLaunch, 400)
+    window.setTimeout(() => {
+      setChargement(true)
+      sfxDisque()
+    }, 780)
+    window.setTimeout(partir, 1000)
+  }, [index, launching, rack])
+
+  // Un appareil qu'on plie ou qu'on redresse en pleine cérémonie : on la saute.
+  useEffect(() => {
+    if (telephone) setPhase('hub')
+  }, [telephone])
+
   // Le curseur de menu : un tic à chaque fois que le focus clavier change de
   // commande. Rien à la souris — le survol n'a pas à faire de bruit.
   useEffect(() => {
@@ -249,7 +294,9 @@ export function App() {
   }, [])
 
   useEffect(() => {
-    if (!live || searching) return
+    // Au téléphone, les touches de la console ont leur propre sens : Entrée doit
+    // presser celle qui a le focus, pas lancer le jeu.
+    if (!live || searching || telephone) return
     const onKey = (e: KeyboardEvent) => {
       // Les raccourcis du hub ne doivent pas voler le clavier aux commandes qui
       // en vivent : le curseur de volume se règle aux flèches, et son bouton de
@@ -293,7 +340,7 @@ export function App() {
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [live, searching, move, launch, optionsOuvertes, setSearching])
+  }, [live, searching, move, launch, optionsOuvertes, setSearching, telephone])
 
   // Molette et trackpad, avec un verrou de 320 ms pour que le rack ne parte pas
   // en toupie au moindre coup de doigt.
@@ -310,7 +357,7 @@ export function App() {
     }
     el.addEventListener('wheel', onWheel, { passive: true })
     return () => el.removeEventListener('wheel', onWheel)
-  }, [live, searching, move])
+  }, [live, searching, move, telephone])
 
   /*
    * Tirer le rack au doigt ou à la souris.
@@ -381,7 +428,7 @@ export function App() {
       window.removeEventListener('pointerup', up)
       window.removeEventListener('pointercancel', up)
     }
-  }, [live, searching, N])
+  }, [live, searching, N, telephone])
 
   const selectAt = (i: number) => {
     if (launching) return
@@ -394,6 +441,23 @@ export function App() {
       setIndex(i)
       sfxMove()
     }
+  }
+
+  if (telephone) {
+    return (
+      <div className="app sur-telephone" data-crt="off">
+        <Background />
+        {sauteLaCeremonie.current && <Rideau sens="ouverture" />}
+        <ConsolePoche
+          rack={rack}
+          index={Math.min(index, N - 1)}
+          lancement={launching}
+          onIndex={setIndex}
+          onLancer={lancerPoche}
+        />
+        {chargement && <Chargement game={game} />}
+      </div>
+    )
   }
 
   return (
