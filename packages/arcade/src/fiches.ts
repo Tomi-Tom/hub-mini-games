@@ -415,6 +415,31 @@ export const FICHES: readonly Fiche[] = [
     // Le carré dans le carré : la plaque de laiton du judas, vue de la rue.
     art: 'grid',
   },
+  {
+    id: 'TBP-014',
+    title: 'TEAMTOM',
+    subtitle: 'Devine la team d’en face · 2 joueurs, un téléphone ou en ligne',
+    genre: 'DÉDUCTION / DUEL',
+    players: '2 JOUEURS',
+    year: '2026',
+    // Pas encore d'adresse : à remplir le jour où teamtom.tombp.fr répond, avec
+    // `actif: true` dans `public/rack.json`.
+    url: null,
+    repo: 'Tomi-Tom/Teamtom',
+    status: 'wip',
+    blurb:
+      'Chacun a sa team secrète : les personnages qui portent un chapeau, ceux qui ont un V dans leur nom, ceux qui feraient un très mauvais colocataire. À tour de rôle, on propose un personnage, et l’autre dit s’il est dedans ou dehors. À partir du troisième tour, on tente la règle.',
+    stats: [
+      { label: 'VITESSE', value: 40 },
+      { label: 'TACTIQUE', value: 74 },
+      { label: 'CHAOS', value: 58 },
+      { label: 'AMITIÉ', value: 77 },
+    ],
+    faits: { duree: '5 à 15 min', ensemble: 'à 2, un téléphone ou tous connectés', commande: 'les deux' },
+    // Le couloir des casiers : la tôle bleue d'une porte, le jaune de l'autre.
+    palette: { ink: '#14242c', base: '#6fa3b8', glow: '#cfe9f2', accent: '#f0c544', shell: '#2e4f5e' },
+    art: 'none',
+  },
 ]
 
 /** L'ancien nom du tableau, pour les vingt imports du hub. */
