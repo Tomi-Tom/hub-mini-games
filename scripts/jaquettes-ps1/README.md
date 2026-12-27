@@ -21,6 +21,11 @@ Il faut Playwright (déjà dans les dépendances de dev), `python3` avec Pillow
 pour l'encodage WebP sans perte, et les polices URW (`fonts-urw-base35` sur
 Debian/Ubuntu) pour les logos.
 
+Une police absente arrête la scène qui s'en sert avec un message clair, plutôt
+que de sortir un logo en police de secours. **Teamtom** n'utilise que des
+polices livrées par npm : il se rend partout. Sous Windows, si le Chromium de
+Playwright n'est pas installé, `CANAL=chrome` fait prendre le Chrome du PC.
+
 ## Ce qui fait PS1
 
 - **Sommets aimantés** sur la grille de l'écran (240×256) : le tremblement.

@@ -20,12 +20,14 @@ canvas{image-rendering:pixelated;width:480px;height:512px}
 <body>
 <canvas id="out" width="240" height="256"></canvas>
 <script type="module">
-import { W, H, render3D, ps1Post, setSize } from './ps1.js'
+import { W, H, render3D, ps1Post, setSize, policesAbsentes } from './ps1.js'
 import { SCENES } from './scenes.js'
 const q = new URLSearchParams(location.search)
 const name = q.get('scene') || 'belotom', style = q.get('style') || 'A'
 const fams = ['PS2P','Michroma','BarlowB','BookmanDI','BookmanD','GothicD','C059BI','C059B','NarrowB','SansB','P052B','Z003']
-await Promise.all(fams.map((f) => document.fonts.load(`16px ${f}`)))
+// Une police absente de la machine n'arrête que les scènes qui s'en servent :
+// sans ce garde-fou, un logo sortirait en police de secours sans prévenir.
+await Promise.all(fams.map((f) => document.fonts.load(`16px ${f}`).catch(() => policesAbsentes.add(f))))
 try {
   const sz = q.get('size'); if (sz) { const [w, h] = sz.split('x').map(Number); setSize(w, h); document.getElementById('out').width = w; document.getElementById('out').height = h }
   const S = SCENES[name](style)

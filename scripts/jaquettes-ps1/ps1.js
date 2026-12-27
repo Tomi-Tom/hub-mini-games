@@ -33,8 +33,12 @@ export function tex(w, h, paint, { repeat = [1, 1] } = {}) {
 export function noisePaint(cols, seed = 3) {
   return (g, w, h) => { const r = rng(seed); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { g.fillStyle = cols[Math.floor(r() * cols.length)]; g.fillRect(x, y, 1, 1) } }
 }
+// les polices que la machine n'a pas : s'en servir est une erreur, pas un repli
+export const policesAbsentes = new Set()
+function verifiePolice(font) { for (const f of policesAbsentes) if (new RegExp(`\\b${f}\\b`).test(font)) throw new Error(`police absente de cette machine : ${f}`) }
 // texte net au pixel sur une texture (seuil d'alpha)
 export function crispText(g, text, x, y, font, color, align = 'center') {
+  verifiePolice(font)
   const w = g.canvas.width, h = g.canvas.height
   const c = document.createElement('canvas'); c.width = w; c.height = h
   const t = c.getContext('2d'); t.font = font; t.textAlign = align; t.textBaseline = 'middle'; t.fillStyle = '#fff'; t.fillText(text, x, y)
@@ -148,6 +152,7 @@ export function bands(g, cols, y0 = 0, y1 = H) {
 // ---------- logos au pixel ----------
 // Masque binaire d'un texte, dessiné à la taille réelle puis seuillé.
 export function textMask(text, font, x, y, { align = 'left', skew = 0, scaleX = 1, rotate = 0, tracking = 0 } = {}) {
+  verifiePolice(font)
   const c = document.createElement('canvas'); c.width = W; c.height = H
   const t = c.getContext('2d'); t.font = font; t.textBaseline = 'alphabetic'; t.fillStyle = '#fff'
   t.translate(x, y); t.rotate(rotate); t.transform(scaleX, 0, -skew, 1, 0, 0)

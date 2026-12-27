@@ -24,7 +24,7 @@ const SORTIE = join(RACINE, 'public')
 const JEUX = {
   belotom: 'TBP-001', wolfenstom: 'TBP-002', lutom: 'TBP-003', mastommind: 'TBP-004', bataillotom: 'TBP-005',
   yamstom: 'TBP-006', motustom: 'TBP-007', puzzlotom: 'TBP-008', garoutom: 'TBP-012',
-  undertom: 'TBP-013',
+  undertom: 'TBP-013', teamtom: 'TBP-014',
 }
 const choix = process.argv[2] ? process.argv[2].split(',') : [...Object.keys(JEUX), 'decor']
 /** La piste en service : B, plein cadre, choisie par Tom le 12 novembre. */
@@ -41,7 +41,7 @@ const serveur = createServer(async (req, res) => {
 await new Promise((r) => serveur.once('listening', r))
 const port = serveur.address().port
 
-const nav = await chromium.launch({ args: ['--enable-unsafe-swiftshader', '--use-angle=swiftshader'] })
+const nav = await chromium.launch({ channel: process.env.CANAL, args: ['--enable-unsafe-swiftshader', '--use-angle=swiftshader'] })
 const page = await nav.newPage()
 const tmp = join(tmpdir(), `jaquettes-ps1-${process.pid}`)
 await mkdir(tmp, { recursive: true }); await mkdir(join(SORTIE, 'covers'), { recursive: true })

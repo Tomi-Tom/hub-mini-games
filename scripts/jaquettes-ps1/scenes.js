@@ -586,7 +586,131 @@ function undertom() {
   }
 }
 
-export const SCENES = { belotom, wolfenstom, lutom, mastommind, bataillotom, yamstom, motustom, puzzlotom, garoutom, undertom }
+// ======================================================================= TEAMTOM
+// Un couloir de vestiaire, la nuit. Deux casiers de tôle peinte côte à côte :
+// le bleu est fermé, le jaune s'entrouvre et une lumière chaude en sort. Dedans,
+// la fiche de la team secrète, avec son point d'interrogation. Sur les portes,
+// les prénoms à l'étiqueteuse : vert, il en est ; rouge barré, il n'en est pas.
+function teamtom() {
+  const scene = new THREE.Scene()
+  setFog(5, 13, '#0b161c')
+  setLight({ dir: [-0.35, 0.55, 0.9], col: '#d2dde0', amb: '#4c5a62', point: [0.6, 1.9, 0.9], pcol: '#8a5a1c', range: 2.4 })
+
+  // une étiquette en relief : ruban de plastique, lettres blanches, bouts coupés
+  const etiquette = (g, texte, x, y, oui) => {
+    const w = texte.length * 8 + 5
+    g.fillStyle = '#0a1318'; g.fillRect(x + 1, y + 2, w, 12)
+    g.fillStyle = oui ? '#1f8f4e' : '#b3261c'; g.fillRect(x, y, w, 12)
+    g.fillStyle = oui ? '#3fb872' : '#dc4a3c'; g.fillRect(x, y, w, 1)
+    g.fillStyle = oui ? '#125a30' : '#6e130c'; g.fillRect(x, y + 11, w, 1)
+    crispText(g, texte, x + 3, y + 7, '8px PS2P', '#ffffff', 'left')
+    if (!oui) { g.fillStyle = '#240300'; g.fillRect(x - 2, y + 6, w + 4, 1) }
+  }
+  // une porte : tôle emboutie, ouïes en haut et en bas, porte-nom, peinture écaillée
+  // (64 pixels de large pour 95 à l'écran : assez gros pour que les prénoms se lisent)
+  const porteTex = (base, nom, etiquettes, graine) => tex(64, 140, (g, w, h) => {
+    const clair = shade(base, 1.22), sombre = shade(base, 0.62), nuit = shade(base, 0.28), r = rng(graine)
+    noisePaint([base, base, shade(base, 0.96), shade(base, 1.04)], graine)(g, w, h)
+    g.fillStyle = clair; g.fillRect(0, 0, w, 1); g.fillRect(0, 0, 1, h)
+    g.fillStyle = sombre; g.fillRect(0, h - 2, w, 2); g.fillRect(w - 2, 0, 2, h)
+    // le panneau embouti
+    g.fillStyle = sombre; g.fillRect(4, 4, w - 8, 1); g.fillRect(4, 4, 1, h - 8)
+    g.fillStyle = clair; g.fillRect(4, h - 5, w - 8, 1); g.fillRect(w - 5, 4, 1, h - 8)
+    for (const y0 of [10, 114]) for (let k = 0; k < 4; k++) {
+      g.fillStyle = nuit; g.fillRect(15, y0 + k * 4, 34, 2); g.fillStyle = clair; g.fillRect(15, y0 + k * 4 + 2, 34, 1)
+    }
+    // le porte-nom vissé
+    g.fillStyle = '#4a5358'; g.fillRect(15, 30, 34, 14); g.fillStyle = '#c3ccd0'; g.fillRect(15, 30, 34, 1)
+    g.fillStyle = '#fbf7ea'; g.fillRect(17, 32, 30, 10)
+    crispText(g, nom, 32, 38, '8px PS2P', '#14242c')
+    for (const [t, x, y, oui] of etiquettes) etiquette(g, t, x, y, oui)
+    // la vie du couloir : éclats de peinture et rouille, surtout sur les bords
+    for (let k = 0; k < 22; k++) {
+      const x = r() < 0.5 ? r() * 4 : w - 5 + r() * 4, y = r() * h
+      g.fillStyle = r() < 0.5 ? '#5a3a28' : '#39444a'; g.fillRect(x | 0, y | 0, 1 + r() * 2 | 0, 1 + r() * 3 | 0)
+    }
+  })
+  const tranche = (c) => mat({ color: shade(c, 0.6) })
+  const porte = (c, map, eclat = 0.3) => new THREE.Mesh(new THREE.BoxGeometry(1.3, 2.86, 0.06, 4, 8, 1), [tranche(c), tranche(c), tranche(c), tranche(c), mat({ map, emissive: eclat }), mat({ color: shade(c, 0.5) })])
+  const BLEU = '#6fa3b8', JAUNE = '#f0c544'
+  const poignee = (x) => group(
+    mesh(G.box(0.1, 0.34, 0.05), mat({ color: '#2b3438' }), [x, -0.02, 0.05]),
+    mesh(G.box(0.06, 0.2, 0.09), mat({ color: '#c3ccd0' }), [x, -0.02, 0.09]),
+  )
+
+  // le bloc de casiers : un voisin de chaque côté, qui fuit dans le noir
+  const muet = tex(48, 104, (g, w, h) => {
+    noisePaint(['#2e4f5e', '#2a4957', '#325564'], 4)(g, w, h)
+    g.fillStyle = '#4b6a76'; g.fillRect(0, 0, w, 1); g.fillRect(0, 0, 1, h); g.fillStyle = '#12232b'; g.fillRect(w - 2, 0, 2, h)
+    for (const y0 of [9, 88]) for (let k = 0; k < 4; k++) g.fillRect(11, y0 + k * 3, 26, 1)
+    g.fillRect(37, 48, 4, 10)
+  })
+  const caisse = mat({ color: '#22414d' })
+  for (const x of [-3.44, -2.06, 2.06, 3.44]) scene.add(mesh(new THREE.PlaneGeometry(1.32, 2.86, 3, 6), mat({ map: muet }), [x, 1.55, 0.02]))
+  for (const x of [-2.75, -1.38, 0, 1.38, 2.75]) scene.add(mesh(G.box(0.07, 3.0, 0.12), caisse, [x, 1.55, 0]))
+  scene.add(mesh(G.box(8.4, 0.3, 0.3), caisse, [0, 3.13, 0]))
+  scene.add(mesh(G.box(8.4, 0.16, 0.2), mat({ color: '#0c1e26' }), [0, 0.06, 0]))
+
+  // le casier bleu, fermé
+  const bleu = group(porte(BLEU, porteTex(BLEU, 'TOI', [['ZORRO', 6, 50, true], ['HEIDI', 11, 68, false], ['MERLIN', 5, 86, true]], 5)), poignee(0.56))
+  scene.add(place(bleu, [-0.69, 1.55, 0.04]))
+
+  // le casier jaune : l'intérieur éclairé, la tablette, la fiche secrète
+  const fond = tex(48, 96, (g, w, h) => {
+    noisePaint(['#c88a2e', '#c08228', '#d09236'], 9)(g, w, h)
+    g.fillStyle = '#ffe9a0'; g.fillRect(10, 0, 28, 8); g.fillStyle = '#f0b850'; g.fillRect(6, 8, 36, 10)
+  })
+  scene.add(mesh(G.plane(1.3, 2.86), mat({ map: fond, emissive: 0.85, fog: false }), [0.69, 1.55, -0.6]))
+  scene.add(mesh(G.plane(0.62, 2.86), mat({ color: '#a86c20', emissive: 0.6 }), [0.04, 1.55, -0.3], [0, Math.PI / 2, 0]))
+  scene.add(mesh(G.plane(0.62, 2.86), mat({ color: '#8a5418', emissive: 0.6 }), [1.34, 1.55, -0.3], [0, -Math.PI / 2, 0]))
+  scene.add(mesh(G.box(1.3, 0.05, 0.56), mat({ color: '#6a4014', emissive: 0.5 }), [0.69, 1.02, -0.3]))
+  const fiche = tex(40, 56, (g) => {
+    g.fillStyle = '#fbf7ea'; g.fillRect(0, 0, 40, 56); g.fillStyle = '#b3261c'; g.fillRect(0, 0, 40, 11)
+    crispText(g, 'TEAM', 20, 6, '8px PS2P', '#ffffff')
+    crispText(g, '?', 21, 33, '32px PS2P', '#14242c')
+  })
+  const papier = mat({ color: '#d8cfb6', emissive: 0.6 })
+  scene.add(mesh(G.box(0.72, 1.0, 0.03), [papier, papier, papier, papier, mat({ map: fiche, emissive: 0.9, fog: false }), papier], [0.47, 1.62, -0.42], [-0.08, 0.1, 0.07]))
+
+  // sous la tablette, le ballon de quelqu'un
+  const cuir = tex(40, 20, (g) => { g.fillStyle = '#f4ead0'; g.fillRect(0, 0, 40, 20); for (let k = 0; k < 5; k++) for (const [d, y] of [[0, 6], [4, 12]]) { const x = k * 8 + d; g.fillStyle = '#b9a988'; g.fillRect(x + 1, y - 3, 1, 9); g.fillRect(x - 2, y + 1, 8, 1); g.fillStyle = '#2b2420'; g.fillRect(x, y, 3, 3) } })
+  scene.add(mesh(G.ball(0.23, 10, 8), mat({ map: cuir, emissive: 0.75 }), [0.34, 0.66, -0.25], [0.5, 0.3, 0.55]))
+
+  // sa porte pivote sur la droite, vers nous
+  const jaune = porte(JAUNE, porteTex(JAUNE, 'MOI', [['LUPIN', 10, 50, false], ['NEMO', 18, 68, true]], 11), 0.78)
+  const gond = new THREE.Group()
+  gond.add(place(group(jaune, poignee(-0.56)), [-0.66, 0, 0]))
+  scene.add(place(gond, [1.36, 1.55, 0.06], [0, 0.8, 0]))
+
+  // le sol ciré : la lumière du casier s'y couche
+  const lino = tex(32, 32, (g) => { for (let y = 0; y < 2; y++) for (let x = 0; x < 2; x++) { g.fillStyle = (x + y) % 2 ? '#1a2f39' : '#223c48'; g.fillRect(x * 16, y * 16, 16, 16) } })
+  scene.add(mesh(new THREE.PlaneGeometry(10, 6, 12, 8), mat({ map: lino, repeat: [8, 5] }), [0, -0.02, 2.4], [-Math.PI / 2, 0, 0]))
+
+  const camera = cam(46, [-0.35, 1.6, 4.1], [0.05, 1.35, 0], -0.035)
+  return {
+    scene, camera,
+    bg: (g) => bands(g, ['#060d11', '#0b161c', '#0f1e26']),
+    overlay: (g) => {
+      // le logo : deux morceaux de ruban, un par team
+      const police = '40px BarlowB', opt = { scaleX: 1.22, tracking: 1, skew: 0.08 }
+      const ruban = (x, y, w, h, c) => {
+        for (let j = 0; j < h; j++) {
+          const dx = Math.round((h - j) * 0.08), dent = [0, 1, 2, 1][j & 3]
+          g.fillStyle = '#05090c'; g.fillRect(x + dx - 1, y + j + 3, w + 3, 1)
+          g.fillStyle = j < 2 ? shade(c, 1.3) : j > h - 4 ? shade(c, 0.55) : c
+          g.fillRect(x + dx + dent, y + j, w - dent, 1)
+        }
+      }
+      ruban(6, 201, 124, 40, '#2f7390'); ruban(127, 205, 104, 40, '#d99a14')
+      const relief = (ombre) => ({ fill: [[0, '#ffffff'], [0.55, '#f2f0e6'], [0.8, '#cfd6d6']], outline: ombre, outlineR: 1, extrude: { dx: 1, dy: 1, n: 2, color: ombre } })
+      logo(g, textMask('TEAM', police, 14, 235, opt), relief('#12323f'))
+      logo(g, textMask('TOM', police, 139, 239, opt), relief('#5a3604'))
+      idTab(g, 'TBP-014', JAUNE)
+    },
+  }
+}
+
+export const SCENES = { belotom, wolfenstom, lutom, mastommind, bataillotom, yamstom, motustom, puzzlotom, garoutom, undertom, teamtom }
 
 // ============================================================ DÉCOR DU HUB (320×180)
 function decor() {
