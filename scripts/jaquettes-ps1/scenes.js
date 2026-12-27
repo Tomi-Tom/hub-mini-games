@@ -710,7 +710,131 @@ function teamtom() {
   }
 }
 
-export const SCENES = { belotom, wolfenstom, lutom, mastommind, bataillotom, yamstom, motustom, puzzlotom, garoutom, undertom, teamtom }
+// ======================================================================= TRAITOM
+// Un bistrot en plein soleil. Sur la nappe vichy, la feuille en papier où toute
+// la table a dessiné un chat, une couleur par convive. Le dernier crayon, couleur
+// de vin, n'avait pas le mot : il a tracé un point d'interrogation.
+function traitom() {
+  const scene = new THREE.Scene()
+  setFog(9, 20, '#e8a93a')
+  setLight({ dir: [-0.55, 0.9, 0.25], col: '#b9b2a0', amb: '#77705f', point: [0, 3, 0], pcol: '#000000', range: 1 })
+  const VIN = '#8c1c3f'
+  const plat = (map, w, h, x, y, z, tour = 0, plus = {}) => mesh(new THREE.PlaneGeometry(w, h, 6, 6), mat({ map, ...plus }), [x, y, z], [-Math.PI / 2, 0, tour])
+
+  const vichy = tex(16, 16, (g) => {
+    g.fillStyle = '#fff0bd'; g.fillRect(0, 0, 16, 16)
+    g.fillStyle = '#f7cd55'; g.fillRect(0, 0, 8, 16); g.fillRect(0, 0, 16, 8)
+    g.fillStyle = '#e0a428'; g.fillRect(0, 0, 8, 8)
+  })
+  scene.add(mesh(new THREE.PlaneGeometry(16, 14, 16, 14), mat({ map: vichy, repeat: [15, 13] }), [0, 0, -2], [-Math.PI / 2, 0, 0]))
+
+  // une ombre portée tramée, un pixel sur deux, comme le faisait la machine
+  const ombre = (forme) => tex(32, 32, (g) => { g.fillStyle = '#6b3d10'; for (let y = 0; y < 32; y++) for (let x = 0; x < 32; x++) if ((x + y) % 2 && forme(x - 15.5, y - 15.5)) g.fillRect(x, y, 1, 1) })
+  const rond = ombre((x, y) => x * x + y * y < 230), carre = ombre(() => true)
+
+  // le trait de crayon gras : des carrés le long du chemin, avec des manques
+  const trait = (g, pts, c, r, e = 3) => {
+    for (let i = 1; i < pts.length; i++) {
+      const [x0, y0] = pts[i - 1], [x1, y1] = pts[i], n = Math.max(1, Math.ceil(Math.hypot(x1 - x0, y1 - y0)))
+      for (let k = 0; k <= n; k++) { const x = x0 + (x1 - x0) * k / n, y = y0 + (y1 - y0) * k / n; g.fillStyle = r() < 0.2 ? shade(c, 1.35) : c; g.fillRect(Math.round(x - e / 2), Math.round(y - e / 2), e, e) }
+    }
+  }
+  const arc = (cx, cy, rx, ry, a0, a1, n = 26) => Array.from({ length: n + 1 }, (_, i) => { const a = (a0 + (a1 - a0) * i / n) * Math.PI / 180; return [cx + Math.cos(a) * rx, cy + Math.sin(a) * ry] })
+  const feuille = tex(128, 128, (g) => {
+    g.fillStyle = '#fdfaf0'; g.fillRect(0, 0, 128, 128)
+    g.fillStyle = '#e9e2cf'; g.fillRect(63, 0, 1, 128); g.fillRect(0, 126, 128, 2); g.fillRect(126, 0, 2, 128)
+    const r = rng(12)
+    trait(g, arc(46, 50, 25, 21, -80, 285), '#2f8f3a', r, 4)
+    trait(g, [[25, 40], [23, 14], [38, 30]], '#ee7411', r, 4)
+    trait(g, [[54, 30], [69, 14], [67, 40]], '#ee7411', r, 4)
+    trait(g, arc(37, 47, 3, 3, 0, 360, 12), '#1f5fc4', r, 4)
+    trait(g, arc(56, 47, 3, 3, 0, 360, 12), '#d92c1c', r, 4)
+    trait(g, [[42, 57], [50, 57], [46, 61], [46, 64]], '#d92c1c', r, 3)
+    for (const [a, b] of [[[27, 56], [7, 50]], [[27, 60], [8, 64]], [[65, 56], [85, 50]], [[65, 60], [84, 64]]]) trait(g, [a, b], '#6a2c9c', r, 3)
+    trait(g, [...arc(46, 98, 27, 27, -128, -412, 34)], '#1f5fc4', r, 4)
+    // le point d'interrogation de celui qui n'avait pas le mot
+    trait(g, [...arc(102, 40, 12, 13, -170, 60, 24), [103, 62], [102, 72]], VIN, r, 6)
+    trait(g, [[101, 84], [103, 85]], VIN, r, 7)
+  })
+  scene.add(plat(carre, 4.0, 3.7, 0.0, 0.01, 0.16, 0.05, { repeat: [3, 3] }))
+  scene.add(plat(feuille, 3.9, 3.6, -0.1, 0.03, 0, 0.05))
+  // les pinces qui tiennent la feuille
+  for (const x of [-1.25, 1.0]) scene.add(mesh(G.box(0.3, 0.12, 0.24), mat({ color: '#c3ccd8' }), [x, 0.07, -1.78], [0, 0.05, 0]))
+
+  // un crayon gras : corps à pans, bague, cône de bois et mine
+  const crayon = (c, long = 1.5) => {
+    const etui = tex(16, 32, (g) => { g.fillStyle = c; g.fillRect(0, 0, 16, 32); g.fillStyle = shade(c, 1.5); g.fillRect(3, 0, 2, 32); g.fillStyle = shade(c, 0.4); for (const y of [3, 5, 26, 28]) g.fillRect(0, y, 16, 1) })
+    return group(
+      mesh(G.facet(G.cyl(0.17, 0.17, long, 8)), mat({ map: etui }), [0, long / 2 + 0.36, 0]),
+      mesh(G.facet(G.cyl(0.17, 0.05, 0.34, 8)), mat({ color: shade(c, 1.15) }), [0, 0.19, 0]),
+      mesh(G.cyl(0.05, 0.02, 0.06, 6), mat({ color: shade(c, 0.7) }), [0, 0.0, 0]),
+    )
+  }
+  // celui du traître, la pointe sur le point d'interrogation, dressé comme tenu
+  scene.add(plat(carre, 1.5, 0.3, 1.75, 0.045, 0.66, -0.16))
+  scene.add(place(crayon(VIN, 1.7), [1.02, 0.07, 0.56], [0.25, 0, -0.62]))
+  // les autres, posés
+  scene.add(place(crayon('#1f5fc4', 1.1), [-2.35, 0.18, 1.35], [Math.PI / 2, 0, 0.5]))
+  scene.add(place(crayon('#2f8f3a', 1.0), [-2.75, 0.18, 0.75], [Math.PI / 2, 0, 0.15]))
+
+  // la salière du vote : verre, sel, capuchon percé
+  const verre = tex(16, 16, (g) => { g.fillStyle = '#cfdbe6'; g.fillRect(0, 0, 16, 16); g.fillStyle = '#ffffff'; g.fillRect(0, 6, 16, 10); g.fillStyle = '#eef4fa'; for (let x = 0; x < 16; x += 4) g.fillRect(x, 0, 1, 16) })
+  const saliere = group(
+    mesh(G.facet(G.cyl(0.24, 0.32, 0.72, 8)), mat({ map: verre }), [0, 0.36, 0]),
+    mesh(G.facet(G.cyl(0.25, 0.27, 0.16, 8)), mat({ color: '#d92c1c' }), [0, 0.8, 0]),
+    mesh(G.ball(0.25, 8, 5), mat({ color: '#d92c1c' }), [0, 0.87, 0], [0, 0, 0], [1, 0.75, 1]),
+  )
+  scene.add(plat(rond, 1.3, 0.8, -1.55, 0.05, -1.62))
+  scene.add(place(saliere, [-1.85, 0.03, -1.75]))
+
+  // l'assiette et son couvert, au fond
+  const assiette = tex(48, 48, (g) => { g.fillStyle = '#ffffff'; g.fillRect(0, 0, 48, 48); g.fillStyle = '#cfd6e2'; for (let a = 0; a < 200; a++) { const t = a / 200 * Math.PI * 2; g.fillRect(Math.round(24 + Math.cos(t) * 17), Math.round(24 + Math.sin(t) * 17), 1, 1) } const r = rng(4); trait(g, arc(24, 26, 8, 8, -70, 250), '#d92c1c', r, 3); trait(g, [[24, 18], [28, 11]], '#2f8f3a', r, 3) })
+  scene.add(plat(rond, 2.2, 2.0, 0.35, 0.02, -2.75))
+  scene.add(mesh(new THREE.CircleGeometry(0.92, 14), mat({ map: assiette }), [0.2, 0.06, -2.85], [-Math.PI / 2, 0, 0]))
+  for (const x of [-1.0, 1.4]) scene.add(mesh(G.box(0.1, 0.04, 1.4), mat({ color: '#e4eaf2' }), [x, 0.05, -2.85]))
+
+  // le verre de rouge, et l'auréole qu'il a laissée
+  const aureole = tex(32, 32, (g) => { g.fillStyle = VIN; const r = rng(7); for (let a = 0; a < 260; a++) { const t = a / 260 * Math.PI * 2; if (r() < 0.86) g.fillRect(Math.round(15 + Math.cos(t) * 12), Math.round(15 + Math.sin(t) * 12), 2, 2) } g.fillRect(3, 27, 2, 2); g.fillRect(28, 25, 2, 3) })
+  scene.add(plat(aureole, 1.1, 1.1, 1.3, 0.05, -1.1))
+  const calice = group(
+    mesh(G.cyl(0.4, 0.42, 0.05, 10), mat({ color: '#dfe8f0' }), [0, 0.03, 0]),
+    mesh(G.cyl(0.05, 0.05, 0.6, 6), mat({ color: '#dfe8f0' }), [0, 0.33, 0]),
+    mesh(G.facet(G.cyl(0.46, 0.16, 0.5, 9)), mat({ color: '#a51f49' }), [0, 0.86, 0]),
+    mesh(G.facet(G.cyl(0.42, 0.46, 0.34, 9, true)), mat({ color: '#e6eff6', side: THREE.DoubleSide }), [0, 1.28, 0]),
+    mesh(new THREE.CircleGeometry(0.45, 9), mat({ color: '#6d1230' }), [0, 1.12, 0], [-Math.PI / 2, 0, 0]),
+  )
+  scene.add(plat(rond, 1.6, 0.9, 2.6, 0.04, -1.75))
+  scene.add(place(calice, [2.15, 0, -1.9]))
+
+  const camera = cam(44, [0.1, 5.5, 4.4], [0.05, 0, -0.05], -0.05)
+  return {
+    scene, camera,
+    bg: (g) => bands(g, ['#f0b440', '#e8a93a']),
+    overlay: (g) => {
+      // le logo, tracé au crayon par toute la table, sur un bout de nappe en papier
+      for (let j = 0; j < 50; j++) {
+        const y = 199 + j, d = [0, 1, 2, 1][j & 3]
+        g.fillStyle = '#5a3410'; g.fillRect(9 + d, y + 3, 226, 1)
+        g.fillStyle = j > 47 ? '#d8cfb6' : '#fdfaf0'; g.fillRect(6 + d, y, 228 - d * 2, 1)
+      }
+      const r = rng(21), Y = 238
+      const lettres = [
+        ['#d92c1c', [[[14, 207], [48, 205]], [[31, 206], [30, Y]]]],
+        ['#1f5fc4', [[[55, 218], [56, Y]], [[56, 226], [62, 219], [71, 219]]]],
+        ['#2f8f3a', [arc(88, 229, 9, 9, -20, -340, 22), [[98, 218], [98, 234], [102, Y]]]],
+        ['#1c2340', [[[114, 219], [114, Y]]]],
+        [VIN, [[[113, 207], [115, 208]]]],
+        ['#ee7411', [[[134, 205], [133, 232], [137, Y], [145, 237]], [[124, 217], [146, 215]]]],
+        ['#6a2c9c', [arc(164, 228, 10, 10, -90, 270, 26)]],
+        ['#0b8a80', [[[186, 218], [186, Y]], [[186, 226], [192, 218], [200, 218], [204, 224], [204, Y]], [[204, 226], [210, 218], [218, 218], [222, 224], [223, Y]]]],
+      ]
+      for (const [c, traits] of lettres) for (const t of traits) trait(g, t, c, r, 6)
+      idTab(g, 'TBP-015', '#ffd45e')
+    },
+  }
+}
+
+export const SCENES = { belotom, wolfenstom, lutom, mastommind, bataillotom, yamstom, motustom, puzzlotom, garoutom, undertom, teamtom, traitom }
 
 // ============================================================ DÉCOR DU HUB (320×180)
 function decor() {

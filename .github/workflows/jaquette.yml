@@ -1,0 +1,27 @@
+# Fabrique une jaquette PS1 sur une machine de GitHub, et la range dans les fichiers du passage.
+# Se lance quand l'atelier change sur la branche `traitom`, ou à la main avec le nom du jeu.
+name: Jaquette
+on:
+  push:
+    branches: [traitom]
+    paths: ['scripts/jaquettes-ps1/**', '.github/workflows/jaquette.yml']
+  workflow_dispatch:
+    inputs:
+      jeu: { description: 'Jeu à rendre', default: traitom }
+permissions: { contents: read }
+jobs:
+  rendre:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      JEU: ${{ inputs.jeu || 'traitom' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: sudo apt-get update -q && sudo apt-get install -yq fonts-urw-base35 python3-pil
+      - run: npx playwright install --with-deps chromium
+      - run: node scripts/jaquettes-ps1/rendre.mjs "$JEU"
+      - uses: actions/upload-artifact@v4
+        with: { name: jaquettes, path: public/covers }
