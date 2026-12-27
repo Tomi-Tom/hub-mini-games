@@ -393,9 +393,7 @@ export const FICHES: readonly Fiche[] = [
     genre: 'SOCIAL / DÉDUCTION',
     players: '3 À 20 JOUEURS',
     year: '2026',
-    // Provisoire : l'adresse Vercel tant que le CNAME de undertom.tombp.fr
-    // n'est pas posé chez Scaleway. À remplacer par https://undertom.tombp.fr.
-    url: 'https://undertom.vercel.app',
+    url: 'https://undertom.tombp.fr',
     repo: 'Tomi-Tom/Undertom',
     status: 'live',
     blurb:
