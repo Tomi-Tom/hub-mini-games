@@ -458,6 +458,78 @@ export const FICHES: readonly Fiche[] = [
     palette: { ink: '#1c2340', base: '#f6cf55', glow: '#fff3c4', accent: '#8c1c3f', shell: '#d9a514' },
     art: 'none',
   },
+  {
+    id: 'TBP-016',
+    title: 'QUESTOM',
+    subtitle: 'La même question pour tous, sauf un · 3 à 12 joueurs, un appareil ou en ligne',
+    genre: 'BLUFF / PAPOTE',
+    players: '3-12 JOUEURS',
+    year: '2026',
+    // Pas encore jouable : l’adresse prévue est questom.tombp.fr.
+    url: null,
+    repo: 'Tomi-Tom/Questom',
+    status: 'wip',
+    blurb:
+      'Au guichet, tout le monde remplit le même formulaire. Sauf que quelqu’un a reçu le mauvais : sa question ressemble à la vôtre, sans être la vôtre, et personne ne le lui a dit. On affiche les réponses, on compare, on se justifie. Puis on tamponne le dossier qui cloche.',
+    stats: [
+      { label: 'VITESSE', value: 46 },
+      { label: 'TACTIQUE', value: 58 },
+      { label: 'CHAOS', value: 80 },
+      { label: 'AMITIÉ', value: 52 },
+    ],
+    faits: { duree: '5 à 20 min', ensemble: 'de 3 à 12, un appareil ou tous connectés', commande: 'les deux' },
+    // Le guichet : le rose et le vert des feuillets carbone, l’encre violette du tampon.
+    palette: { ink: '#2b2350', base: '#f2b8bd', glow: '#fdf1ea', accent: '#4b2fa3', shell: '#7fae93' },
+    art: 'none',
+  },
+  {
+    id: 'TBP-017',
+    title: 'CENTOM',
+    subtitle: 'De 1 à 100, dans l’ordre et sans le dire · 2 à 10 joueurs, un appareil ou en ligne',
+    genre: 'COOPÉRATION / INTUITION',
+    players: '2-10 JOUEURS',
+    year: '2026',
+    // Pas encore jouable : l’adresse prévue est centom.tombp.fr.
+    url: null,
+    repo: 'Tomi-Tom/Centom',
+    status: 'wip',
+    blurb:
+      'Chacun a un nombre secret entre 1 et 100, et personne n’a le droit de le dire. Reste le thème : si 1 est l’animal le plus inoffensif et 100 le plus dangereux, le tien, c’est quoi ? On étend tout sur le fil à linge, du plus petit au plus grand, on se met d’accord, et on retourne les étiquettes.',
+    stats: [
+      { label: 'VITESSE', value: 34 },
+      { label: 'TACTIQUE', value: 55 },
+      { label: 'CHAOS', value: 44 },
+      { label: 'AMITIÉ', value: 95 },
+    ],
+    faits: { duree: '5 à 15 min', ensemble: 'de 2 à 10, un appareil ou tous connectés', commande: 'les deux' },
+    // Le fil à linge entre deux façades : le ciel, la chaux au soleil, le rouge d’une chemise.
+    palette: { ink: '#17334a', base: '#8fcbe6', glow: '#fff8e8', accent: '#e2492f', shell: '#e8b98a' },
+    art: 'none',
+  },
+  {
+    id: 'TBP-018',
+    title: 'CADRANTOM',
+    subtitle: 'Un indice, une aiguille, une cible cachée · 2 à 12 joueurs, un appareil ou en ligne',
+    genre: 'TÉLÉPATHIE / ÉQUIPES',
+    players: '2-12 JOUEURS',
+    year: '2026',
+    // Pas encore jouable : l’adresse prévue est cadrantom.tombp.fr.
+    url: null,
+    repo: 'Tomi-Tom/Cadrantom',
+    status: 'wip',
+    blurb:
+      'Quelque part sur le cadran, entre « froid » et « brûlant », se cache la bonne fréquence. Une seule personne la connaît, et n’a droit qu’à un indice. Les autres discutent, tournent le bouton, hésitent, reviennent. Plus l’aiguille tombe près, plus la table était sur la même longueur d’onde.',
+    stats: [
+      { label: 'VITESSE', value: 42 },
+      { label: 'TACTIQUE', value: 63 },
+      { label: 'CHAOS', value: 57 },
+      { label: 'AMITIÉ', value: 88 },
+    ],
+    faits: { duree: '10 à 25 min', ensemble: 'de 2 à 12, un appareil ou tous connectés', commande: 'les deux' },
+    // Le poste de radio : la bakélite crème, le cadran éclairé, l’aiguille rouge.
+    palette: { ink: '#13322f', base: '#efe3c6', glow: '#ffd98a', accent: '#d8392b', shell: '#1f6d66' },
+    art: 'none',
+  },
 ]
 
 /** L'ancien nom du tableau, pour les vingt imports du hub. */
