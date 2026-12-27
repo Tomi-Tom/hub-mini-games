@@ -131,7 +131,7 @@ export const FICHES: readonly Fiche[] = [
       { label: 'CHAOS', value: 97 },
       { label: 'AMITIÉ', value: 4 },
     ],
-    faits: { duree: '10 à 30 min', ensemble: 'seul', commande: 'clavier' },
+    faits: { duree: '10 à 30 min', ensemble: 'seul', commande: 'les deux' },
     palette: { ink: '#1a1109', base: '#9b5e2a', glow: '#e8b84b', accent: '#c8922a' },
     art: 'gear',
   },
