@@ -717,7 +717,7 @@ function teamtom() {
 function traitom() {
   const scene = new THREE.Scene()
   setFog(9, 20, '#e8a93a')
-  setLight({ dir: [-0.55, 0.9, 0.25], col: '#b9b2a0', amb: '#77705f', point: [0, 3, 0], pcol: '#000000', range: 1 })
+  setLight({ dir: [-0.55, 0.9, 0.25], col: '#e6ddc8', amb: '#b4aca0', point: [0, 3, 0], pcol: '#000000', range: 1 })
   const VIN = '#8c1c3f'
   const plat = (map, w, h, x, y, z, tour = 0, plus = {}) => mesh(new THREE.PlaneGeometry(w, h, 6, 6), mat({ map, ...plus }), [x, y, z], [-Math.PI / 2, 0, tour])
 
@@ -795,7 +795,7 @@ function traitom() {
 
   // le verre de rouge, et l'auréole qu'il a laissée
   const aureole = tex(32, 32, (g) => { g.fillStyle = VIN; const r = rng(7); for (let a = 0; a < 260; a++) { const t = a / 260 * Math.PI * 2; if (r() < 0.86) g.fillRect(Math.round(15 + Math.cos(t) * 12), Math.round(15 + Math.sin(t) * 12), 2, 2) } g.fillRect(3, 27, 2, 2); g.fillRect(28, 25, 2, 3) })
-  scene.add(plat(aureole, 1.1, 1.1, 1.3, 0.05, -1.1))
+  scene.add(plat(aureole, 0.95, 0.95, 1.3, 0.05, 1.22))
   const calice = group(
     mesh(G.cyl(0.4, 0.42, 0.05, 10), mat({ color: '#dfe8f0' }), [0, 0.03, 0]),
     mesh(G.cyl(0.05, 0.05, 0.6, 6), mat({ color: '#dfe8f0' }), [0, 0.33, 0]),
