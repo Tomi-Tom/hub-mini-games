@@ -362,13 +362,11 @@ export const FICHES: readonly Fiche[] = [
     genre: 'SOCIAL / DÉDUCTION',
     players: '6 À 18 JOUEURS',
     year: '2026',
-    // Le CNAME de garoutom.tombp.fr répond, et l'accueil du chantier y est
-    // déployé : la table s'y ouvre, le salon s'y règle, la partie elle-même
-    // s'assemble encore. Le statut reste « EN CHANTIER » — l'étiquette dit
-    // l'état, l'adresse dit où aller y voir.
+    // Sorti du chantier le 27 décembre 2026 : une partie s'y joue du salon
+    // jusqu'à la révélation des cartes.
     url: 'https://garoutom.tombp.fr',
     repo: 'Tomi-Tom/Garoutom',
-    status: 'wip',
+    status: 'live',
     blurb:
       "Le village compte ses habitants, la meute compte les siens. Des cartes distribuées en secret, un fil pour se parler le jour, et des nuits où chacun ne voit que ce que son rôle lui permet de savoir : la Voyante sonde, la Sorcière hésite, les loups choisissent. Les skins changent l'habit, jamais les règles — à Thiercelieux on cherche des loups-garous, à Shiganshina des Titans, et la mécanique reste la même.",
     stats: [
