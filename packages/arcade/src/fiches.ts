@@ -434,6 +434,30 @@ export const FICHES: readonly Fiche[] = [
     palette: { ink: '#14242c', base: '#6fa3b8', glow: '#cfe9f2', accent: '#f0c544', shell: '#2e4f5e' },
     art: 'none',
   },
+  {
+    id: 'TBP-015',
+    title: 'TRAITOM',
+    subtitle: 'Un dessin, une ligne chacun, un traître · 3 à 12 joueurs, un appareil ou en ligne',
+    genre: 'DESSIN / BLUFF',
+    players: '3-12 JOUEURS',
+    year: '2026',
+    // Pas encore jouable : l’adresse prévue est traitom.tombp.fr.
+    url: null,
+    repo: 'Tomi-Tom/Traitom',
+    status: 'wip',
+    blurb:
+      'Tout le monde a le même mot, sauf le traître, qui n’a rien. Sur la nappe en papier du bistrot, chacun trace une seule ligne à son tour, sans lever le crayon. Assez claire pour prouver qu’on sait, assez floue pour ne rien souffler au traître. Puis on pose sa salière devant celui qu’on soupçonne.',
+    stats: [
+      { label: 'VITESSE', value: 38 },
+      { label: 'TACTIQUE', value: 66 },
+      { label: 'CHAOS', value: 72 },
+      { label: 'AMITIÉ', value: 41 },
+    ],
+    faits: { duree: '5 à 20 min', ensemble: 'de 3 à 12, un appareil ou tous connectés', commande: 'les deux' },
+    // La nappe : le vichy jaune en plein soleil, l’encre bleu nuit, la tache de vin.
+    palette: { ink: '#1c2340', base: '#f6cf55', glow: '#fff3c4', accent: '#8c1c3f', shell: '#d9a514' },
+    art: 'none',
+  },
 ]
 
 /** L'ancien nom du tableau, pour les vingt imports du hub. */
