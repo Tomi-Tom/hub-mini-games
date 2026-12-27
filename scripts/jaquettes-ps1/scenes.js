@@ -834,7 +834,299 @@ function traitom() {
   }
 }
 
-export const SCENES = { belotom, wolfenstom, lutom, mastommind, bataillotom, yamstom, motustom, puzzlotom, garoutom, undertom, teamtom, traitom }
+// ======================================================================= QUESTOM
+// Le guichet est fermé, mais les formulaires sont là : une mer de feuillets
+// roses bien alignés, un seul vert, de travers. Le tampon vient de s'abattre
+// dessus : LOUCHE.
+function questom() {
+  const scene = new THREE.Scene()
+  setFog(9, 20, '#4a3a6a')
+  setLight({ dir: [-0.45, 0.85, 0.5], col: '#c9bfc4', amb: '#8a8092' })
+  const ROSE = '#f29db0', VERT = '#8fe0b0', ENCRE = '#5a2fc4', NUIT = '#2b2350'
+  const plat = (map, w, h, x, y, z, tour = 0, plus = {}) => mesh(new THREE.PlaneGeometry(w, h, 5, 5), mat({ map, ...plus }), [x, y, z], [-Math.PI / 2, 0, tour])
+
+  // le comptoir, sombre, pour que les feuillets s'en détachent
+  scene.add(mesh(new THREE.PlaneGeometry(12, 10, 10, 8), mat({ map: tex(16, 16, noisePaint(['#3f5f58', '#3b5a53', '#43655d'], 6)), repeat: [10, 8] }), [0, 0, 0], [-Math.PI / 2, 0, 0]))
+
+  // un feuillet carbone : en-tête, cases à cocher, lignes, talon perforé
+  const feuillet = (c, graine) => tex(48, 64, (g, w, h) => {
+    const r = rng(graine), fonce = shade(c, 0.62), clair = shade(c, 1.12)
+    g.fillStyle = c; g.fillRect(0, 0, w, h)
+    g.fillStyle = clair; g.fillRect(0, 0, w, 1); g.fillRect(0, 0, 1, h)
+    g.fillStyle = shade(c, 0.45); g.fillRect(0, h - 1, w, 1); g.fillRect(w - 1, 0, 1, h)
+    g.fillStyle = fonce; g.fillRect(4, 5, 26, 5); g.fillRect(36, 5, 8, 8)
+    g.fillStyle = clair; g.fillRect(37, 6, 6, 6)
+    for (let y = 17; y < 54; y += 6) {
+      g.fillStyle = fonce; g.fillRect(4, y, 4, 4); g.fillRect(11, y + 3, 33, 1)
+      g.fillStyle = clair; g.fillRect(5, y + 1, 2, 2)
+      g.fillStyle = NUIT; g.fillRect(12, y + 1, 6 + r() * 22 | 0, 1)
+    }
+    g.fillStyle = fonce; for (let x = 1; x < w; x += 3) g.fillRect(x, 57, 2, 1)
+  })
+  const roses = [3, 8, 13].map((n) => feuillet(ROSE, n))
+  let n = 0
+  for (const z of [-1.55, 0.5, 2.55]) for (const x of [-3.1, -1.55, 0, 1.55, 3.1]) scene.add(plat(roses[n++ % 3], 1.42, 1.92, x, 0.02, z))
+
+  // l'ombre tramée
+  const ombre = tex(32, 32, (g) => { g.fillStyle = '#2a1c40'; for (let y = 0; y < 32; y++) for (let x = 0; x < 32; x++) if ((x + y) % 2) g.fillRect(x, y, 1, 1) })
+
+  // le dossier qui cloche
+  scene.add(plat(ombre, 2.0, 2.66, -0.4, 0.03, 0.62, 0.24, { repeat: [2, 3] }))
+  const dossier = group(
+    plat(feuillet(VERT, 5), 1.95, 2.6, 0, 0, 0, 0, { emissive: 0.25 }),
+    plat(tex(76, 34, (g, w, h) => {
+      g.fillStyle = ENCRE; g.fillRect(0, 0, w, h); g.clearRect(3, 3, w - 6, h - 6)
+      g.fillStyle = ENCRE; g.fillRect(5, 5, w - 10, 1); g.fillRect(5, h - 6, w - 10, 1); g.fillRect(5, 5, 1, h - 10); g.fillRect(w - 6, 5, 1, h - 10)
+      crispText(g, 'LOUCHE', w / 2, h / 2 + 1, '25px BarlowB', ENCRE)
+      const r = rng(31); for (let k = 0; k < 40; k++) g.clearRect(r() * w | 0, r() * h | 0, 1, 1)
+    }), 1.72, 0.86, -0.02, 0.02, 0.42, 0.12, { emissive: 0.5 }),
+  )
+  scene.add(place(dossier, [-0.5, 0.06, 0.52], [0, 0.24, 0]))
+
+  // le tampon : semelle d'encre, bloc, collerette de laiton, manche tourné
+  const lustre = tex(16, 16, (g) => { g.fillStyle = '#6a3fd8'; g.fillRect(0, 0, 16, 16); g.fillStyle = '#a184ff'; g.fillRect(3, 0, 2, 16); g.fillStyle = '#4b2fa3'; g.fillRect(9, 0, 5, 16) })
+  const violet = () => mat({ map: lustre })
+  const tampon = group(
+    mesh(G.box(1.5, 0.14, 0.86), mat({ color: '#241545' }), [0, 0.07, 0]),
+    mesh(G.box(1.62, 0.34, 0.98), mat({ color: '#7446e8' }), [0, 0.31, 0]),
+    mesh(G.facet(G.cyl(0.3, 0.44, 0.16, 10)), mat({ color: '#f0c050' }), [0, 0.56, 0]),
+    mesh(G.cyl(0.17, 0.27, 0.62, 10), violet(), [0, 0.95, 0]),
+    mesh(G.cyl(0.36, 0.17, 0.26, 10), violet(), [0, 1.36, 0]),
+    mesh(G.ball(0.42, 10, 7), violet(), [0, 1.66, 0], [0, 0, 0], [1, 0.82, 1]),
+  )
+  scene.add(plat(ombre, 1.7, 1.1, 1.15, 0.09, -0.3, -0.15, { repeat: [2, 1] }))
+  scene.add(place(tampon, [0.92, 0.72, -0.55], [0.12, -0.25, -0.3], 1.12))
+
+  // le guichet : un mur vert d'administration, la vitre éteinte, la pancarte
+  const mur = tex(32, 32, (g) => { noisePaint(['#7fae93', '#7caa90', '#83b297'], 2)(g, 32, 32); g.fillStyle = '#5f8d75'; g.fillRect(0, 31, 32, 1); g.fillRect(31, 0, 1, 32) })
+  scene.add(mesh(new THREE.PlaneGeometry(12, 5, 12, 5), mat({ map: mur, repeat: [9, 4] }), [0, 2.5, -2.75]))
+  scene.add(mesh(G.box(2.5, 2.6, 0.1), mat({ color: '#f4e6c8' }), [-0.25, 1.4, -2.72]))
+  scene.add(mesh(G.plane(2.2, 2.3), mat({ map: tex(32, 32, (g) => { g.fillStyle = NUIT; g.fillRect(0, 0, 32, 32); g.fillStyle = '#41367a'; for (let y = 0; y < 32; y++) { g.fillRect(6 + (31 - y >> 1), y, 4, 1); g.fillRect(12 + (31 - y >> 1), y, 1, 1) } }), emissive: 0.6 }), [-0.25, 1.35, -2.65]))
+  scene.add(mesh(G.plane(1.5, 0.6), mat({ map: tex(48, 18, (g) => { g.fillStyle = '#fdf1ea'; g.fillRect(0, 0, 48, 18); g.fillStyle = '#c8344c'; g.fillRect(0, 0, 48, 2); g.fillRect(0, 16, 48, 2); crispText(g, 'FERME', 24, 9, '8px PS2P', '#c8344c'); g.fillRect(37, 3, 2, 1) }), emissive: 0.7 }), [-0.45, 1.55, -2.55], [0, 0, 0.08]))
+
+  // les piles, bien trop hautes, une couleur par feuillet carbone
+  const pile = (x, z, nb, graine) => {
+    const r = rng(graine), o = new THREE.Group()
+    for (let k = 0; k < nb; k++) {
+      const c = [ROSE, VERT, '#fdf1ea', ROSE, VERT][k % 5], e = 0.13 + r() * 0.08
+      o.add(mesh(G.box(1.25, e, 1.0), mat({ color: c }), [Math.sin(k * 0.55 + graine) * 0.1 + (r() - 0.5) * 0.1, k * 0.175 + 0.09, 0], [0, (r() - 0.5) * 0.4, 0]))
+    }
+    return place(o, [x, 0, z])
+  }
+  scene.add(pile(-2.05, -1.75, 13, 4), pile(2.15, -1.95, 9, 9))
+
+  const camera = cam(43, [0.1, 4.1, 5.0], [0, 0.42, -0.25], 0.04)
+  return {
+    scene, camera,
+    bg: (g) => bands(g, ['#2b2350']),
+    overlay: (g) => {
+      // le logo est un coup de tampon : un pavé d'encre, les lettres en réserve
+      const a = -0.05, r = rng(8)
+      for (let y = 190; y < 256; y++) for (let x = 0; x < W; x++) {
+        const u = (x - 120) * Math.cos(a) + (y - 222) * Math.sin(a), v = -(x - 120) * Math.sin(a) + (y - 222) * Math.cos(a)
+        const bord = Math.min(112 - Math.abs(u), 25 - Math.abs(v))
+        if (bord < -3) continue
+        const c = bord < 0 ? '#fdf1ea' : bord < 3 ? '#4b22c0' : bord < 5 ? '#fdf1ea' : '#4b22c0'
+        g.fillStyle = bord >= 0 && r() < 0.012 ? '#8a6ae0' : c; g.fillRect(x, y, 1, 1)
+      }
+      const police = '44px SansB', larg = textWidth('QUESTOM', police)
+      logo(g, textMask('QUESTOM', police, 120, 238, { align: 'center', rotate: a, scaleX: 200 / larg }), { fill: [[0, '#ffffff'], [0.6, '#ffe3e6'], [0.8, '#ffc2cc']], outline: '#1c0a5a', extrude: { dx: 1, dy: 1, n: 2, color: '#1c0a5a' } })
+      idTab(g, 'TBP-016', '#ffb3c0')
+    },
+  }
+}
+
+// ======================================================================= CENTOM
+// Une ruelle blanche au bord de la mer. Sur le fil, le linge va du plus petit au
+// plus grand, chacun son numéro... et la grande chemise rouge s'est glissée au
+// milieu des petits.
+function centom() {
+  const scene = new THREE.Scene()
+  setFog(200, 400, '#8fcbe6')
+  setLight({ dir: [-0.5, 0.75, 0.75], col: '#a8a08c', amb: '#8c98ac' })
+  // les façades : chaux, volets, linteaux, un pot sur l'appui
+  const facade = (volet, graine) => tex(96, 128, (g, w, h) => {
+    noisePaint(['#fff8e8', '#fff8e8', '#fbf2de', '#f6ecd6'], graine)(g, w, h)
+    g.fillStyle = '#d9743c'; g.fillRect(0, 0, w, 5); g.fillStyle = '#a84e22'; for (let x = 0; x < w; x += 4) g.fillRect(x, 0, 1, 5); g.fillRect(0, 5, w, 1)
+    g.fillStyle = '#e2d3b4'; g.fillRect(0, 6, w, 3)
+    for (const y of [22, 74]) for (const x of [8, 38, 68]) {
+      g.fillStyle = '#d8c8a8'; g.fillRect(x - 1, y - 3, 22, 34)
+      g.fillStyle = '#1d3a58'; g.fillRect(x + 5, y, 10, 28)
+      for (const vx of [x - 2, x + 14]) { g.fillStyle = volet; g.fillRect(vx, y, 8, 28); g.fillStyle = shade(volet, 0.6); for (let k = 2; k < 27; k += 3) g.fillRect(vx + 1, y + k, 6, 1) }
+      g.fillStyle = '#c98a4a'; g.fillRect(x + 1, y + 28, 18, 3)
+      g.fillStyle = '#3f9a4c'; g.fillRect(x + 3, y + 23, 14, 5); g.fillStyle = '#f7cf4a'; g.fillRect(x + 5, y + 23, 2, 2); g.fillRect(x + 11, y + 24, 2, 2)
+    }
+  })
+  scene.add(mesh(new THREE.PlaneGeometry(9, 10.5, 12, 10), mat({ map: facade('#2f86c8', 3) }), [-2.8, 0.75, -1.5], [0, Math.PI / 2, 0]))
+  scene.add(mesh(new THREE.PlaneGeometry(9, 9.2, 12, 10), mat({ map: facade('#3aa08a', 7) }), [2.8, 0.1, -1.5], [0, -Math.PI / 2, 0]))
+  // la mer et une voile
+  const mer = tex(32, 32, (g) => { g.fillStyle = '#2f8fc4'; g.fillRect(0, 0, 32, 32); const r = rng(5); for (let k = 0; k < 26; k++) { g.fillStyle = r() < 0.5 ? '#5fb4dc' : '#2680b4'; g.fillRect(r() * 32 | 0, r() * 32 | 0, 7, 1) } })
+  scene.add(mesh(new THREE.PlaneGeometry(200, 120, 10, 10), mat({ map: mer, repeat: [40, 14], emissive: 0.6 }), [0, -3, -67], [-Math.PI / 2, 0, 0]))
+
+  // le fil : une corde un peu détendue
+  const filY = (x) => 3.72 + 0.045 * x * x
+  for (let k = 0; k < 14; k++) { const x0 = -2.8 + k * 0.4, x1 = x0 + 0.4, y0 = filY(x0), y1 = filY(x1); scene.add(mesh(G.box(0.42, 0.05, 0.05), mat({ color: '#4a3524' }), [(x0 + x1) / 2, (y0 + y1) / 2, 0], [0, 0, Math.atan2(y1 - y0, 0.4)])) }
+
+  // un vêtement : une silhouette peinte, cernée, sur un drap que le vent gonfle
+  const forme = (g, c, ...pts) => { g.fillStyle = c; g.beginPath(); pts.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.closePath(); g.fill() }
+  const linge = (l, h, peint, cerne) => {
+    const map = tex(Math.round(l * 40), Math.round(h * 40), (g, w, hh) => {
+      peint(g, w, hh)
+      const im = g.getImageData(0, 0, w, hh), d = im.data, a = new Uint8Array(w * hh), c = new THREE.Color(cerne)
+      for (let i = 0; i < a.length; i++) a[i] = d[i * 4 + 3] > 127 ? 1 : 0
+      for (let y = 0; y < hh; y++) for (let x = 0; x < w; x++) {
+        const i = y * w + x; d[i * 4 + 3] = a[i] * 255; if (!a[i]) continue
+        if (!x || !y || x === w - 1 || y === hh - 1 || !a[i - 1] || !a[i + 1] || !a[i - w] || !a[i + w]) { d[i * 4] = c.r * 255; d[i * 4 + 1] = c.g * 255; d[i * 4 + 2] = c.b * 255 }
+      }
+      g.putImageData(im, 0, 0)
+    })
+    const geo = new THREE.PlaneGeometry(l, h, 6, 6), p = geo.attributes.position
+    for (let i = 0; i < p.count; i++) { const bas = 0.5 - p.getY(i) / h; p.setZ(i, Math.sin(p.getX(i) / l * 7 + bas * 2) * 0.16 * (0.3 + bas)) }
+    geo.computeVertexNormals()
+    return mesh(geo, mat({ map, side: THREE.DoubleSide, emissive: 0.25 }))
+  }
+  const ROUGE = '#ee3a22'
+  const plis = (g, c, xs, y0, y1) => { g.fillStyle = c; for (const x of xs) g.fillRect(x | 0, y0, 2, y1 - y0) }
+  const garde = [
+    // la chaussette, 4
+    ['4', -2.42, 0.6, 0.95, (g, w, h) => { forme(g, '#f7b92e', [3, 0], [15, 0], [15, 21], [23, 29], [23, 36], [11, 37], [3, 27]); g.fillStyle = '#fff8e8'; g.fillRect(3, 0, 12, 4); g.fillRect(3, 10, 12, 3); g.fillStyle = '#d88a14'; g.fillRect(3, 4, 12, 1) }, '#7a4a08'],
+    // l'intruse : la chemise rouge, 88
+    ['88', -1.3, 1.5, 2.2, (g, w, h) => {
+      forme(g, ROUGE, [18, 0], [42, 0], [52, 6], [60, 46], [49, 49], [45, 28], [45, 86], [15, 86], [15, 28], [11, 49], [0, 46], [8, 6])
+      plis(g, '#b8200f', [21, 38], 34, 84); plis(g, '#ff7a5c', [17], 12, 80)
+      forme(g, '#b8200f', [20, 0], [40, 0], [30, 14]); forme(g, '#ff7a5c', [18, 0], [23, 0], [29, 12], [24, 14]); forme(g, '#ff7a5c', [42, 0], [37, 0], [31, 12], [36, 14])
+      g.fillStyle = '#fff8e8'; for (let y = 20; y < 82; y += 11) g.fillRect(29, y, 3, 3)
+    }, '#6a0d06'],
+    // la culotte courte, 23
+    ['23', -0.12, 0.85, 0.95, (g, w, h) => { forme(g, '#24508e', [3, 0], [31, 0], [34, 36], [20, 37], [17, 18], [14, 37], [0, 36]); g.fillStyle = '#f7cf4a'; g.fillRect(3, 0, 28, 4); plis(g, '#1a3c70', [8, 25], 8, 34); g.fillStyle = '#6a94cc'; g.fillRect(4, 8, 2, 24) }, '#0d1f3c'],
+    // la marinière, 51
+    ['51', 0.9, 1.05, 1.45, (g, w, h) => { forme(g, '#fffdf4', [11, 0], [31, 0], [42, 7], [40, 24], [32, 22], [32, 57], [10, 57], [10, 22], [2, 24], [0, 7]); g.globalCompositeOperation = 'source-atop'; g.fillStyle = '#2a6cb4'; for (let y = 9; y < 56; y += 7) g.fillRect(0, y, w, 3); g.globalCompositeOperation = 'source-over'; forme(g, '#b9c8d8', [15, 0], [27, 0], [21, 5]) }, '#17334a'],
+    // la grande chemise de nuit, 97
+    ['97', 2.02, 1.2, 2.5, (g, w, h) => { forme(g, '#a8dcc0', [14, 0], [34, 0], [47, 8], [45, 30], [35, 28], [46, 98], [2, 98], [13, 28], [3, 30], [1, 8]); plis(g, '#78b898', [14, 24, 35], 44, 94); plis(g, '#d4f4e0', [19, 30], 40, 94); g.fillStyle = '#fffdf4'; g.fillRect(4, 92, 40, 4); g.fillRect(14, 28, 21, 3); forme(g, '#5f9c80', [18, 0], [30, 0], [24, 8]) }, '#1d5844'],
+  ]
+  const bois = mat({ color: '#e0a860' }), etiquettes = []
+  garde.forEach(([num, x, l, h, peint, cerne], i) => {
+    const y = filY(x), o = linge(l, h, peint, cerne)
+    scene.add(place(o, [x, y - h / 2 + 0.03, 0.06], [0, 0, [0.05, -0.05, 0.03, -0.03, 0.03][i]]))
+    for (const s of [-1, 1]) scene.add(mesh(G.box(0.08, 0.26, 0.12), bois, [x + s * l * (i ? 0.2 : 0.12) - (i ? 0 : 0.07), y + 0.06, 0.12]))
+    etiquettes.push([num, new THREE.Vector3(x, y - h, 0.2), i === 1])
+  })
+
+  const camera = cam(44, [0, 1.2, 8], [0, 1.85, 0], -0.03)
+  const CHIFFRES = { 1: ['.X.', 'XX.', '.X.', '.X.', 'XXX'], 2: ['XXX', '..X', 'XXX', 'X..', 'XXX'], 3: ['XXX', '..X', 'XXX', '..X', 'XXX'], 4: ['X.X', 'X.X', 'XXX', '..X', '..X'], 5: ['XXX', 'X..', 'XXX', '..X', 'XXX'], 7: ['XXX', '..X', '..X', '.X.', '.X.'], 8: ['XXX', 'X.X', 'XXX', 'X.X', 'XXX'], 9: ['XXX', 'X.X', 'XXX', '..X', 'XXX'] }
+  return {
+    scene, camera,
+    bg: (g) => {
+      bands(g, ['#3f9ed4', '#54acdc', '#6cbae2', '#88c9e8', '#a6d8ee', '#c6e8f4'], 0, 165)
+      // le soleil et un nuage, en aplats
+      for (const [rad, c] of [[15, '#d8f0f0'], [11, '#fff3c0'], [8, '#ffffff']]) { g.fillStyle = c; for (let y = -rad; y <= rad; y++) { const w = Math.round(Math.sqrt(rad * rad - y * y)); g.fillRect(104 - w, 24 + y, w * 2, 1) } }
+    },
+    // les étiquettes, posées au pixel avant le tramage pour que les nombres restent nets
+    after3D: (g) => {
+      for (const [num, p, intrus] of etiquettes) {
+        const v = p.clone().project(camera), x = Math.round((v.x + 1) * W / 2), y = Math.round((1 - v.y) * H / 2) + 3, l = num.length * 8 + 6
+        g.fillStyle = '#17334a'; g.fillRect(x, y - 7, 1, 8); g.fillRect(x - l / 2 - 1, y, l + 2, 18)
+        g.fillStyle = intrus ? '#fff27a' : '#fffdf4'; g.fillRect(x - l / 2, y + 1, l, 16)
+        ;[...num].forEach((c, i) => sprite(g, CHIFFRES[c], x - l / 2 + 4 + i * 8, y + 4, intrus ? '#c8200e' : '#17334a', 2))
+      }
+    },
+    overlay: (g) => {
+      // le logo grandit de lettre en lettre, comme les nombres
+      const tailles = [38, 42, 47, 52, 58, 64], mot = 'CENTOM'
+      const larg = [...mot].map((c, i) => textWidth(c, `${tailles[i]}px BookmanD`)), k = 222 / larg.reduce((a, b) => a + b, 0)
+      let x = 8
+      const m = maskOr(...[...mot].map((c, i) => { const o = textMask(c, `${tailles[i]}px BookmanD`, x, 243, { scaleX: k }); x += larg[i] * k; return o }))
+      logo(g, m, { fill: [[0, '#ffffff'], [0.5, '#fff3d0'], [0.78, '#ffd98a']], outline: '#17334a', outlineR: 2, extrude: { dx: 1, dy: 1, n: 3, color: '#17334a' } })
+      idTab(g, 'TBP-017', '#a6e0f8')
+    },
+  }
+}
+
+// ======================================================================= CADRANTOM
+// Le poste de la cuisine, le soir. Seul le cadran éclaire : la bonne fréquence y
+// brille en tranches de couleur, et l'aiguille rouge est presque dessus.
+function cadrantom() {
+  const scene = new THREE.Scene()
+  setFog(9, 16, '#08201e')
+  setLight({ dir: [-0.5, 0.7, 0.8], col: '#a89c88', amb: '#4c5450', point: [0, 2.3, 1.5], pcol: '#a06a20', range: 4 })
+  const CREME = '#f4e6c4', ROUGE = '#e8301f'
+
+  // la crédence en carreaux et le plan de travail
+  const carreau = tex(16, 16, (g) => { g.fillStyle = '#1f7a70'; g.fillRect(0, 0, 16, 16); g.fillStyle = '#2f9688'; g.fillRect(1, 1, 13, 1); g.fillRect(1, 1, 1, 13); g.fillStyle = '#0c3632'; g.fillRect(15, 0, 1, 16); g.fillRect(0, 15, 16, 1) })
+  scene.add(mesh(new THREE.PlaneGeometry(10, 7, 16, 12), mat({ map: carreau, repeat: [16, 11.2] }), [0, 3.2, -1.5]))
+  const plan = tex(32, 32, (g) => { noisePaint(['#8a5a34', '#845530', '#905f38'], 3)(g, 32, 32); g.fillStyle = '#5e3a1e'; for (let y = 0; y < 32; y += 8) g.fillRect(0, y, 32, 1) })
+  scene.add(mesh(new THREE.PlaneGeometry(10, 6, 14, 8), mat({ map: plan, repeat: [5, 4] }), [0, 0, 1.4], [-Math.PI / 2, 0, 0]))
+
+  // la coque : une arche de bakélite, chanfreinée
+  const arche = (r, bas, haut) => { const s = new THREE.Shape(); s.moveTo(-r, bas); s.lineTo(r, bas); s.lineTo(r, haut); s.absarc(0, haut, r, 0, Math.PI, false); s.lineTo(-r, bas); return s }
+  const bloc = (r, bas, haut, prof, c, z) => mesh(new THREE.ExtrudeGeometry(arche(r, bas, haut), { depth: prof, bevelEnabled: true, bevelThickness: 0.1, bevelSize: 0.1, bevelSegments: 2, curveSegments: 12 }), mat({ color: c }), [0, 0, z])
+  scene.add(bloc(1.5, 0.2, 1.45, 0.95, CREME, -1.15))
+  scene.add(bloc(1.56, 0.22, 1.45, 0.12, '#b8452c', -0.75))
+  scene.add(mesh(G.box(2.9, 0.14, 1.1), mat({ color: '#4a2014' }), [0, 0.07, -0.6]))
+
+  // le cadran
+  const RC = 1.27, YC = 1.42, CIBLE = 58, tw = 152, th = 76
+  const cadran = tex(tw, th, (g) => {
+    for (let y = 0; y < th; y++) for (let x = 0; x < tw; x++) {
+      const dx = x + 0.5 - tw / 2, dy = th - y - 0.5, d = Math.hypot(dx, dy); if (d > 75.5) continue
+      const a = Math.atan2(dy, dx) * 180 / Math.PI, e = Math.abs(a - CIBLE)
+      let c = d < 34 ? '#fff6c8' : d < 54 ? '#ffe698' : '#ffd368'
+      if (d < 60 && d > 17) c = e < 5 ? '#e8301f' : e < 14 ? '#f58a1f' : e < 23 ? '#1f9c8c' : c
+      if (d > 72) c = '#13322f'
+      else if (d > 63) { const t = ((a + 0.01) % 9), u = Math.min(t, 9 - t) * d * Math.PI / 180; if (u < (Math.round(a / 9) % 5 ? 0.7 : 1.4) && (d > 66 || !(Math.round(a / 9) % 5))) c = '#13322f' }
+      if (d > 60 && d < 61.2) c = '#13322f'
+      g.fillStyle = c; g.fillRect(x, y, 1, 1)
+    }
+  })
+  scene.add(mesh(new THREE.PlaneGeometry(RC * 2, RC, 8, 4), mat({ map: cadran, emissive: 0.9 }), [0, YC + RC / 2, 0.0]))
+  scene.add(mesh(new THREE.TorusGeometry(RC + 0.02, 0.06, 5, 18, Math.PI), mat({ color: '#d8a040' }), [0, YC, -0.01]))
+  // l'aiguille et son moyeu
+  const aig = new THREE.Group(); aig.add(mesh(G.box(1.2, 0.075, 0.05), mat({ color: ROUGE, emissive: 0.7 }), [0.6, 0, 0]))
+  scene.add(place(aig, [0, YC + 0.03, 0.08], [0, 0, 76 * Math.PI / 180]))
+  scene.add(mesh(G.cyl(0.16, 0.16, 0.12, 10), mat({ color: '#13322f' }), [0, YC + 0.03, 0.08], [Math.PI / 2, 0, 0]))
+  // la réglette sous le cadran
+  scene.add(mesh(new THREE.PlaneGeometry(2.7, 0.26, 6, 1), mat({ map: tex(160, 14, (g, w, h) => { g.fillStyle = '#13322f'; g.fillRect(0, 0, w, h); crispText(g, 'FROID', 5, 8, '8px PS2P', '#7fe0e8', 'left'); crispText(g, 'CHAUD', w - 4, 8, '8px PS2P', '#ff9a5c', 'right') }), emissive: 0.7 }), [0, YC - 0.13, 0.01]))
+
+  // le haut-parleur : des ouïes de part et d'autre du bouton
+  for (const s of [-1, 1]) for (let k = 0; k < 5; k++) scene.add(mesh(G.box(0.72 - (k === 0 || k === 4 ? 0.12 : 0), 0.075, 0.06), mat({ color: '#3a1c12' }), [s * 1.0, 0.36 + k * 0.16, -0.08]))
+
+  // le bouton cranté
+  const bouton = new THREE.Group()
+  bouton.add(mesh(G.facet(G.cyl(0.46, 0.5, 0.1, 16)), mat({ color: '#d8a040' }), [0, 0, 0]))
+  bouton.add(mesh(G.facet(G.cyl(0.36, 0.38, 0.36, 14)), mat({ color: '#1f6d66' }), [0, 0.2, 0]))
+  for (let k = 0; k < 14; k++) { const a = k / 14 * Math.PI * 2; bouton.add(mesh(G.box(0.09, 0.34, 0.09), mat({ color: '#2c9084' }), [Math.cos(a) * 0.38, 0.2, Math.sin(a) * 0.38], [0, -a, 0])) }
+  bouton.add(mesh(new THREE.CircleGeometry(0.29, 12), mat({ color: '#3fb0a0' }), [0, 0.39, 0], [-Math.PI / 2, 0, 0]))
+  bouton.add(mesh(G.box(0.08, 0.03, 0.26), mat({ color: '#fff6d8', emissive: 0.8 }), [0.05, 0.41, -0.14], [0, -0.35, 0]))
+  scene.add(place(bouton, [0, 0.7, -0.02], [Math.PI / 2, 0, 0]))
+
+  // une tasse, oubliée là
+  const tasse = group(
+    mesh(G.facet(G.cyl(0.27, 0.2, 0.44, 9)), mat({ color: '#f4f0e4' }), [0, 0.24, 0]),
+    mesh(new THREE.CircleGeometry(0.23, 9), mat({ color: '#3a1c0c' }), [0, 0.47, 0], [-Math.PI / 2, 0, 0]),
+    mesh(new THREE.TorusGeometry(0.13, 0.04, 4, 8), mat({ color: '#f4f0e4' }), [0.28, 0.26, 0]),
+  )
+  scene.add(place(tasse, [1.72, 0, 0.35]))
+
+  const camera = cam(35, [-1.0, 2.1, 6.9], [0.03, 1.2, -0.3], -0.02)
+  return {
+    scene, camera,
+    bg: (g) => bands(g, ['#08201e']),
+    overlay: (g) => {
+      // le logo est la glace d'un cadran : une bande éclairée, sa graduation, l'aiguille
+      const y0 = 201
+      g.fillStyle = '#0a1c1a'; g.fillRect(0, y0 - 3, W, H - y0 + 3)
+      ;[['#fff2b8', 0], ['#ffe390', 12], ['#ffd06a', 26], ['#f7b848', 40]].forEach(([c, d]) => { g.fillStyle = c; g.fillRect(0, y0 + d, W, 14) })
+      g.fillStyle = '#0a1c1a'; g.fillRect(0, y0 + 50, W, 8)
+      g.fillStyle = '#13322f'; for (let x = 4, k = 0; x < W; x += 6, k++) g.fillRect(x, y0, k % 5 ? 1 : 2, k % 5 ? 3 : 6)
+      const police = '46px C059BI', k = 222 / textWidth('Cadrantom', police)
+      logo(g, textMask('Cadrantom', police, 8, 243, { scaleX: k }), { fill: [[0, '#1f7a70'], [0.45, '#17564f'], [0.7, '#0f3632']], outline: '#fff6d0', outlineR: 1 })
+      g.fillStyle = '#7a120a'; g.fillRect(150, y0 - 3, 1, 12); g.fillStyle = ROUGE; g.fillRect(147, y0 - 3, 3, 12)
+      idTab(g, 'TBP-018', '#ffd98a')
+    },
+  }
+}
+
+export const SCENES = { belotom, wolfenstom, lutom, mastommind, bataillotom, yamstom, motustom, puzzlotom, garoutom, undertom, teamtom, traitom, questom, centom, cadrantom }
 
 // ============================================================ DÉCOR DU HUB (320×180)
 function decor() {

@@ -1,20 +1,24 @@
-# Fabrique une jaquette PS1 sur une machine de GitHub, et la range dans les fichiers du passage.
-# Se lance quand l'atelier change sur la branche `traitom`, ou à la main avec le nom du jeu.
+# Fabrique des jaquettes PS1 sur les machines de GitHub, une machine et une archive par jeu.
+# Se lance quand l'atelier change sur la branche `trio`, ou à la main avec le nom d'un ou plusieurs jeux.
 name: Jaquette
 on:
   push:
-    branches: [traitom]
+    branches: [trio]
     paths: ['scripts/jaquettes-ps1/**', '.github/workflows/jaquette.yml']
   workflow_dispatch:
     inputs:
-      jeu: { description: 'Jeu à rendre', default: traitom }
+      jeux: { description: 'Jeux à rendre, en liste JSON', default: '["questom","centom","cadrantom"]' }
 permissions: { contents: read }
 jobs:
   rendre:
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        jeu: ${{ fromJSON(inputs.jeux || '["questom","centom","cadrantom"]') }}
     env:
-      JEU: ${{ inputs.jeu || 'traitom' }}
+      JEU: ${{ matrix.jeu }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -22,6 +26,7 @@ jobs:
       - run: npm ci
       - run: sudo apt-get update -q && sudo apt-get install -yq fonts-urw-base35 python3-pil
       - run: npx playwright install --with-deps chromium
-      - run: node scripts/jaquettes-ps1/rendre.mjs "$JEU"
+      # Un dossier vide au départ : l'archive ne contient que la jaquette de ce jeu.
+      - run: rm -f public/covers/*.webp && node scripts/jaquettes-ps1/rendre.mjs "$JEU"
       - uses: actions/upload-artifact@v4
-        with: { name: jaquettes, path: public/covers }
+        with: { name: 'jaquette-${{ matrix.jeu }}', path: public/covers, if-no-files-found: error }
