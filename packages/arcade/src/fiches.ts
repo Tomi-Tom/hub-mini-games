@@ -418,11 +418,9 @@ export const FICHES: readonly Fiche[] = [
     genre: 'DÉDUCTION / DUEL',
     players: '2 JOUEURS',
     year: '2026',
-    // Pas encore d'adresse : à remplir le jour où teamtom.tombp.fr répond, avec
-    // `actif: true` dans `public/rack.json`.
-    url: null,
+    url: 'https://teamtom.tombp.fr',
     repo: 'Tomi-Tom/Teamtom',
-    status: 'wip',
+    status: 'live',
     blurb:
       'Chacun a sa team secrète : les personnages qui portent un chapeau, ceux qui ont un V dans leur nom, ceux qui feraient un très mauvais colocataire. À tour de rôle, on propose un personnage, et l’autre dit s’il est dedans ou dehors. À partir du troisième tour, on tente la règle.',
     stats: [
