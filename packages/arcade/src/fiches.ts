@@ -492,7 +492,7 @@ export const FICHES: readonly Fiche[] = [
     repo: 'Tomi-Tom/Centom',
     status: 'live',
     blurb:
-      'Chacun a un nombre secret entre 1 et 100, et personne n’a le droit de le dire. Reste le thème : si 1 est l’animal le plus inoffensif et 100 le plus dangereux, le tien, c’est quoi ? On étend tout sur le fil à linge, du plus petit au plus grand, on se met d’accord, et on retourne les étiquettes.',
+      'Chacun a un nombre secret entre 1 et 100, et personne n’a le droit de le dire. Reste le thème : si 1 est l’animal le plus inoffensif et 100 le plus dangereux, le tien, c’est quoi ? Chacun propose son exemple à son tour, et dès qu’un mot tombe, les autres votent sa place sur le fil à linge, en direct. Puis on retourne les étiquettes.',
     stats: [
       { label: 'VITESSE', value: 34 },
       { label: 'TACTIQUE', value: 55 },
