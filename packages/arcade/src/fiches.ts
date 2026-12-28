@@ -441,10 +441,9 @@ export const FICHES: readonly Fiche[] = [
     genre: 'DESSIN / BLUFF',
     players: '3-12 JOUEURS',
     year: '2026',
-    // Pas encore jouable : l’adresse prévue est traitom.tombp.fr.
-    url: null,
+    url: 'https://traitom.tombp.fr',
     repo: 'Tomi-Tom/Traitom',
-    status: 'wip',
+    status: 'live',
     blurb:
       'Tout le monde a le même mot, sauf le traître, qui n’a rien. Sur la nappe en papier du bistrot, chacun trace une seule ligne à son tour, sans lever le crayon. Assez claire pour prouver qu’on sait, assez floue pour ne rien souffler au traître. Puis on pose sa salière devant celui qu’on soupçonne.',
     stats: [
