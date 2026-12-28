@@ -488,10 +488,9 @@ export const FICHES: readonly Fiche[] = [
     genre: 'COOPÉRATION / INTUITION',
     players: '2-10 JOUEURS',
     year: '2026',
-    // Pas encore jouable : l’adresse prévue est centom.tombp.fr.
-    url: null,
+    url: 'https://centom.tombp.fr',
     repo: 'Tomi-Tom/Centom',
-    status: 'wip',
+    status: 'live',
     blurb:
       'Chacun a un nombre secret entre 1 et 100, et personne n’a le droit de le dire. Reste le thème : si 1 est l’animal le plus inoffensif et 100 le plus dangereux, le tien, c’est quoi ? On étend tout sur le fil à linge, du plus petit au plus grand, on se met d’accord, et on retourne les étiquettes.',
     stats: [
