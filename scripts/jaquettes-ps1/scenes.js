@@ -924,7 +924,7 @@ function questom() {
         const bord = Math.min(43 - Math.abs(u), 15 - Math.abs(v))
         if (bord >= 0 && bord < 2.4 && r() > 0.06) { g.fillStyle = encre; g.fillRect(x, y, 1, 1) }
       }
-      paintMask(g, textMask('LOUCHE', police, cx + 1, cy + 9, { align: 'center', rotate: a, scaleX: 74 / textWidth('LOUCHE', police) }), encre)
+      paintMask(g, textMask('LOUCHE', police, cx + 1, cy + 9, { align: 'center', rotate: a, scaleX: 74 / textWidth('LOUCHE', police) }), vif(encre))
     },
     overlay: (g) => {
       // le logo est un coup de tampon : un pavé d'encre, les lettres en réserve
@@ -1054,7 +1054,7 @@ function centom() {
 
 // ======================================================================= CADRANTOM
 // Le poste de la cuisine, le soir. Seul le cadran éclaire : la bonne fréquence y
-// brille en tranches de couleur, et l'aiguille rouge est presque dessus.
+// se devine en tranches vertes, et l'aiguille rouge est presque dessus.
 function cadrantom() {
   const scene = new THREE.Scene()
   setFog(9, 16, '#08201e')
@@ -1081,7 +1081,7 @@ function cadrantom() {
       const dx = x + 0.5 - tw / 2, dy = th - y - 0.5, d = Math.hypot(dx, dy); if (d > 75.5) continue
       const a = Math.atan2(dy, dx) * 180 / Math.PI, e = Math.abs(a - CIBLE)
       let c = d < 34 ? '#fff6c8' : d < 54 ? '#ffe698' : '#ffd368'
-      if (d < 60 && d > 17) c = e < 5 ? '#e8301f' : e < 14 ? '#f58a1f' : e < 23 ? '#1f9c8c' : c
+      if (d < 60 && d > 17) c = e < 5 ? '#0f4f4a' : e < 14 ? '#1f9c8c' : e < 23 ? '#86d8b4' : c
       if (d > 72) c = '#13322f'
       else if (d > 63) { const t = ((a + 0.01) % 9), u = Math.min(t, 9 - t) * d * Math.PI / 180; if (u < (Math.round(a / 9) % 5 ? 0.7 : 1.4) && (d > 66 || !(Math.round(a / 9) % 5))) c = '#13322f' }
       if (d > 60 && d < 61.2) c = '#13322f'
@@ -1115,7 +1115,7 @@ function cadrantom() {
     mesh(new THREE.CircleGeometry(0.23, 9), mat({ color: vif('#3a1c0c') }), [0, 0.47, 0], [-Math.PI / 2, 0, 0]),
     mesh(new THREE.TorusGeometry(0.13, 0.04, 4, 8), mat({ color: vif('#f4f0e4') }), [0.28, 0.26, 0]),
   )
-  scene.add(place(tasse, [1.72, 0, 0.35]))
+  scene.add(place(tasse, [1.72, 0, 0.35], [0, -1.1, 0]))
 
   const camera = cam(35, [-1.0, 2.1, 6.9], [0.03, 1.2, -0.3], -0.02)
   return {
