@@ -1,0 +1,21 @@
+# Types, tests et construction du hub sur une machine de GitHub, avant de passer sur main.
+name: Vérifier
+on:
+  push:
+    branches: [mobile, traitom, trio]
+  workflow_dispatch:
+permissions: { contents: read }
+concurrency: { group: 'verifier-${{ github.ref }}', cancel-in-progress: true }
+jobs:
+  code:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix: { commande: [typecheck, test, build] }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm }
+      - run: npm ci
+      - run: npm run ${{ matrix.commande }}

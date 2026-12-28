@@ -33,6 +33,6 @@
     "TBP-012": { "actif": true, "ordre": 12 },
     "TBP-013": { "actif": true, "ordre": 13 },
     "TBP-014": { "actif": true, "ordre": 14 },
-    "TBP-015": { "actif": false, "ordre": 15 }
+    "TBP-015": { "actif": true, "ordre": 15 }
   }
 }
