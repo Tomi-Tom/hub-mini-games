@@ -877,11 +877,6 @@ function questom() {
   scene.add(plat(ombre, 2.0, 2.5, -0.68, 0.03, -0.2, 0.2, { repeat: [2, 3] }))
   const dossier = group(
     plat(feuillet(VERT, 5), 1.95, 2.45, 0, 0, 0, 0, { emissive: 0.25 }),
-    plat(tex(58, 20, (g, w, h) => {
-      g.fillStyle = ENCRE; g.fillRect(0, 0, w, h); g.clearRect(2, 2, w - 4, h - 4)
-      crispText(g, 'LOUCHE', w / 2 + 1, h / 2 + 1, '8px PS2P', ENCRE)
-      const r = rng(31); for (let k = 0; k < 14; k++) g.clearRect(r() * w | 0, r() * h | 0, 1, 1)
-    }), 1.84, 0.74, 0.02, 0.02, 0.5, 0.06, { emissive: 0.5 }),
   )
   scene.add(place(dossier, [-0.8, 0.06, -0.3], [0, 0.2, 0]))
 
@@ -921,6 +916,16 @@ function questom() {
   return {
     scene, camera,
     bg: (g) => bands(g, ['#2b2350']),
+    // la marque du tampon, posée au pixel avant le tramage pour rester lisible
+    after3D: (g) => {
+      const a = -0.13, cx = 80, cy = 153, encre = '#4b22c0', r = rng(31), police = '27px BarlowB'
+      for (let y = 120; y < 190; y++) for (let x = 20; x < 140; x++) {
+        const u = (x - cx) * Math.cos(a) + (y - cy) * Math.sin(a), v = -(x - cx) * Math.sin(a) + (y - cy) * Math.cos(a)
+        const bord = Math.min(43 - Math.abs(u), 15 - Math.abs(v))
+        if (bord >= 0 && bord < 2.4 && r() > 0.06) { g.fillStyle = encre; g.fillRect(x, y, 1, 1) }
+      }
+      paintMask(g, textMask('LOUCHE', police, cx + 1, cy + 9, { align: 'center', rotate: a, scaleX: 74 / textWidth('LOUCHE', police) }), encre)
+    },
     overlay: (g) => {
       // le logo est un coup de tampon : un pavé d'encre, les lettres en réserve
       const a = -0.05, r = rng(8)
@@ -948,7 +953,7 @@ function centom() {
   setLight({ dir: [-0.5, 0.75, 0.75], col: vif('#847a62'), amb: vif('#a4adbf') })
   // les façades : chaux, volets, linteaux, un pot sur l'appui
   const facade = (volet, graine) => tex(96, 128, (g, w, h) => {
-    noisePaint(['#fff8e8', '#fff8e8', '#fbf2de', '#f6ecd6'], graine)(g, w, h)
+    g.fillStyle = '#fff8e8'; g.fillRect(0, 0, w, h); const r = rng(graine); g.fillStyle = '#f3e8d0'; for (let k = 0; k < 70; k++) g.fillRect(r() * w | 0, r() * h | 0, 2 + r() * 3 | 0, 1)
     g.fillStyle = '#d9743c'; g.fillRect(0, 0, w, 5); g.fillStyle = '#a84e22'; for (let x = 0; x < w; x += 4) g.fillRect(x, 0, 1, 5); g.fillRect(0, 5, w, 1)
     g.fillStyle = '#e2d3b4'; g.fillRect(0, 6, w, 3)
     for (const y of [22, 74]) for (const x of [8, 38, 68]) {
@@ -1022,7 +1027,7 @@ function centom() {
   return {
     scene, camera,
     bg: (g) => {
-      bands(g, ['#3f9ed4', '#54acdc', '#6cbae2', '#88c9e8', '#a6d8ee', '#c6e8f4'], 0, 165)
+      bands(g, ['#3f9ed4', '#54acdc', '#6cbae2', '#88c9e8', '#a6d8ee', '#c6e8f4'], 0, 165); g.fillRect(0, 165, W, H)
       // le soleil et un nuage, en aplats
       for (const [rad, c] of [[15, '#d8f0f0'], [11, '#fff3c0'], [8, '#ffffff']]) { g.fillStyle = c; for (let y = -rad; y <= rad; y++) { const w = Math.round(Math.sqrt(rad * rad - y * y)); g.fillRect(104 - w, 24 + y, w * 2, 1) } }
     },
@@ -1037,7 +1042,7 @@ function centom() {
     },
     overlay: (g) => {
       // le logo grandit de lettre en lettre, comme les nombres
-      const tailles = [38, 42, 47, 52, 58, 64], mot = 'CENTOM'
+      const tailles = [45, 47, 50, 53, 57, 62], mot = 'CENTOM'
       const larg = [...mot].map((c, i) => textWidth(c, `${tailles[i]}px BookmanD`)), k = 212 / larg.reduce((a, b) => a + b, 0)
       let x = 8
       const m = maskOr(...[...mot].map((c, i) => { const o = textMask(c, `${tailles[i]}px BookmanD`, x, 243, { scaleX: k }); x += larg[i] * k + 2; return o }))
@@ -1053,7 +1058,7 @@ function centom() {
 function cadrantom() {
   const scene = new THREE.Scene()
   setFog(9, 16, '#08201e')
-  setLight({ dir: [-0.5, 0.7, 0.8], col: vif('#7c7260'), amb: vif('#66706c'), point: [0, 2.3, 1.5], pcol: vif('#4a3410'), range: 4 })
+  setLight({ dir: [-0.5, 0.7, 0.8], col: vif('#94896f'), amb: vif('#6c7470'), point: [0, 2.3, 1.5], pcol: vif('#4a3410'), range: 4 })
   const CREME = '#f4e6c4', ROUGE = '#e8301f'
 
   // la crédence en carreaux et le plan de travail
