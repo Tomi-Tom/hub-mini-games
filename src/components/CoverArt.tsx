@@ -30,6 +30,9 @@ export const JAQUETTES: ReadonlySet<string> = new Set([
   'TBP-013',
   'TBP-014',
   'TBP-015',
+  'TBP-016',
+  'TBP-017',
+  'TBP-018',
 ])
 
 export function aUneJaquette(game: Game): boolean {

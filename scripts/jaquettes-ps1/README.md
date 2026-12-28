@@ -61,3 +61,14 @@ s'écrit sans suffixe dans `public/covers/`. Le code du hub ne change pas.
 
 Le rendu est déterministe à un détail près : deux pièces de puzzle coplanaires
 peuvent échanger quelques pixels d'un rendu à l'autre.
+
+## Rendre chez GitHub
+
+`.github/workflows/jaquette.yml` rend les jeux en parallèle, une machine et une
+archive `jaquette-<jeu>` chacun : à chaque envoi de l'atelier sur la branche
+`trio`, ou à la main avec une liste (`["questom","centom"]`). On récupère les
+images avec `gh run download`, on les regarde, puis on range les bonnes dans
+`public/covers/`.
+
+Une couleur donnée à `mat({ color })` ou `setLight` ressort plus sombre qu'écrite
+(three.js la convertit) ; `vif('#…')`, dans `scenes.js`, la garde telle quelle.
