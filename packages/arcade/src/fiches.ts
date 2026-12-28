@@ -464,10 +464,9 @@ export const FICHES: readonly Fiche[] = [
     genre: 'BLUFF / PAPOTE',
     players: '3-12 JOUEURS',
     year: '2026',
-    // Pas encore jouable : l’adresse prévue est questom.tombp.fr.
-    url: null,
+    url: 'https://questom.tombp.fr',
     repo: 'Tomi-Tom/Questom',
-    status: 'wip',
+    status: 'live',
     blurb:
       'Au guichet, tout le monde remplit le même formulaire. Sauf que quelqu’un a reçu le mauvais : sa question ressemble à la vôtre, sans être la vôtre, et personne ne le lui a dit. On affiche les réponses, on compare, on se justifie. Puis on tamponne le dossier qui cloche.',
     stats: [
