@@ -1136,7 +1136,79 @@ function cadrantom() {
   }
 }
 
-export const SCENES = { belotom, wolfenstom, lutom, mastommind, bataillotom, yamstom, motustom, puzzlotom, garoutom, undertom, teamtom, traitom, questom, centom, cadrantom }
+export const SCENES = { belotom, wolfenstom, lutom, mastommind, bataillotom, yamstom, motustom, puzzlotom, garoutom, undertom, teamtom, traitom, questom, centom, cadrantom, pyralinks }
+
+// ============================================================ PYRALINKS (TBP-019)
+// Le plateau : une grille de braises où deux chemins allumés relient les paires.
+function pyralinks() {
+  const scene = new THREE.Scene()
+  setFog(7, 16, '#140c08')
+  setLight({ dir: [-0.4, 0.8, 0.7], col: vif('#c88a58'), amb: vif('#3a2a22'), point: [0, 3.2, 1.2], pcol: vif('#7a3410'), range: 6 })
+
+  // le foyer : un plan de suie brisée
+  const suie = tex(64, 64, (g) => {
+    noisePaint(['#1d1410', '#221813', '#180f0c'], 5)(g, 64, 64)
+    g.fillStyle = '#120b08'; for (let k = 0; k < 14; k++) g.fillRect(rng(k + 1)() * 64 | 0, rng(k + 9)() * 64 | 0, 3, 1)
+  })
+  scene.add(mesh(new THREE.PlaneGeometry(20, 20, 12, 12), mat({ map: suie, repeat: [5, 5] }), [0, -0.12, -1], [-Math.PI / 2, 0, 0]))
+
+  // la grille de braises éteintes
+  const N = 5, PAS = 0.62
+  const cendre = mat({ color: vif('#2a1e18') })
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+    const i = y * N + x
+    scene.add(mesh(G.box(PAS * 0.86, 0.1, PAS * 0.86), cendre, [(x - (N - 1) / 2) * PAS, 0, (y - (N - 1) / 2) * PAS]))
+  }
+  // un chemin allumé : des tampons de braise, du 4 en haut à droite au 4 en bas à gauche
+  const chemin = (cases) => {
+    for (const [x, y] of cases) {
+      const px = (x - (N - 1) / 2) * PAS, pz = (y - (N - 1) / 2) * PAS
+      scene.add(mesh(G.box(PAS * 0.86, 0.06, PAS * 0.86), mat({ color: vif('#e2703a'), emissive: 0.9 }), [px, 0.06, pz]))
+    }
+    // les liens qui sautent de case en case, un peu de feu au milieu
+    for (let k = 0; k < cases.length - 1; k++) {
+      const [ax, ay] = cases[k], [bx, by] = cases[k + 1]
+      const px = ((ax - (N - 1) / 2) * PAS + (bx - (N - 1) / 2) * PAS) / 2
+      const pz = ((ay - (N - 1) / 2) * PAS + (by - (N - 1) / 2) * PAS) / 2
+      scene.add(mesh(G.box(0.16, 0.16, 0.16), mat({ color: vif('#ffb45e'), emissive: 1 }), [px, 0.1, pz]))
+    }
+  }
+  chemin([[3, 0], [3, 1], [2, 1], [1, 1], [1, 2]])
+  chemin([[0, 3], [1, 3], [1, 4], [2, 4]])
+  chemin([[4, 4], [3, 4]])
+
+  // les nombres posés au bout des chemins, gravés dans des disques
+  const etiquettes = [
+    ['4', 3, 0], ['4', 1, 2], ['3', 0, 3], ['3', 2, 4], ['2', 4, 4], ['2', 3, 4],
+  ]
+  for (const [t, x, y] of etiquettes) {
+    const disque = tex(24, 24, (g) => {
+      g.fillStyle = '#0d0806'; g.beginPath(); g.arc(12, 12, 11, 0, Math.PI * 2); g.fill()
+      crispText(g, t, 12, 16, '10px PS2P', '#ffb45e')
+    })
+    scene.add(mesh(new THREE.CircleGeometry(0.2, 10), mat({ map: disque, emissive: 0.85 }), [(x - (N - 1) / 2) * PAS, 0.12, (y - (N - 1) / 2) * PAS], [-Math.PI / 2, 0, 0]))
+  }
+
+  // une étincelle qui monte, pour dire que ça vit
+  for (const [x, y, s] of [[2.4, 1.1, 0.07], [-1.9, 1.7, 0.05], [0.7, 2.3, 0.06], [-2.6, 0.8, 0.05]]) {
+    scene.add(mesh(G.box(s, s, s), mat({ color: vif('#ffb45e'), emissive: 1 }), [x, y, 0.4]))
+  }
+
+  const camera = cam(38, [2.6, 3.4, 3.6], [0, -0.1, -0.4], -0.03)
+  return {
+    scene, camera,
+    bg: (g) => bands(g, ['#0d0806', '#140c08', '#1d120c']),
+    overlay: (g) => {
+      const y0 = 196
+      g.fillStyle = '#0d0806'; g.fillRect(0, y0 - 3, W, H - y0 + 3)
+      ;[['#ff8a3c', 0], ['#ff9a4e', 12], ['#ffb45e', 26], ['#ffc878', 40]].forEach(([c, d]) => { g.fillStyle = c; g.fillRect(0, y0 + d, W, 14) })
+      g.fillStyle = '#0d0806'; g.fillRect(0, y0 + 50, W, 8)
+      const police = '34px Michroma', k = 216 / textWidth('PYRALINKS', police)
+      logo(g, textMask('PYRALINKS', police, 8, 240, { scaleX: k }), { fill: [[0, '#3a180c'], [0.4, '#7a2c12'], [0.75, '#c8501e']], outline: '#ffd9a0', outlineR: 1 })
+      idTab(g, 'TBP-019', '#ffb45e')
+    },
+  }
+}
 
 // ============================================================ DÉCOR DU HUB (320×180)
 function decor() {

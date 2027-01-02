@@ -527,6 +527,29 @@ export const FICHES: readonly Fiche[] = [
     palette: { ink: '#13322f', base: '#efe3c6', glow: '#ffd98a', accent: '#d8392b', shell: '#1f6d66' },
     art: 'none',
   },
+  {
+    id: 'TBP-019',
+    title: 'PYRALINKS',
+    subtitle: 'Relie chaque paire par un chemin de sa longueur · solo, casse-tête',
+    genre: 'RÉFLEXION / MAILLE',
+    players: '1 JOUEUR',
+    year: '2027',
+    url: 'https://pyralinks.tombp.fr',
+    repo: 'Tomi-Tom/Pyralinks',
+    status: 'live',
+    blurb:
+      'Chaque nombre attend son jumeau. Relie les deux extrémités d’une même paire par un chemin qui coche case par case, et qui mesure exactement ce que le nombre annonce — ni une de plus, ni une de moins. Les chemins ne se croisent pas. Quand la braise est toute reliée, un dessin apparaît.',
+    stats: [
+      { label: 'VITESSE', value: 30 },
+      { label: 'TACTIQUE', value: 75 },
+      { label: 'CHAOS', value: 10 },
+      { label: 'AMITIÉ', value: 20 },
+    ],
+    faits: { duree: '3 à 15 min', ensemble: 'solo, trois tailles de grille', commande: 'doigt' },
+    // Les braises du foyer : le charbon bleu-nuit, l’orange de la flamme, la suie.
+    palette: { ink: '#1d1410', base: '#f5e0c3', glow: '#ffb45e', accent: '#e2703a', shell: '#4a2c22' },
+    art: 'none',
+  },
 ]
 
 /** L'ancien nom du tableau, pour les vingt imports du hub. */

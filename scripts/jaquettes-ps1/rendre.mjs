@@ -25,7 +25,7 @@ const JEUX = {
   belotom: 'TBP-001', wolfenstom: 'TBP-002', lutom: 'TBP-003', mastommind: 'TBP-004', bataillotom: 'TBP-005',
   yamstom: 'TBP-006', motustom: 'TBP-007', puzzlotom: 'TBP-008', garoutom: 'TBP-012',
   undertom: 'TBP-013', teamtom: 'TBP-014', traitom: 'TBP-015',
-  questom: 'TBP-016', centom: 'TBP-017', cadrantom: 'TBP-018',
+  questom: 'TBP-016', centom: 'TBP-017', cadrantom: 'TBP-018', pyralinks: 'TBP-019',
 }
 const choix = process.argv[2] ? process.argv[2].split(',') : [...Object.keys(JEUX), 'decor']
 /** La piste en service : B, plein cadre, choisie par Tom le 12 novembre. */
