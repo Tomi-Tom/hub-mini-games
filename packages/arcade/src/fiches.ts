@@ -510,12 +510,11 @@ export const FICHES: readonly Fiche[] = [
     genre: 'TÉLÉPATHIE / ÉQUIPES',
     players: '2-12 JOUEURS',
     year: '2026',
-    // Pas encore jouable : l’adresse prévue est cadrantom.tombp.fr.
-    url: null,
+    url: 'https://cadrantom.tombp.fr',
     repo: 'Tomi-Tom/Cadrantom',
-    status: 'wip',
+    status: 'live',
     blurb:
-      'Quelque part sur le cadran, entre « froid » et « brûlant », se cache la bonne fréquence. Une seule personne la connaît, et n’a droit qu’à un indice. Les autres discutent, tournent le bouton, hésitent, reviennent. Plus l’aiguille tombe près, plus la table était sur la même longueur d’onde.',
+      'Quelque part sur le cadran, entre « ringard » et « à la mode », se cache la bonne fréquence. Une seule personne la connaît, et n’a droit qu’à un indice. Les autres discutent, tournent le bouton, hésitent, reviennent. Plus l’aiguille tombe près, plus la table était sur la même longueur d’onde.',
     stats: [
       { label: 'VITESSE', value: 42 },
       { label: 'TACTIQUE', value: 63 },
